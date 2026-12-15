@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>THE BACKROOMS // Lore & Co-op Chaos Edition</title>
-    <p>Testing edition</p>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -577,6 +576,449 @@
             document.getElementById('stat-shoves').textContent = SAVED_PROFILE.stats.shoves || 0;
         }
 
+        function mulberry32(seed) {
+            let a = seed >>> 0;
+            return function() {
+                a |= 0;
+                a = (a + 0x6D2B79F5) | 0;
+                let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        function createNametagSprite(name) {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 64;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = 'rgba(12, 11, 8, 0.72)';
+            ctx.fillRect(10, 12, 236, 40);
+            ctx.strokeStyle = '#d4c47d';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(10, 12, 236, 40);
+            ctx.fillStyle = '#f5ecc2';
+            ctx.font = 'bold 22px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText((name || 'Explorer').slice(0, 16), 128, 33);
+            const tex = new THREE.CanvasTexture(c);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+            sprite.scale.set(1.6, 0.4, 1);
+            return sprite;
+        }
+
+        function createLevelTextures(cfg) {
+            const makeWall = () => {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+                const ctx = c.getContext('2d');
+                const b = document.createElement('canvas'); b.width = 256; b.height = 256;
+                const bctx = b.getContext('2d');
+                const r = document.createElement('canvas'); r.width = 256; r.height = 256;
+                const rctx = r.getContext('2d');
+
+                ctx.fillStyle = cfg.wallPalette.base;
+                ctx.fillRect(0, 0, 256, 256);
+                bctx.fillStyle = '#808080';
+                bctx.fillRect(0, 0, 256, 256);
+                rctx.fillStyle = '#c8c8c8';
+                rctx.fillRect(0, 0, 256, 256);
+
+                if (cfg.wallPalette.style === 'wallpaper') {
+                    ctx.strokeStyle = cfg.wallPalette.accent;
+                    ctx.lineWidth = 2;
+                    for (let x = 16; x < 256; x += 32) {
+                        for (let y = 16; y < 240; y += 32) {
+                            ctx.strokeRect(x - 6, y - 8, 12, 16);
+                            bctx.strokeStyle = '#9a9a9a';
+                            bctx.strokeRect(x - 6, y - 8, 12, 16);
+                        }
+                    }
+                    ctx.fillStyle = cfg.wallPalette.trim;
+                    ctx.fillRect(0, 238, 256, 18);
+                    bctx.fillStyle = '#d0d0d0';
+                    bctx.fillRect(0, 238, 256, 18);
+                } else if (cfg.wallPalette.style === 'concrete') {
+                    ctx.strokeStyle = cfg.wallPalette.accent;
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(4, 4, 248, 120);
+                    ctx.strokeRect(4, 132, 248, 120);
+                    bctx.strokeStyle = '#404040';
+                    bctx.strokeRect(4, 4, 248, 120);
+                    bctx.strokeRect(4, 132, 248, 120);
+                    ctx.fillStyle = cfg.wallPalette.trim;
+                    ctx.fillRect(0, 198, 256, 14);
+                } else if (cfg.wallPalette.style === 'pipes') {
+                    for (let y = 36; y < 220; y += 54) {
+                        ctx.fillStyle = cfg.wallPalette.trim;
+                        ctx.fillRect(0, y, 256, 16);
+                        bctx.fillStyle = '#ffffff';
+                        bctx.fillRect(0, y, 256, 16);
+                        rctx.fillStyle = '#555555';
+                        rctx.fillRect(0, y, 256, 16);
+                    }
+                } else if (cfg.wallPalette.style === 'tiles') {
+                    ctx.strokeStyle = cfg.wallPalette.accent;
+                    ctx.lineWidth = 2;
+                    bctx.strokeStyle = '#383838';
+                    bctx.lineWidth = 2;
+                    for (let x = 0; x < 256; x += 32) {
+                        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
+                        bctx.beginPath(); bctx.moveTo(x, 0); bctx.lineTo(x, 256); bctx.stroke();
+                    }
+                    for (let y = 0; y < 256; y += 32) {
+                        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
+                        bctx.beginPath(); bctx.moveTo(0, y); bctx.lineTo(256, y); bctx.stroke();
+                    }
+                    rctx.fillStyle = '#484848';
+                    rctx.fillRect(0, 0, 256, 256);
+                } else {
+                    ctx.fillStyle = cfg.wallPalette.trim;
+                    ctx.fillRect(0, 118, 256, 16);
+                }
+
+                for (let i = 0; i < 1400; i++) {
+                    const gx = (i * 173) % 256, gy = (i * 293) % 256;
+                    ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.06)';
+                    ctx.fillRect(gx, gy, 2, 2);
+                }
+
+                const wallTex = new THREE.CanvasTexture(c);
+                const wallBump = new THREE.CanvasTexture(b);
+                const wallRough = new THREE.CanvasTexture(r);
+                [wallTex, wallBump, wallRough].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
+                return { wallTex, wallBump, wallRough };
+            };
+
+            const makeFloor = () => {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+                const ctx = c.getContext('2d');
+                const b = document.createElement('canvas'); b.width = 256; b.height = 256;
+                const bctx = b.getContext('2d');
+                ctx.fillStyle = cfg.floorPalette.base;
+                ctx.fillRect(0, 0, 256, 256);
+                bctx.fillStyle = '#808080';
+                bctx.fillRect(0, 0, 256, 256);
+
+                for (let i = 0; i < 1800; i++) {
+                    const gx = (i * 199) % 256, gy = (i * 311) % 256;
+                    ctx.fillStyle = i % 2 === 0 ? cfg.floorPalette.stain : 'rgba(255,255,255,0.05)';
+                    ctx.fillRect(gx, gy, 2, 2);
+                    bctx.fillStyle = i % 2 === 0 ? '#656565' : '#9a9a9a';
+                    bctx.fillRect(gx, gy, 2, 2);
+                }
+                const floorTex = new THREE.CanvasTexture(c);
+                const floorBump = new THREE.CanvasTexture(b);
+                [floorTex, floorBump].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(32, 32); });
+                return { floorTex, floorBump };
+            };
+
+            const makeCeil = () => {
+                const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+                const ctx = c.getContext('2d');
+                const b = document.createElement('canvas'); b.width = 256; b.height = 256;
+                const bctx = b.getContext('2d');
+                ctx.fillStyle = cfg.ceilingPalette.base;
+                ctx.fillRect(0, 0, 256, 256);
+                ctx.strokeStyle = cfg.ceilingPalette.grid;
+                ctx.lineWidth = 4;
+                ctx.strokeRect(2, 2, 124, 124);
+                ctx.strokeRect(130, 2, 124, 124);
+                ctx.strokeRect(2, 130, 124, 124);
+                ctx.strokeRect(130, 130, 124, 124);
+
+                bctx.fillStyle = '#909090';
+                bctx.fillRect(0, 0, 256, 256);
+                bctx.strokeStyle = '#303030';
+                bctx.lineWidth = 4;
+                bctx.strokeRect(2, 2, 252, 252);
+
+                const ceilTex = new THREE.CanvasTexture(c);
+                const ceilBump = new THREE.CanvasTexture(b);
+                [ceilTex, ceilBump].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(32, 32); });
+                return { ceilTex, ceilBump };
+            };
+
+            return { ...makeWall(), ...makeFloor(), ...makeCeil() };
+        }
+
+        const CustomModels = {
+            createAlmondWaterModel() {
+                const g = new THREE.Group();
+                const bottle = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.1, 0.11, 0.34, 12),
+                    new THREE.MeshStandardMaterial({ color: 0xe2d29b, roughness: 0.25, transparent: true, opacity: 0.88 })
+                );
+                const cap = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.045, 0.045, 0.05, 10),
+                    new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4 })
+                );
+                cap.position.y = 0.2;
+                const label = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.106, 0.106, 0.14, 12),
+                    new THREE.MeshBasicMaterial({ color: 0x115e59 })
+                );
+                g.add(bottle, cap, label);
+                return g;
+            },
+            createBatteryModel() {
+                const g = new THREE.Group();
+                const body = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.09, 0.09, 0.32, 12),
+                    new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.35, metalness: 0.4 })
+                );
+                const top = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.092, 0.092, 0.09, 12),
+                    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.6 })
+                );
+                top.position.y = 0.12;
+                const nub = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.035, 0.035, 0.04, 10),
+                    new THREE.MeshStandardMaterial({ color: 0xe4e4e7, metalness: 0.85 })
+                );
+                nub.position.y = 0.18;
+                g.add(body, top, nub);
+                return g;
+            },
+            createFuseModel(levelIndex) {
+                const g = new THREE.Group();
+                const colors = [0x38bdf8, 0xfacc15, 0xf97316, 0x2dd4bf, 0xef4444];
+                const col = colors[levelIndex % colors.length];
+                const core = new THREE.Mesh(
+                    new THREE.OctahedronGeometry(0.24, 0),
+                    new THREE.MeshBasicMaterial({ color: col })
+                );
+                const ring = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.32, 0.035, 8, 16),
+                    new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.8, roughness: 0.25 })
+                );
+                g.add(core, ring);
+                return g;
+            },
+            createSupplyCrateModel() {
+                const g = new THREE.Group();
+                const box = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.95, 0.72, 0.95),
+                    new THREE.MeshStandardMaterial({ color: 0x5c4328, roughness: 0.85 })
+                );
+                box.position.y = 0.36;
+                const trim = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.98, 0.12, 0.98),
+                    new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.4, roughness: 0.4 })
+                );
+                trim.position.y = 0.66;
+                g.add(box, trim);
+                return g;
+            },
+            createHidingLockerModel() {
+                const g = new THREE.Group();
+                const locker = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.95, 2.25, 0.9),
+                    new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.38 })
+                );
+                locker.position.y = 1.125;
+                const handle = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.06, 0.24, 0.08),
+                    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7 })
+                );
+                handle.position.set(0.32, 1.15, 0.46);
+                g.add(locker, handle);
+                return g;
+            },
+            createExitDoorModel(unlocked) {
+                const g = new THREE.Group();
+                const frame = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.9, 2.9, 0.28),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.35 })
+                );
+                frame.position.y = 1.45;
+                const door = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.5, 2.6, 0.32),
+                    new THREE.MeshBasicMaterial({ color: unlocked ? 0x10b981 : 0x991b1b })
+                );
+                door.position.y = 1.35;
+                const sign = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.95, 0.26, 0.35),
+                    new THREE.MeshBasicMaterial({ color: unlocked ? 0x34d399 : 0xef4444 })
+                );
+                sign.position.y = 2.75;
+                g.add(frame, door, sign);
+                g.userData = { door, sign };
+                return g;
+            }
+        };
+
+        // =====================================================================
+        // 4. PROCEDURAL WEB AUDIO ENGINE
+        // =====================================================================
+        const sound = {
+            ctx: null,
+            master: null,
+            breathTimer: 0,
+            init() {
+                if (this.ctx) {
+                    if (this.ctx.state === 'suspended') this.ctx.resume();
+                    return;
+                }
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                this.ctx = new AC();
+                this.master = this.ctx.createGain();
+                this.master.gain.value = 0.65;
+                this.master.connect(this.ctx.destination);
+
+                // Subtle 60Hz fluorescent hum
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.value = 60;
+                g.gain.value = 0.032;
+                osc.connect(g);
+                g.connect(this.master);
+                osc.start();
+            },
+            tone(freq, endFreq, dur, type = 'sine', vol = 0.2) {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+                g.gain.setValueAtTime(vol, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                osc.connect(g);
+                g.connect(this.master);
+                osc.start(now);
+                osc.stop(now + dur + 0.02);
+            },
+            playClick() { this.tone(880, 240, 0.05, 'square', 0.15); },
+            playJump(inWater) { this.tone(inWater ? 190 : 140, inWater ? 320 : 240, 0.14, 'sine', 0.16); },
+            playFootstep(sprinting, inWater) {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const len = Math.floor(this.ctx.sampleRate * (inWater ? 0.14 : 0.08));
+                const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+                const f = this.ctx.createBiquadFilter();
+                f.type = inWater ? 'bandpass' : 'lowpass';
+                f.frequency.value = inWater ? 750 : (sprinting ? 440 : 290);
+                const g = this.ctx.createGain();
+                g.gain.value = sprinting ? 0.22 : 0.13;
+                src.connect(f); f.connect(g); g.connect(this.master);
+                src.start(now);
+            },
+            playPickup(kind) {
+                if (kind === 'fuse') {
+                    this.tone(330, 660, 0.22, 'triangle', 0.18);
+                } else if (kind === 'water') {
+                    this.tone(260, 520, 0.25, 'sine', 0.18);
+                } else {
+                    this.tone(440, 620, 0.14, 'sine', 0.15);
+                }
+            },
+            playShove() { this.tone(150, 48, 0.18, 'triangle', 0.35); },
+            playThrow() { this.tone(360, 680, 0.12, 'sine', 0.16); },
+            playCallout() {
+                this.tone(720, 960, 0.14, 'sine', 0.16);
+                setTimeout(() => this.tone(960, 1180, 0.18, 'sine', 0.16), 140);
+            },
+            playLockerDoor() { this.tone(220, 95, 0.22, 'sawtooth', 0.2); },
+            playMonsterScreech(vol = 0.28) {
+                this.tone(180, 740, 0.25, 'sawtooth', vol);
+                setTimeout(() => this.tone(680, 110, 0.55, 'sawtooth', vol), 180);
+            },
+            playKillJumpscare() {
+                this.init();
+                if (!this.ctx) return;
+                this.tone(130, 26, 0.65, 'sawtooth', 0.65);
+                this.tone(440, 1180, 0.35, 'square', 0.45);
+                setTimeout(() => this.tone(620, 95, 1.35, 'sawtooth', 0.55), 140);
+            },
+            updateRespiratorBreathing(dt, exertion, distToMonster) {
+                const panic = Math.max(exertion, Math.max(0, 1 - distToMonster / 12));
+                this.breathTimer -= dt * (0.45 + panic * 0.75);
+                if (this.breathTimer <= 0) {
+                    this.breathTimer = 1.6;
+                    const fogEl = document.getElementById('breath-fog-overlay');
+                    if (fogEl) {
+                        fogEl.style.opacity = (0.18 + panic * 0.42).toFixed(2);
+                        fogEl.style.transform = `scale(${(1 + panic * 0.08).toFixed(2)})`;
+                        setTimeout(() => {
+                            fogEl.style.opacity = '0';
+                            fogEl.style.transform = 'scale(1)';
+                        }, 650);
+                    }
+                    if (this.ctx) this.tone(180, 110, 0.45, 'sine', 0.03 + panic * 0.05);
+                }
+            }
+        };
+
+        // =====================================================================
+        // 5. COLLISION, LINE-OF-SIGHT & HUD HELPERS
+        // =====================================================================
+        function isWallAt(wx, wz) {
+            const cfg = LEVELS[GAME.currentLevel] || LEVELS[0];
+            if (cfg.isChaseCorridor) {
+                return Math.abs(wx) > 2.75 || wz > 5.4 || wz < -148;
+            }
+            if (!GAME.grid || GAME.grid.length === 0) return false;
+            const gx = Math.round(wx / GAME.cellSize + GAME.gridSize / 2);
+            const gz = Math.round(wz / GAME.cellSize + GAME.gridSize / 2);
+            if (gx < 0 || gx >= GAME.gridSize || gz < 0 || gz >= GAME.gridSize) return true;
+            return GAME.grid[gz][gx] === 1;
+        }
+
+        function canStandAt(wx, wz, r) {
+            return !(
+                isWallAt(wx - r, wz - r) ||
+                isWallAt(wx + r, wz - r) ||
+                isWallAt(wx - r, wz + r) ||
+                isWallAt(wx + r, wz + r) ||
+                isWallAt(wx, wz)
+            );
+        }
+
+        function hasLineOfSight(x1, z1, x2, z2) {
+            const dx = x2 - x1, dz = z2 - z1;
+            const dist = Math.hypot(dx, dz);
+            const steps = Math.ceil(dist / 0.5);
+            for (let i = 1; i < steps; i++) {
+                const t = i / steps;
+                if (isWallAt(x1 + dx * t, z1 + dz * t)) return false;
+            }
+            return true;
+        }
+
+        function updateObjectiveHUD() {
+            const cfg = LEVELS[GAME.currentLevel] || LEVELS[0];
+            document.getElementById('hud-level-badge').textContent = `${cfg.code} // ${cfg.name}`;
+            document.getElementById('hud-objective').textContent = cfg.requiredFuses > 0
+                ? `${GAME.fusesCollected} / ${cfg.requiredFuses} ${cfg.objectiveLabel}`
+                : 'SPRINT TO EXIT!';
+            const badge = document.getElementById('hud-exit-badge');
+            if (GAME.exitUnlocked) {
+                badge.textContent = '[EXIT UNLOCKED]';
+                badge.className = 'ml-2 text-emerald-400';
+            } else {
+                badge.textContent = '[EXIT LOCKED]';
+                badge.className = 'ml-2 text-red-400';
+            }
+        }
+
+        function pushEventFeed(text, colorClass = 'text-[#f3ecc8]') {
+            const feed = document.getElementById('event-feed');
+            if (!feed) return;
+            const div = document.createElement('div');
+            div.className = `bg-black/65 px-3 py-1 rounded ${colorClass}`;
+            div.textContent = text;
+            feed.appendChild(div);
+            while (feed.children.length > 4) feed.removeChild(feed.firstChild);
+            setTimeout(() => { if (div.parentNode === feed) feed.removeChild(div); }, 4200);
+        }
+
         // =====================================================================
         // 2. LORE-ACCURATE BACKROOMS LEVELS CONFIGURATION
         // =====================================================================
@@ -588,18 +1030,10 @@
                 survivalClass: 'Class 1',
                 objectiveLabel: 'Power Fuses',
                 requiredFuses: 5,
-                bgHex: 0x16130a,
-                fogHex: 0x18150b,
-                fogDensity: 0.088,
-                ambientHex: 0x6b603c,
-                ambientIntensity: 0.36,
-                wallPalette: { base: '#bfa963', accent: '#998544', trim: '#5c5028', style: 'wallpaper' },
-                floorPalette: { base: '#7d7044', stain: '#4a4224', style: 'carpet' },
-                ceilingPalette: { base: '#8c8462', grid: '#524d38' },
-                hasWater: false,
-                hasBlackouts: false,
-                hasSteamVents: false,
-                isChaseCorridor: false
+                ambientIntensity: 0.42,
+                wallPalette: { style: 'wallpaper', base: '#c4b36d', accent: '#9e8d47', trim: '#63572a' },
+                floorPalette: { base: '#8c7e4c', stain: 'rgba(58, 50, 26, 0.35)' },
+                ceilingPalette: { base: '#a69d76', grid: '#5e583e' }
             },
             {
                 id: 1,
@@ -608,18 +1042,11 @@
                 survivalClass: 'Class 1',
                 objectiveLabel: 'Supply Valves',
                 requiredFuses: 5,
-                bgHex: 0x0e1013,
-                fogHex: 0x101317,
-                fogDensity: 0.085,
-                ambientHex: 0x4b5563,
                 ambientIntensity: 0.34,
-                wallPalette: { base: '#575d66', accent: '#3e434a', trim: '#eab308', style: 'concrete' },
-                floorPalette: { base: '#3b4047', stain: '#23272c', style: 'concrete' },
-                ceilingPalette: { base: '#434850', grid: '#272a30' },
-                hasWater: false,
                 hasBlackouts: true,
-                hasSteamVents: false,
-                isChaseCorridor: false
+                wallPalette: { style: 'concrete', base: '#6e7175', accent: '#4b4e52', trim: '#d97706' },
+                floorPalette: { base: '#4a4d50', stain: 'rgba(24, 26, 28, 0.45)' },
+                ceilingPalette: { base: '#575a5e', grid: '#323538' }
             },
             {
                 id: 2,
@@ -628,18 +1055,11 @@
                 survivalClass: 'Class 2',
                 objectiveLabel: 'Pressure Regulators',
                 requiredFuses: 5,
-                bgHex: 0x140d09,
-                fogHex: 0x170f0a,
-                fogDensity: 0.095,
-                ambientHex: 0x6b442b,
-                ambientIntensity: 0.32,
-                wallPalette: { base: '#4a3b32', accent: '#2e241e', trim: '#b45309', style: 'pipes' },
-                floorPalette: { base: '#2c2522', stain: '#1a1513', style: 'grate' },
-                ceilingPalette: { base: '#362c27', grid: '#1e1815' },
-                hasWater: false,
-                hasBlackouts: false,
+                ambientIntensity: 0.28,
                 hasSteamVents: true,
-                isChaseCorridor: false
+                wallPalette: { style: 'pipes', base: '#3d3935', accent: '#262320', trim: '#9a3412' },
+                floorPalette: { base: '#2e2b28', stain: 'rgba(15, 13, 12, 0.5)' },
+                ceilingPalette: { base: '#33302c', grid: '#1c1a18' }
             },
             {
                 id: 3,
@@ -648,38 +1068,24 @@
                 survivalClass: 'Class 1',
                 objectiveLabel: 'Drain Pumps',
                 requiredFuses: 5,
-                bgHex: 0x0b1f24,
-                fogHex: 0x0e282e,
-                fogDensity: 0.072,
-                ambientHex: 0x5eead4,
-                ambientIntensity: 0.45,
-                wallPalette: { base: '#cbd5e1', accent: '#94a3b8', trim: '#2dd4bf', style: 'tiles' },
-                floorPalette: { base: '#38bdf8', stain: '#0284c7', style: 'tiles' },
-                ceilingPalette: { base: '#e2e8f0', grid: '#94a3b8' },
+                ambientIntensity: 0.52,
                 hasWater: true,
-                hasBlackouts: false,
-                hasSteamVents: false,
-                isChaseCorridor: false
+                wallPalette: { style: 'tiles', base: '#cbe7eb', accent: '#7bb5bf', trim: '#38bdf8' },
+                floorPalette: { base: '#7ec8d4', stain: 'rgba(14, 116, 144, 0.22)' },
+                ceilingPalette: { base: '#d9f0f3', grid: '#8ec5cf' }
             },
             {
                 id: 4,
                 code: 'LEVEL !',
                 name: 'RUN FOR YOUR LIFE!',
                 survivalClass: 'Class 5',
-                objectiveLabel: 'Emergency Exit',
+                objectiveLabel: 'Escape',
                 requiredFuses: 0,
-                bgHex: 0x220404,
-                fogHex: 0x2b0505,
-                fogDensity: 0.082,
-                ambientHex: 0xdc2626,
-                ambientIntensity: 0.48,
-                wallPalette: { base: '#7f1d1d', accent: '#450a0a', trim: '#ef4444', style: 'hospital' },
-                floorPalette: { base: '#3f1111', stain: '#1f0505', style: 'tiles' },
-                ceilingPalette: { base: '#5c1111', grid: '#2e0606' },
-                hasWater: false,
-                hasBlackouts: false,
-                hasSteamVents: false,
-                isChaseCorridor: true
+                ambientIntensity: 0.45,
+                isChaseCorridor: true,
+                wallPalette: { style: 'hospital', base: '#7f1d1d', accent: '#450a0a', trim: '#ef4444' },
+                floorPalette: { base: '#3f1111', stain: 'rgba(127, 29, 29, 0.45)' },
+                ceilingPalette: { base: '#5c1414', grid: '#2b0606' }
             }
         ];
 
@@ -748,7 +1154,9 @@
                 rotY: 0,
                 state: 'patrol',
                 patrolTimer: 0,
-                screechCooldown: 0
+                screechCooldown: 0,
+                difficulty: 1.0,
+                typeId: 0
             },
 
             // Networking
@@ -760,897 +1168,416 @@
         };
 
         // =====================================================================
-        // 4. PROCEDURAL TEXTURES & CUSTOM 3D MODELS
+        // 6. 3D HAZMAT CHARACTER & LORE-ACCURATE LEVEL ENTITIES
         // =====================================================================
-        function mulberry32(seed) {
-            let a = seed >>> 0;
-            return function() {
-                a |= 0;
-                a = (a + 0x6D2B79F5) | 0;
-                let t = Math.imul(a ^ (a >>> 15), 1 | a);
-                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-            };
-        }
-
-        function createLevelTextures(cfg) {
-            const size = 512;
-
-            // Albedo + Bump + Roughness Canvases for AAA PBR Surface Detail
-            const wc = document.createElement('canvas');
-            wc.width = size; wc.height = size;
-            const wctx = wc.getContext('2d');
-
-            const bc = document.createElement('canvas');
-            bc.width = size; bc.height = size;
-            const bctx = bc.getContext('2d');
-
-            const rc = document.createElement('canvas');
-            rc.width = size; rc.height = size;
-            const rctx = rc.getContext('2d');
-
-            wctx.fillStyle = cfg.wallPalette.base;
-            wctx.fillRect(0, 0, size, size);
-            bctx.fillStyle = '#808080';
-            bctx.fillRect(0, 0, size, size);
-            rctx.fillStyle = '#c8c8c8';
-            rctx.fillRect(0, 0, size, size);
-
-            if (cfg.wallPalette.style === 'wallpaper') {
-                // Iconic Level 0 embossed damask wallpaper strips + peeling seams
-                for (let x = 0; x < size; x += 64) {
-                    wctx.fillStyle = cfg.wallPalette.accent;
-                    wctx.fillRect(x + 8, 0, 22, size);
-                    bctx.fillStyle = '#9a9a9a';
-                    bctx.fillRect(x + 8, 0, 22, size);
-
-                    // Damask diamond motifs
-                    wctx.strokeStyle = 'rgba(110, 94, 42, 0.42)';
-                    wctx.lineWidth = 2;
-                    bctx.strokeStyle = '#bdbdbd';
-                    bctx.lineWidth = 2;
-                    for (let y = 16; y < size; y += 48) {
-                        wctx.beginPath();
-                        wctx.moveTo(x + 19, y);
-                        wctx.lineTo(x + 31, y + 18);
-                        wctx.lineTo(x + 19, y + 36);
-                        wctx.lineTo(x + 7, y + 18);
-                        wctx.closePath();
-                        wctx.stroke();
-
-                        bctx.beginPath();
-                        bctx.moveTo(x + 19, y);
-                        bctx.lineTo(x + 31, y + 18);
-                        bctx.lineTo(x + 19, y + 36);
-                        bctx.lineTo(x + 7, y + 18);
-                        bctx.closePath();
-                        bctx.stroke();
-                    }
-
-                    // Vertical wallpaper sheet seam
-                    wctx.fillStyle = 'rgba(42, 36, 16, 0.45)';
-                    wctx.fillRect(x, 0, 2, size);
-                    bctx.fillStyle = '#383838';
-                    bctx.fillRect(x, 0, 3, size);
-                }
-            } else if (cfg.wallPalette.style === 'concrete') {
-                // Architectural brutalist concrete slabs with formwork tie-holes
-                wctx.strokeStyle = 'rgba(20, 22, 26, 0.65)';
-                wctx.lineWidth = 4;
-                bctx.strokeStyle = '#282828';
-                bctx.lineWidth = 5;
-                for (let y = 0; y < size; y += 128) {
-                    for (let x = 0; x < size; x += 128) {
-                        wctx.strokeRect(x, y, 128, 128);
-                        bctx.strokeRect(x, y, 128, 128);
-                        // Formwork tie holes
-                        [[24, 24], [104, 24], [24, 104], [104, 104]].forEach(([ox, oy]) => {
-                            wctx.fillStyle = 'rgba(15, 17, 20, 0.75)';
-                            wctx.beginPath(); wctx.arc(x + ox, y + oy, 4, 0, Math.PI * 2); wctx.fill();
-                            bctx.fillStyle = '#181818';
-                            bctx.beginPath(); bctx.arc(x + ox, y + oy, 5, 0, Math.PI * 2); bctx.fill();
-                        });
-                    }
-                }
-            } else if (cfg.wallPalette.style === 'tiles') {
-                // Glossy ceramic Poolrooms tiles with recessed grout lines
-                rctx.fillStyle = '#363636'; // Glossy wet reflection on tiles
-                rctx.fillRect(0, 0, size, size);
-                wctx.strokeStyle = '#64748b';
-                wctx.lineWidth = 4;
-                bctx.strokeStyle = '#222222';
-                bctx.lineWidth = 5;
-                rctx.strokeStyle = '#dcdcdc'; // Matte grout
-                rctx.lineWidth = 5;
-                for (let y = 0; y < size; y += 42) {
-                    for (let x = 0; x < size; x += 42) {
-                        wctx.strokeRect(x + 1, y + 1, 40, 40);
-                        bctx.strokeRect(x + 1, y + 1, 40, 40);
-                        rctx.strokeRect(x + 1, y + 1, 40, 40);
-                    }
-                }
-            } else if (cfg.wallPalette.style === 'pipes') {
-                // Industrial rusted steel bulkhead + 3D shaded horizontal pipes
-                for (let y = 48; y < size - 64; y += 84) {
-                    const pipeGrad = wctx.createLinearGradient(0, y - 14, 0, y + 14);
-                    pipeGrad.addColorStop(0, '#1c1512');
-                    pipeGrad.addColorStop(0.35, '#785a46');
-                    pipeGrad.addColorStop(0.7, '#3b2b22');
-                    pipeGrad.addColorStop(1, '#120d0b');
-                    wctx.fillStyle = pipeGrad;
-                    wctx.fillRect(0, y - 14, size, 28);
-
-                    const bumpGrad = bctx.createLinearGradient(0, y - 14, 0, y + 14);
-                    bumpGrad.addColorStop(0, '#303030');
-                    bumpGrad.addColorStop(0.5, '#f2f2f2');
-                    bumpGrad.addColorStop(1, '#303030');
-                    bctx.fillStyle = bumpGrad;
-                    bctx.fillRect(0, y - 14, size, 28);
-                    rctx.fillStyle = '#5a5a5a';
-                    rctx.fillRect(0, y - 14, size, 28);
-
-                    // Pipe flange collars
-                    for (let fx = 32; fx < size; fx += 128) {
-                        wctx.fillStyle = '#29201b';
-                        wctx.fillRect(fx, y - 18, 12, 36);
-                        bctx.fillStyle = '#ffffff';
-                        bctx.fillRect(fx, y - 18, 12, 36);
-                    }
-                }
-            } else if (cfg.wallPalette.style === 'hospital') {
-                // Scuffed crimson clinical paneling + dado rail
-                wctx.fillStyle = 'rgba(30, 4, 4, 0.55)';
-                wctx.fillRect(0, 260, size, 16);
-                bctx.fillStyle = '#e5e5e5';
-                bctx.fillRect(0, 260, size, 16);
-                rctx.fillStyle = '#686868';
-                rctx.fillRect(0, 0, size, size);
-            }
-
-            // Realistic Moisture & Water Damage Gradient near Floor
-            const dampGrad = wctx.createLinearGradient(0, size - 135, 0, size - 36);
-            dampGrad.addColorStop(0, 'rgba(20, 18, 10, 0)');
-            dampGrad.addColorStop(1, 'rgba(20, 18, 10, 0.48)');
-            wctx.fillStyle = dampGrad;
-            wctx.fillRect(0, size - 135, size, 100);
-
-            const dampRough = rctx.createLinearGradient(0, size - 135, 0, size - 36);
-            dampRough.addColorStop(0, 'rgba(90, 90, 90, 0)');
-            dampRough.addColorStop(1, 'rgba(65, 65, 65, 0.65)');
-            rctx.fillStyle = dampRough;
-            rctx.fillRect(0, size - 135, size, 100);
-
-            // 3D Molded Baseboard & Hazard Trim
-            wctx.fillStyle = cfg.wallPalette.trim;
-            wctx.fillRect(0, size - 36, size, 36);
-            bctx.fillStyle = '#dadada';
-            bctx.fillRect(0, size - 36, size, 36);
-            bctx.fillStyle = '#303030';
-            bctx.fillRect(0, size - 38, size, 3);
-
-            if (cfg.wallPalette.style === 'concrete') {
-                wctx.fillStyle = '#18181b';
-                for (let x = -48; x < size + 48; x += 48) {
-                    wctx.beginPath();
-                    wctx.moveTo(x, size - 36); wctx.lineTo(x + 24, size - 36);
-                    wctx.lineTo(x + 12, size); wctx.lineTo(x - 12, size);
-                    wctx.closePath(); wctx.fill();
-                }
-            }
-
-            // Fine High-Frequency Micro-Grain & Plaster Pitting
-            for (let i = 0; i < 6500; i++) {
-                const gx = (i * 173) % size;
-                const gy = (i * 293) % size;
-                const dark = i % 2 === 0;
-                wctx.fillStyle = dark ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.05)';
-                wctx.fillRect(gx, gy, 2, 2);
-                bctx.fillStyle = dark ? 'rgba(95,95,95,0.28)' : 'rgba(165,165,165,0.28)';
-                bctx.fillRect(gx, gy, 2, 2);
-            }
-
-            const wallTex = new THREE.CanvasTexture(wc);
-            wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping;
-            const wallBump = new THREE.CanvasTexture(bc);
-            wallBump.wrapS = wallBump.wrapT = THREE.RepeatWrapping;
-            const wallRough = new THREE.CanvasTexture(rc);
-            wallRough.wrapS = wallRough.wrapT = THREE.RepeatWrapping;
-
-            // Floor Albedo + Bump Texture
-            const fc = document.createElement('canvas');
-            fc.width = size; fc.height = size;
-            const fctx = fc.getContext('2d');
-            const fbc = document.createElement('canvas');
-            fbc.width = size; fbc.height = size;
-            const fbctx = fbc.getContext('2d');
-
-            fctx.fillStyle = cfg.floorPalette.base;
-            fctx.fillRect(0, 0, size, size);
-            fbctx.fillStyle = '#808080';
-            fbctx.fillRect(0, 0, size, size);
-
-            if (cfg.floorPalette.style === 'tiles') {
-                fctx.strokeStyle = cfg.floorPalette.stain;
-                fctx.lineWidth = 4;
-                fbctx.strokeStyle = '#252525';
-                fbctx.lineWidth = 5;
-                for (let y = 0; y < size; y += 64) {
-                    for (let x = 0; x < size; x += 64) {
-                        fctx.strokeRect(x, y, 64, 64);
-                        fbctx.strokeRect(x, y, 64, 64);
-                    }
-                }
-            } else {
-                // Damp carpet fiber weave + organic water stains
-                for (let s = 0; s < 14; s++) {
-                    const sx = (s * 137) % size, sy = (s * 241) % size, sr = 28 + (s % 4) * 18;
-                    const sg = fctx.createRadialGradient(sx, sy, 4, sx, sy, sr);
-                    sg.addColorStop(0, 'rgba(38, 32, 16, 0.34)');
-                    sg.addColorStop(1, 'rgba(38, 32, 16, 0)');
-                    fctx.fillStyle = sg;
-                    fctx.beginPath(); fctx.arc(sx, sy, sr, 0, Math.PI * 2); fctx.fill();
-                }
-                for (let i = 0; i < 9000; i++) {
-                    const fx = (i * 197) % size, fy = (i * 311) % size;
-                    fctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.07)';
-                    fctx.fillRect(fx, fy, 2, 1);
-                    fbctx.fillStyle = i % 2 === 0 ? '#555555' : '#adadad';
-                    fbctx.fillRect(fx, fy, 2, 1);
-                }
-            }
-            const floorTex = new THREE.CanvasTexture(fc);
-            floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
-            floorTex.repeat.set(32, 32);
-            const floorBump = new THREE.CanvasTexture(fbc);
-            floorBump.wrapS = floorBump.wrapT = THREE.RepeatWrapping;
-            floorBump.repeat.set(32, 32);
-
-            // Ceiling Acoustic Grid Texture + Bump
-            const cc = document.createElement('canvas');
-            cc.width = 256; cc.height = 256;
-            const cctx = cc.getContext('2d');
-            const cbc = document.createElement('canvas');
-            cbc.width = 256; cbc.height = 256;
-            const cbctx = cbc.getContext('2d');
-
-            cctx.fillStyle = cfg.ceilingPalette.base;
-            cctx.fillRect(0, 0, 256, 256);
-            cbctx.fillStyle = '#808080';
-            cbctx.fillRect(0, 0, 256, 256);
-            for (let i = 0; i < 2200; i++) {
-                const cx = (i * 89) % 256, cy = (i * 157) % 256;
-                cctx.fillStyle = 'rgba(0,0,0,0.16)';
-                cctx.fillRect(cx, cy, 2, 2);
-                cbctx.fillStyle = '#383838';
-                cbctx.fillRect(cx, cy, 2, 2);
-            }
-            cctx.strokeStyle = cfg.ceilingPalette.grid;
-            cctx.lineWidth = 4;
-            cbctx.strokeStyle = '#d8d8d8';
-            cbctx.lineWidth = 4;
-            [[2, 2], [130, 2], [2, 130], [130, 130]].forEach(([gx, gy]) => {
-                cctx.strokeRect(gx, gy, 124, 124);
-                cbctx.strokeRect(gx, gy, 124, 124);
-            });
-            const ceilTex = new THREE.CanvasTexture(cc);
-            ceilTex.wrapS = ceilTex.wrapT = THREE.RepeatWrapping;
-            ceilTex.repeat.set(32, 32);
-            const ceilBump = new THREE.CanvasTexture(cbc);
-            ceilBump.wrapS = ceilBump.wrapT = THREE.RepeatWrapping;
-            ceilBump.repeat.set(32, 32);
-
-            return { wallTex, wallBump, wallRough, floorTex, floorBump, ceilTex, ceilBump };
-        }
-
-        function createNametagSprite(name) {
-            const c = document.createElement('canvas');
-            c.width = 256; c.height = 64;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = 'rgba(12, 11, 8, 0.78)';
-            ctx.fillRect(8, 12, 240, 40);
-            ctx.strokeStyle = '#d4c47d';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(8, 12, 240, 40);
-            ctx.fillStyle = '#f5ecc2';
-            ctx.font = 'bold 22px monospace';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText((name || 'Explorer').slice(0, 16), 128, 33);
-            const tex = new THREE.CanvasTexture(c);
-            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-            sprite.scale.set(1.55, 0.38, 1);
-            return sprite;
-        }
-
-        const CustomModels = {
-            createFuseModel(levelId) {
-                const g = new THREE.Group();
-                const metal = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.25 });
-                const glowHex = levelId === 3 ? 0x2dd4bf : (levelId === 2 ? 0xf97316 : 0x38bdf8);
-                const glow = new THREE.MeshBasicMaterial({ color: glowHex });
-                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.44, 12), glow);
-                const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 12), metal);
-                capTop.position.y = 0.24;
-                const capBot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 12), metal);
-                capBot.position.y = -0.24;
-                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 8, 16), metal);
-                ring.rotation.x = Math.PI / 2;
-                g.add(body, capTop, capBot, ring);
-                return g;
-            },
-
-            createAlmondWaterModel() {
-                const g = new THREE.Group();
-                const glass = new THREE.MeshStandardMaterial({ color: 0xd9f2ec, transparent: true, opacity: 0.58, roughness: 0.15 });
-                const liquid = new THREE.MeshStandardMaterial({ color: 0xe8d59e, emissive: 0x3b3116, roughness: 0.25 });
-                const capMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4 });
-                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.32, 12), glass);
-                const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.26, 12), liquid);
-                const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.10, 0.10, 12), glass);
-                neck.position.y = 0.21;
-                const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.05, 12), capMat);
-                cap.position.y = 0.28;
-                g.add(body, inner, neck, cap);
-                return g;
-            },
-
-            createBatteryModel() {
-                const g = new THREE.Group();
-                const body = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.095, 0.095, 0.30, 14),
-                    new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.4, metalness: 0.3 })
-                );
-                const copper = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.097, 0.097, 0.09, 14),
-                    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.25, metalness: 0.8 })
-                );
-                copper.position.y = 0.105;
-                const nub = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.038, 0.038, 0.035, 12),
-                    new THREE.MeshStandardMaterial({ color: 0xe4e4e7, metalness: 0.9, roughness: 0.2 })
-                );
-                nub.position.y = 0.165;
-                g.add(body, copper, nub);
-                return g;
-            },
-
-            createSupplyCrateModel() {
-                const g = new THREE.Group();
-                const wood = new THREE.MeshStandardMaterial({ color: 0x78552b, roughness: 0.85 });
-                const trim = new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.6, roughness: 0.4 });
-                const box = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.72, 0.95), wood);
-                box.position.y = 0.36;
-                const band = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.1, 0.98), trim);
-                band.position.y = 0.56;
-                const latch = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.06), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7 }));
-                latch.position.set(0, 0.54, 0.49);
-                g.add(box, band, latch);
-                return g;
-            },
-
-            createHidingLockerModel() {
-                const g = new THREE.Group();
-                const steel = new THREE.MeshStandardMaterial({ color: 0x3f4752, metalness: 0.65, roughness: 0.38 });
-                const dark = new THREE.MeshStandardMaterial({ color: 0x1e2229, metalness: 0.5, roughness: 0.5 });
-                const body = new THREE.Mesh(new THREE.BoxGeometry(1.05, 2.25, 0.95), steel);
-                body.position.y = 1.125;
-                const door = new THREE.Mesh(new THREE.BoxGeometry(0.92, 2.08, 0.06), dark);
-                door.position.set(0, 1.125, 0.46);
-                const handle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.08), new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.8 }));
-                handle.position.set(0.32, 1.12, 0.50);
-                g.add(body, door, handle);
-                return g;
-            },
-
-            createExitDoorModel(unlocked) {
-                const g = new THREE.Group();
-                const frame = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.9, 2.9, 0.28),
-                    new THREE.MeshStandardMaterial({ color: 0x1f242b, metalness: 0.7, roughness: 0.35 })
-                );
-                frame.position.y = 1.45;
-                const door = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.48, 2.6, 0.32),
-                    new THREE.MeshBasicMaterial({ color: unlocked ? 0x10b981 : 0x991b1b })
-                );
-                door.position.y = 1.35;
-                const sign = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.9, 0.26, 0.14),
-                    new THREE.MeshBasicMaterial({ color: unlocked ? 0x34d399 : 0xef4444 })
-                );
-                sign.position.set(0, 2.75, 0.14);
-                g.add(frame, door, sign);
-                g.userData = { door, sign };
-                return g;
-            }
-        };
-
-        // =====================================================================
-        // 5. SOUND ENGINE (Web Audio API)
-        // =====================================================================
-        class SoundEngine {
-            constructor() {
-                this.ctx = null;
-                this.humGain = null;
-                this.breathTimer = 0;
-                this.breathPhase = 0;
-            }
-
-            init() {
-                if (this.ctx) {
-                    if (this.ctx.state === 'suspended') this.ctx.resume();
-                    return;
-                }
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                this.ctx = new AudioCtx();
-
-                // 60Hz Fluorescent Ambient Hum
-                const osc = this.ctx.createOscillator();
-                const filter = this.ctx.createBiquadFilter();
-                this.humGain = this.ctx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.value = 60;
-                filter.type = 'lowpass';
-                filter.frequency.value = 210;
-                this.humGain.gain.value = 0.025;
-                osc.connect(filter);
-                filter.connect(this.humGain);
-                this.humGain.connect(this.ctx.destination);
-                osc.start();
-            }
-
-            playFootstep(sprinting, inWater = false) {
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                const len = Math.floor(this.ctx.sampleRate * (inWater ? 0.16 : 0.08));
-                const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-                const d = buf.getChannelData(0);
-                for (let i = 0; i < len; i++) {
-                    d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * (inWater ? 0.45 : 0.3)));
-                }
-                const src = this.ctx.createBufferSource();
-                src.buffer = buf;
-
-                const filter = this.ctx.createBiquadFilter();
-                filter.type = inWater ? 'bandpass' : 'lowpass';
-                filter.frequency.value = inWater ? 920 : (sprinting ? 440 : 290);
-
-                const gain = this.ctx.createGain();
-                gain.gain.value = sprinting ? 0.18 : 0.10;
-
-                src.connect(filter);
-                filter.connect(gain);
-                gain.connect(this.ctx.destination);
-                src.start(now);
-            }
-
-            playJump(inWater = false) {
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(115, now);
-                osc.frequency.exponentialRampToValueAtTime(210, now + 0.12);
-                gain.gain.setValueAtTime(0.14, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.15);
-                if (inWater) this.playFootstep(true, true);
-            }
-
-            playClick() {
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(880, now);
-                osc.frequency.exponentialRampToValueAtTime(240, now + 0.04);
-                gain.gain.setValueAtTime(0.12, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.05);
-            }
-
-            playShove() {
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(160, now);
-                osc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
-                gain.gain.setValueAtTime(0.32, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.22);
-            }
-
-            playGlowstickSnap() {
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(1400, now);
-                osc.frequency.exponentialRampToValueAtTime(420, now + 0.06);
-                gain.gain.setValueAtTime(0.18, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.08);
-            }
-
-            playPickup(kind) {
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                const notes = kind === 'fuse' ? [340, 480, 680] : [440, 620];
-                notes.forEach((f, idx) => {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(f, now + idx * 0.07);
-                    gain.gain.setValueAtTime(0.14, now + idx * 0.07);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.2);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now + idx * 0.07);
-                    osc.stop(now + idx * 0.07 + 0.22);
-                });
-            }
-
-            playCallout() {
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                [780, 1040].forEach((f, i) => {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(f, now + i * 0.11);
-                    gain.gain.setValueAtTime(0.15, now + i * 0.11);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.18);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now + i * 0.11);
-                    osc.stop(now + i * 0.11 + 0.2);
-                });
-            }
-
-            playLockerDoor() {
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(140, now);
-                osc.frequency.exponentialRampToValueAtTime(55, now + 0.16);
-                gain.gain.setValueAtTime(0.22, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.2);
-            }
-
-            updateRespiratorBreathing(dt, exertion, distToMonster) {
-                if (!this.ctx) return;
-                const panic = Math.max(exertion, Math.max(0, 1 - (distToMonster - 2) / 14));
-                const rate = 1.6 + panic * 1.9;
-                this.breathPhase += dt * rate;
-
-                const exhaleAmount = Math.max(0, Math.sin(this.breathPhase));
-                const fogEl = document.getElementById('breath-fog-overlay');
-                if (fogEl) {
-                    const opacity = exhaleAmount * (0.35 + panic * 0.45);
-                    fogEl.style.opacity = opacity.toFixed(2);
-                    fogEl.style.transform = `scale(${1 + exhaleAmount * 0.08})`;
-                }
-
-                this.breathTimer -= dt;
-                if (this.breathTimer <= 0) {
-                    this.breathTimer = Math.PI / rate;
-                    const now = this.ctx.currentTime;
-                    const len = Math.floor(this.ctx.sampleRate * 0.32);
-                    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-                    const d = buf.getChannelData(0);
-                    for (let i = 0; i < len; i++) {
-                        d[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
-                    }
-                    const src = this.ctx.createBufferSource();
-                    src.buffer = buf;
-
-                    const bp = this.ctx.createBiquadFilter();
-                    bp.type = 'bandpass';
-                    bp.frequency.value = exhaleAmount > 0.3 ? 420 : 620;
-                    bp.Q.value = 2.2;
-
-                    const gain = this.ctx.createGain();
-                    gain.gain.value = 0.03 + panic * 0.05;
-
-                    src.connect(bp);
-                    bp.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    src.start(now);
-                }
-            }
-
-            playMonsterScreech(volume = 0.25) {
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc1 = this.ctx.createOscillator();
-                const osc2 = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc1.type = 'sawtooth';
-                osc2.type = 'square';
-                osc1.frequency.setValueAtTime(140, now);
-                osc1.frequency.linearRampToValueAtTime(480, now + 0.15);
-                osc1.frequency.exponentialRampToValueAtTime(65, now + 0.7);
-
-                osc2.frequency.setValueAtTime(147, now);
-                osc2.frequency.linearRampToValueAtTime(510, now + 0.15);
-                osc2.frequency.exponentialRampToValueAtTime(58, now + 0.7);
-
-                gain.gain.setValueAtTime(volume, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
-
-                osc1.connect(gain);
-                osc2.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc1.start(now);
-                osc2.start(now);
-                osc1.stop(now + 0.75);
-                osc2.stop(now + 0.75);
-            }
-
-            playKillJumpscare() {
-                this.init();
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                const impact = now + 0.04;
-
-                const sub = this.ctx.createOscillator();
-                const subGain = this.ctx.createGain();
-                sub.type = 'sine';
-                sub.frequency.setValueAtTime(135, impact);
-                sub.frequency.exponentialRampToValueAtTime(22, impact + 0.55);
-                subGain.gain.setValueAtTime(0.55, impact);
-                subGain.gain.exponentialRampToValueAtTime(0.001, impact + 1.35);
-                sub.connect(subGain);
-                subGain.connect(this.ctx.destination);
-                sub.start(impact);
-                sub.stop(impact + 1.4);
-
-                [277.2, 311.1, 440.0, 622.3, 932.3].forEach((freq, idx) => {
-                    const osc = this.ctx.createOscillator();
-                    const g = this.ctx.createGain();
-                    osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
-                    osc.frequency.setValueAtTime(freq * 0.85, impact);
-                    osc.frequency.exponentialRampToValueAtTime(freq * 1.42, impact + 0.16);
-                    osc.frequency.linearRampToValueAtTime(freq * 0.68, impact + 1.75);
-                    g.gain.setValueAtTime(0.11, impact);
-                    g.gain.exponentialRampToValueAtTime(0.001, impact + 1.85);
-                    osc.connect(g);
-                    g.connect(this.ctx.destination);
-                    osc.start(impact);
-                    osc.stop(impact + 1.9);
-                });
-
-                const bufLen = Math.floor(this.ctx.sampleRate * 1.85);
-                const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
-                const data = buf.getChannelData(0);
-                for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
-                const noise = this.ctx.createBufferSource();
-                noise.buffer = buf;
-
-                const bp = this.ctx.createBiquadFilter();
-                bp.type = 'bandpass';
-                bp.Q.value = 2.8;
-                bp.frequency.setValueAtTime(750, impact);
-                bp.frequency.exponentialRampToValueAtTime(2400, impact + 0.3);
-                bp.frequency.exponentialRampToValueAtTime(420, impact + 1.8);
-
-                const nGain = this.ctx.createGain();
-                nGain.gain.setValueAtTime(0.32, impact);
-                nGain.gain.exponentialRampToValueAtTime(0.001, impact + 1.85);
-                noise.connect(bp);
-                bp.connect(nGain);
-                nGain.connect(this.ctx.destination);
-                noise.start(impact);
-            }
-        }
-
-        const sound = new SoundEngine();
-
-        // =====================================================================
-        // 6. 3D HAZMAT CHARACTER & TERRIFYING WIRE-FRAME STALKER MODEL
-        // =====================================================================
-        function createHazmatCharacter(name, suitConfig = {}, isMonster = false) {
+        function createLevelEntityMesh(levelId) {
             const group = new THREE.Group();
+            const wireMat = new THREE.MeshStandardMaterial({ color: 0x050507, roughness: 0.42, metalness: 0.35 });
+            const darkWireMat = new THREE.MeshStandardMaterial({ color: 0x0d0a0c, roughness: 0.65, metalness: 0.2 });
+            const toothMat = new THREE.MeshStandardMaterial({ color: 0xe5dec9, roughness: 0.35 });
+            const gumMat = new THREE.MeshStandardMaterial({ color: 0x2b0303, roughness: 0.5 });
 
-            if (isMonster) {
-                const wireMat = new THREE.MeshStandardMaterial({ color: 0x050507, roughness: 0.42, metalness: 0.35 });
-                const darkWireMat = new THREE.MeshStandardMaterial({ color: 0x0d0a0c, roughness: 0.65, metalness: 0.2 });
-                const eyeGlowMat = new THREE.MeshBasicMaterial({ color: 0xff1a1a });
-                const toothMat = new THREE.MeshStandardMaterial({ color: 0xe5dec9, roughness: 0.35 });
-                const gumMat = new THREE.MeshStandardMaterial({ color: 0x2b0303, roughness: 0.5 });
+            // LEVEL 1: THE SMILER (Floating Pitch-Black Void with Glowing White Smile & Eyes)
+            if (levelId === 1) {
+                const voidCore = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.46, 16, 16),
+                    new THREE.MeshBasicMaterial({ color: 0x020203 })
+                );
+                voidCore.scale.set(0.85, 1.35, 0.75);
+                voidCore.position.y = 1.65;
+                group.add(voidCore);
 
-                const pelvisGroup = new THREE.Group();
-                pelvisGroup.position.set(0, 1.38, 0);
-                group.add(pelvisGroup);
-
-                const pelvisBar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.022, 0.36, 6), wireMat);
-                pelvisBar.rotation.z = Math.PI / 2;
-                pelvisGroup.add(pelvisBar);
-
-                const spinePivot = new THREE.Group();
-                spinePivot.position.set(0, 0.04, 0);
-                pelvisGroup.add(spinePivot);
-
-                const spineLower = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.48, 6), wireMat);
-                spineLower.position.set(0, 0.24, -0.02);
-                spineLower.rotation.x = -0.08;
-                spinePivot.add(spineLower);
-
-                const spineUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, 0.54, 6), wireMat);
-                spineUpper.position.set(0, 0.70, 0.04);
-                spineUpper.rotation.x = 0.22;
-                spinePivot.add(spineUpper);
-
-                for (let r = 0; r < 5; r++) {
-                    const ry = 0.44 + r * 0.11;
-                    const rad = 0.12 + Math.sin((r / 4) * Math.PI) * 0.06;
-                    const rib = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.015, 5, 10, Math.PI * 1.45), wireMat);
-                    rib.position.set(0, ry, 0.02 + r * 0.01);
-                    rib.rotation.x = Math.PI / 2 - 0.18;
-                    rib.rotation.z = Math.PI * 0.78;
-                    spinePivot.add(rib);
+                const wispGroup = new THREE.Group();
+                wispGroup.position.y = 1.65;
+                group.add(wispGroup);
+                for (let i = 0; i < 14; i++) {
+                    const ang = (i / 14) * Math.PI * 2;
+                    const wisp = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.85, 5), wireMat);
+                    wisp.position.set(Math.cos(ang) * 0.35, Math.sin(ang) * 0.45, -0.05);
+                    wisp.rotation.z = ang - Math.PI / 2;
+                    wispGroup.add(wisp);
                 }
-
-                const clavicle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.58, 6), wireMat);
-                clavicle.rotation.z = Math.PI / 2;
-                clavicle.position.set(0, 0.94, 0.09);
-                spinePivot.add(clavicle);
-
-                const tendrils = [];
-                const tendrilGeo = new THREE.CylinderGeometry(0.012, 0.004, 0.62, 5);
-                for (let i = 0; i < 10; i++) {
-                    const td = new THREE.Mesh(tendrilGeo, darkWireMat);
-                    const side = i % 2 === 0 ? 1 : -1;
-                    td.position.set(side * (0.09 + (i % 3) * 0.08), 0.46 + i * 0.065, -0.04 + (i % 2) * 0.06);
-                    td.rotation.set(0.4 - (i % 3) * 0.35, 0, side * (0.45 + (i % 4) * 0.25));
-                    td.userData.baseRotZ = td.rotation.z;
-                    spinePivot.add(td);
-                    tendrils.push(td);
-                }
-
-                const neckPivot = new THREE.Group();
-                neckPivot.position.set(0, 0.98, 0.1);
-                spinePivot.add(neckPivot);
 
                 const headGroup = new THREE.Group();
-                headGroup.position.set(0, 0.26, 0.07);
-                neckPivot.add(headGroup);
+                headGroup.position.set(0, 1.72, 0.34);
+                group.add(headGroup);
 
-                const cranium = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 1), wireMat);
-                cranium.scale.set(0.78, 1.25, 0.96);
-                headGroup.add(cranium);
-
-                const skullCage = new THREE.Mesh(
-                    new THREE.IcosahedronGeometry(0.205, 0),
-                    new THREE.MeshBasicMaterial({ color: 0x181014, wireframe: true })
-                );
-                skullCage.scale.set(0.84, 1.3, 1.02);
-                headGroup.add(skullCage);
-
-                const eyeGeo = new THREE.SphereGeometry(0.032, 8, 8);
-                const eyeL = new THREE.Mesh(eyeGeo, eyeGlowMat);
-                eyeL.position.set(-0.064, 0.04, 0.165);
-                const eyeR = new THREE.Mesh(eyeGeo, eyeGlowMat);
-                eyeR.position.set(0.064, 0.045, 0.165);
+                const eyeGlow = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), eyeGlow);
+                eyeL.scale.set(0.8, 1.4, 0.5);
+                eyeL.position.set(-0.14, 0.14, 0.04);
+                const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), eyeGlow);
+                eyeR.scale.set(0.8, 1.4, 0.5);
+                eyeR.position.set(0.14, 0.14, 0.04);
                 headGroup.add(eyeL, eyeR);
 
-                const mouthCav = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.13, 0.14), gumMat);
-                mouthCav.position.set(0, -0.08, 0.11);
-                headGroup.add(mouthCav);
-
-                const toothGeo = new THREE.ConeGeometry(0.01, 0.06, 4);
-                for (let i = -3; i <= 3; i++) {
-                    const t = new THREE.Mesh(toothGeo, toothMat);
-                    t.rotation.x = Math.PI;
-                    t.position.set(i * 0.02, -0.055, 0.17 - Math.abs(i) * 0.006);
-                    headGroup.add(t);
+                // Iconic Crescent of Glowing Sharp Teeth
+                for (let i = -5; i <= 5; i++) {
+                    const t = i / 5;
+                    const tx = t * 0.28;
+                    const ty = -0.14 + (t * t) * 0.16;
+                    const topTooth = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.095, 4), eyeGlow);
+                    topTooth.rotation.x = Math.PI;
+                    topTooth.position.set(tx, ty + 0.04, 0.06);
+                    const botTooth = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.085, 4), eyeGlow);
+                    botTooth.position.set(tx, ty - 0.05, 0.06);
+                    headGroup.add(topTooth, botTooth);
                 }
 
-                const jawPivot = new THREE.Group();
-                jawPivot.position.set(0, -0.1, 0.06);
-                const lowerJaw = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.055, 0.16), wireMat);
-                lowerJaw.position.set(0, -0.03, 0.06);
-                jawPivot.add(lowerJaw);
-                for (let i = -3; i <= 3; i++) {
-                    const t = new THREE.Mesh(toothGeo, toothMat);
-                    t.position.set(i * 0.019, 0.015, 0.12 - Math.abs(i) * 0.006);
-                    jawPivot.add(t);
-                }
-                headGroup.add(jawPivot);
-
-                const buildMonsterArm = (side) => {
-                    const shoulderPivot = new THREE.Group();
-                    shoulderPivot.position.set(side * 0.29, 0.92, 0.08);
-                    spinePivot.add(shoulderPivot);
-
-                    const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.019, 0.70, 6), wireMat);
-                    upperArm.position.set(0, -0.35, 0);
-                    shoulderPivot.add(upperArm);
-
-                    const elbowPivot = new THREE.Group();
-                    elbowPivot.position.set(0, -0.70, 0);
-                    shoulderPivot.add(elbowPivot);
-
-                    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.014, 0.85, 6), wireMat);
-                    forearm.position.set(0, -0.425, 0);
-                    elbowPivot.add(forearm);
-
-                    for (let f = -1.5; f <= 1.5; f += 1) {
-                        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.26, 4), wireMat);
-                        claw.position.set(f * 0.022, -0.94, 0.02);
-                        claw.rotation.x = Math.PI + 0.18;
-                        claw.rotation.z = -f * 0.18;
-                        elbowPivot.add(claw);
-                    }
-                    return { shoulderPivot, elbowPivot };
-                };
-                const armL = buildMonsterArm(-1);
-                const armR = buildMonsterArm(1);
-
-                const buildMonsterLeg = (side) => {
-                    const hipPivot = new THREE.Group();
-                    hipPivot.position.set(side * 0.16, 0, 0);
-                    pelvisGroup.add(hipPivot);
-
-                    const femur = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.021, 0.72, 6), wireMat);
-                    femur.position.set(0, -0.36, 0);
-                    hipPivot.add(femur);
-
-                    const kneePivot = new THREE.Group();
-                    kneePivot.position.set(0, -0.72, 0);
-                    hipPivot.add(kneePivot);
-
-                    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.015, 0.70, 6), wireMat);
-                    shin.position.set(0, -0.35, 0);
-                    kneePivot.add(shin);
-
-                    return { hipPivot, kneePivot };
-                };
-                const legL = buildMonsterLeg(-1);
-                const legR = buildMonsterLeg(1);
-
-                const glitchGhost = new THREE.Group();
-                const ghostR = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 2.55, 6), new THREE.MeshBasicMaterial({ color: 0xff1a2b, wireframe: true, transparent: true, opacity: 0.35 }));
-                ghostR.position.set(0.07, 1.38, 0);
-                const ghostC = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 2.55, 6), new THREE.MeshBasicMaterial({ color: 0x00f0ff, wireframe: true, transparent: true, opacity: 0.28 }));
-                ghostC.position.set(-0.07, 1.38, 0);
-                glitchGhost.add(ghostR, ghostC);
-                glitchGhost.visible = false;
-                group.add(glitchGhost);
-
-                const aura = new THREE.PointLight(0xff1111, 0.75, 5.5, 2);
-                aura.position.set(0, 1.8, 0.25);
+                const aura = new THREE.PointLight(0xffffff, 0.65, 5.5, 2);
+                aura.position.set(0, 1.75, 0.4);
                 group.add(aura);
 
-                group.userData = { pelvisGroup, spinePivot, headGroup, jawPivot, armL, armR, legL, legR, tendrils, glitchGhost };
+                group.userData = { entityKind: 'smiler', voidCore, wispGroup, headGroup };
                 return group;
             }
 
-            // Hazmat Explorer Avatar
+            // LEVEL 2: HOUND / PIPE CRAWLER (Quadrupedal Feral Beast with Glowing Amber Eyes & Long Claws)
+            if (levelId === 2) {
+                const houndMat = new THREE.MeshStandardMaterial({ color: 0x1c1411, roughness: 0.75, metalness: 0.15 });
+                const eyeAmber = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+                const bodyPivot = new THREE.Group();
+                bodyPivot.position.set(0, 0.72, 0);
+                group.add(bodyPivot);
+
+                const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.15, 10), houndMat);
+                torso.rotation.x = Math.PI / 2;
+                bodyPivot.add(torso);
+
+                // Exposed Spine Ridges
+                for (let s = -2; s <= 2; s++) {
+                    const ridge = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.16, 4), wireMat);
+                    ridge.position.set(0, 0.22, s * 0.2);
+                    bodyPivot.add(ridge);
+                }
+
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 0.14, 0.68);
+                bodyPivot.add(headGroup);
+
+                const skull = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 1), houndMat);
+                skull.scale.set(0.85, 0.85, 1.25);
+                headGroup.add(skull);
+
+                const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), eyeAmber);
+                eyeL.position.set(-0.09, 0.05, 0.22);
+                const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), eyeAmber);
+                eyeR.position.set(0.09, 0.05, 0.22);
+                headGroup.add(eyeL, eyeR);
+
+                const jawPivot = new THREE.Group();
+                jawPivot.position.set(0, -0.06, 0.08);
+                const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.26), houndMat);
+                jaw.position.set(0, -0.02, 0.12);
+                jawPivot.add(jaw);
+                for (let i = -3; i <= 3; i++) {
+                    const f = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.065, 4), toothMat);
+                    f.rotation.x = Math.PI;
+                    f.position.set(i * 0.024, -0.05, 0.24);
+                    headGroup.add(f);
+                }
+                headGroup.add(jawPivot);
+
+                const makeQuadLeg = (x, z) => {
+                    const piv = new THREE.Group();
+                    piv.position.set(x, -0.05, z);
+                    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.03, 0.68, 8), houndMat);
+                    leg.position.y = -0.34;
+                    const claw = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.14, 4), wireMat);
+                    claw.rotation.x = Math.PI / 2;
+                    claw.position.set(0, -0.66, 0.06);
+                    piv.add(leg, claw);
+                    bodyPivot.add(piv);
+                    return piv;
+                };
+                const legFL = makeQuadLeg(-0.22, 0.42);
+                const legFR = makeQuadLeg(0.22, 0.42);
+                const legBL = makeQuadLeg(-0.22, -0.42);
+                const legBR = makeQuadLeg(0.22, -0.42);
+
+                const aura = new THREE.PointLight(0xf97316, 0.7, 5, 2);
+                aura.position.set(0, 1.0, 0.6);
+                group.add(aura);
+
+                group.userData = { entityKind: 'hound', bodyPivot, headGroup, jawPivot, legFL, legFR, legBL, legBR };
+                return group;
+            }
+
+            // LEVEL 37 (POOLROOMS): THE HYDROLITIS / SUBMERGED ANGLER PHANTOM
+            if (levelId === 3) {
+                const hydroMat = new THREE.MeshStandardMaterial({ color: 0x082f49, roughness: 0.2, metalness: 0.5, transparent: true, opacity: 0.88 });
+                const bioGlow = new THREE.MeshBasicMaterial({ color: 0x2dd4bf });
+
+                const torso = new THREE.Mesh(new THREE.ConeGeometry(0.32, 2.2, 10), hydroMat);
+                torso.position.y = 1.25;
+                group.add(torso);
+
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 2.25, 0.08);
+                group.add(headGroup);
+
+                const dome = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), hydroMat);
+                dome.scale.set(0.9, 1.25, 1.0);
+                headGroup.add(dome);
+
+                // Bioluminescent Angler Lure Stalk
+                const lureStalk = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.45, 6), wireMat);
+                lureStalk.position.set(0, 0.28, 0.16);
+                lureStalk.rotation.x = 0.65;
+                const lureBulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), bioGlow);
+                lureBulb.position.set(0, 0.44, 0.34);
+                headGroup.add(lureStalk, lureBulb);
+
+                const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), bioGlow);
+                eyeL.position.set(-0.08, 0.04, 0.21);
+                const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), bioGlow);
+                eyeR.position.set(0.08, 0.04, 0.21);
+                headGroup.add(eyeL, eyeR);
+
+                const tentacles = [];
+                for (let t = 0; t < 8; t++) {
+                    const ang = (t / 8) * Math.PI * 2;
+                    const tent = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.008, 1.35, 6), hydroMat);
+                    tent.position.set(Math.cos(ang) * 0.24, 1.05, Math.sin(ang) * 0.24);
+                    tent.rotation.z = Math.cos(ang) * 0.35;
+                    tent.rotation.x = Math.sin(ang) * 0.35;
+                    group.add(tent);
+                    tentacles.push(tent);
+                }
+
+                const aura = new THREE.PointLight(0x2dd4bf, 0.85, 6.5, 2);
+                aura.position.set(0, 2.2, 0.35);
+                group.add(aura);
+
+                group.userData = { entityKind: 'hydrolitis', torso, headGroup, lureBulb, tentacles };
+                return group;
+            }
+
+            // LEVEL ! (RUN FOR YOUR LIFE!): PARTYGOER / CRIMSON ENFORCER HORDE LEADER
+            if (levelId === 4) {
+                const skinMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.72 });
+                const bloodMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
+
+                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.24, 1.45, 12), skinMat);
+                body.position.y = 1.15;
+                group.add(body);
+
+                const headGroup = new THREE.Group();
+                headGroup.position.set(0, 2.08, 0);
+                group.add(headGroup);
+
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.40), skinMat);
+                headGroup.add(head);
+
+                // Painted Red =) Smile & Hollow Eyes
+                const eyeL = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 8), bloodMat);
+                eyeL.rotation.x = Math.PI / 2;
+                eyeL.position.set(-0.09, 0.07, 0.205);
+                const eyeR = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 8), bloodMat);
+                eyeR.rotation.x = Math.PI / 2;
+                eyeR.position.set(0.09, 0.07, 0.205);
+                headGroup.add(eyeL, eyeR);
+
+                for (let s = -3; s <= 3; s++) {
+                    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), bloodMat);
+                    dot.position.set(s * 0.042, -0.09 + (s * s) * 0.012, 0.205);
+                    headGroup.add(dot);
+                }
+
+                // Red Party Balloon floating above shoulder
+                const balloon = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), bloodMat);
+                balloon.scale.set(0.9, 1.15, 0.9);
+                balloon.position.set(0.38, 2.65, 0);
+                group.add(balloon);
+
+                const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.95, 8), skinMat);
+                armL.position.set(-0.34, 1.45, 0.28);
+                armL.rotation.x = 1.25;
+                const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.95, 8), skinMat);
+                armR.position.set(0.34, 1.45, 0.28);
+                armR.rotation.x = 1.25;
+                group.add(armL, armR);
+
+                const aura = new THREE.PointLight(0xff0000, 1.2, 7, 2);
+                aura.position.set(0, 1.9, 0.35);
+                group.add(aura);
+
+                group.userData = { entityKind: 'partygoer', body, headGroup, balloon, armL, armR };
+                return group;
+            }
+
+            // LEVEL 0: THE BACTERIA / WIRE-FRAME STALKER (Default)
+            const eyeGlowMat = new THREE.MeshBasicMaterial({ color: 0xff1a1a });
+            const pelvisGroup = new THREE.Group();
+            pelvisGroup.position.set(0, 1.38, 0);
+            group.add(pelvisGroup);
+
+            const pelvisBar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.022, 0.36, 6), wireMat);
+            pelvisBar.rotation.z = Math.PI / 2;
+            pelvisGroup.add(pelvisBar);
+
+            const spinePivot = new THREE.Group();
+            spinePivot.position.set(0, 0.04, 0);
+            pelvisGroup.add(spinePivot);
+
+            const spineLower = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.48, 6), wireMat);
+            spineLower.position.set(0, 0.24, -0.02);
+            spineLower.rotation.x = -0.08;
+            spinePivot.add(spineLower);
+
+            const spineUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, 0.54, 6), wireMat);
+            spineUpper.position.set(0, 0.70, 0.04);
+            spineUpper.rotation.x = 0.22;
+            spinePivot.add(spineUpper);
+
+            for (let r = 0; r < 5; r++) {
+                const ry = 0.44 + r * 0.11;
+                const rad = 0.12 + Math.sin((r / 4) * Math.PI) * 0.06;
+                const rib = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.015, 5, 10, Math.PI * 1.45), wireMat);
+                rib.position.set(0, ry, 0.02 + r * 0.01);
+                rib.rotation.x = Math.PI / 2 - 0.18;
+                rib.rotation.z = Math.PI * 0.78;
+                spinePivot.add(rib);
+            }
+
+            const clavicle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.58, 6), wireMat);
+            clavicle.rotation.z = Math.PI / 2;
+            clavicle.position.set(0, 0.94, 0.09);
+            spinePivot.add(clavicle);
+
+            const tendrils = [];
+            const tendrilGeo = new THREE.CylinderGeometry(0.012, 0.004, 0.62, 5);
+            for (let i = 0; i < 10; i++) {
+                const td = new THREE.Mesh(tendrilGeo, darkWireMat);
+                const side = i % 2 === 0 ? 1 : -1;
+                td.position.set(side * (0.09 + (i % 3) * 0.08), 0.46 + i * 0.065, -0.04 + (i % 2) * 0.06);
+                td.rotation.set(0.4 - (i % 3) * 0.35, 0, side * (0.45 + (i % 4) * 0.25));
+                td.userData.baseRotZ = td.rotation.z;
+                spinePivot.add(td);
+                tendrils.push(td);
+            }
+
+            const neckPivot = new THREE.Group();
+            neckPivot.position.set(0, 0.98, 0.1);
+            spinePivot.add(neckPivot);
+
+            const headGroup = new THREE.Group();
+            headGroup.position.set(0, 0.26, 0.07);
+            neckPivot.add(headGroup);
+
+            const cranium = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 1), wireMat);
+            cranium.scale.set(0.78, 1.25, 0.96);
+            headGroup.add(cranium);
+
+            const skullCage = new THREE.Mesh(
+                new THREE.IcosahedronGeometry(0.205, 0),
+                new THREE.MeshBasicMaterial({ color: 0x181014, wireframe: true })
+            );
+            skullCage.scale.set(0.84, 1.3, 1.02);
+            headGroup.add(skullCage);
+
+            const eyeGeo = new THREE.SphereGeometry(0.032, 8, 8);
+            const eyeL = new THREE.Mesh(eyeGeo, eyeGlowMat);
+            eyeL.position.set(-0.064, 0.04, 0.165);
+            const eyeR = new THREE.Mesh(eyeGeo, eyeGlowMat);
+            eyeR.position.set(0.064, 0.045, 0.165);
+            headGroup.add(eyeL, eyeR);
+
+            const mouthCav = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.13, 0.14), gumMat);
+            mouthCav.position.set(0, -0.08, 0.11);
+            headGroup.add(mouthCav);
+
+            const toothGeo = new THREE.ConeGeometry(0.01, 0.06, 4);
+            for (let i = -3; i <= 3; i++) {
+                const t = new THREE.Mesh(toothGeo, toothMat);
+                t.rotation.x = Math.PI;
+                t.position.set(i * 0.02, -0.055, 0.17 - Math.abs(i) * 0.006);
+                headGroup.add(t);
+            }
+
+            const jawPivot = new THREE.Group();
+            jawPivot.position.set(0, -0.1, 0.06);
+            const lowerJaw = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.055, 0.16), wireMat);
+            lowerJaw.position.set(0, -0.03, 0.06);
+            jawPivot.add(lowerJaw);
+            for (let i = -3; i <= 3; i++) {
+                const t = new THREE.Mesh(toothGeo, toothMat);
+                t.position.set(i * 0.019, 0.015, 0.12 - Math.abs(i) * 0.006);
+                jawPivot.add(t);
+            }
+            headGroup.add(jawPivot);
+
+            const buildMonsterArm = (side) => {
+                const shoulderPivot = new THREE.Group();
+                shoulderPivot.position.set(side * 0.29, 0.92, 0.08);
+                spinePivot.add(shoulderPivot);
+
+                const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.019, 0.70, 6), wireMat);
+                upperArm.position.set(0, -0.35, 0);
+                shoulderPivot.add(upperArm);
+
+                const elbowPivot = new THREE.Group();
+                elbowPivot.position.set(0, -0.70, 0);
+                shoulderPivot.add(elbowPivot);
+
+                const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.014, 0.85, 6), wireMat);
+                forearm.position.set(0, -0.425, 0);
+                elbowPivot.add(forearm);
+
+                for (let f = -1.5; f <= 1.5; f += 1) {
+                    const claw = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.26, 4), wireMat);
+                    claw.position.set(f * 0.022, -0.94, 0.02);
+                    claw.rotation.x = Math.PI + 0.18;
+                    claw.rotation.z = -f * 0.18;
+                    elbowPivot.add(claw);
+                }
+                return { shoulderPivot, elbowPivot };
+            };
+            const armL = buildMonsterArm(-1);
+            const armR = buildMonsterArm(1);
+
+            const buildMonsterLeg = (side) => {
+                const hipPivot = new THREE.Group();
+                hipPivot.position.set(side * 0.16, 0, 0);
+                pelvisGroup.add(hipPivot);
+
+                const femur = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.021, 0.72, 6), wireMat);
+                femur.position.set(0, -0.36, 0);
+                hipPivot.add(femur);
+
+                const kneePivot = new THREE.Group();
+                kneePivot.position.set(0, -0.72, 0);
+                hipPivot.add(kneePivot);
+
+                const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.015, 0.70, 6), wireMat);
+                shin.position.set(0, -0.35, 0);
+                kneePivot.add(shin);
+
+                return { hipPivot, kneePivot };
+            };
+            const legL = buildMonsterLeg(-1);
+            const legR = buildMonsterLeg(1);
+
+            const glitchGhost = new THREE.Group();
+            const ghostR = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 2.55, 6), new THREE.MeshBasicMaterial({ color: 0xff1a2b, wireframe: true, transparent: true, opacity: 0.35 }));
+            ghostR.position.set(0.07, 1.38, 0);
+            const ghostC = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 2.55, 6), new THREE.MeshBasicMaterial({ color: 0x00f0ff, wireframe: true, transparent: true, opacity: 0.28 }));
+            ghostC.position.set(-0.07, 1.38, 0);
+            glitchGhost.add(ghostR, ghostC);
+            glitchGhost.visible = false;
+            group.add(glitchGhost);
+
+            const aura = new THREE.PointLight(0xff1111, 0.85, 6.0, 2);
+            aura.position.set(0, 1.8, 0.25);
+            group.add(aura);
+
+            group.userData = { entityKind: 'bacteria', pelvisGroup, spinePivot, headGroup, jawPivot, armL, armR, legL, legR, tendrils, glitchGhost };
+            return group;
+        }
+
+        function createHazmatCharacter(name, suitConfig = {}) {
+            const group = new THREE.Group();
             const cfg = {
                 color: suitConfig.color || '#e5c138',
                 visor: suitConfig.visor || '#1e293b',
@@ -1849,7 +1776,7 @@
         const worldGroup = new THREE.Group();
         scene.add(worldGroup);
 
-        const monsterMesh = createHazmatCharacter('ENTITY', {}, true);
+        let monsterMesh = createLevelEntityMesh(0);
         scene.add(monsterMesh);
 
         function applyQualitySettings() {
@@ -1948,14 +1875,14 @@
             GAME.glowsticksList = [];
             GAME.lightFixtures = [];
             GAME.exitUnlocked = cfg.requiredFuses === 0;
+            GAME.monster.difficulty = 1.0 + levelIndex * 0.14;
+            GAME.monster.typeId = levelIndex;
             waterMesh = null;
 
-            scene.background.setHex(cfg.bgHex);
-            scene.fog.color.setHex(cfg.fogHex);
-            scene.fog.density = cfg.fogDensity;
-            ambientLight.color.setHex(cfg.ambientHex);
-            ambientLight.intensity = cfg.ambientIntensity;
-
+            if (monsterMesh) scene.remove(monsterMesh);
+            monsterMesh = createLevelEntityMesh(levelIndex);
+            monsterMesh.visible = true;
+            scene.add(monsterMesh);
             const vig = document.getElementById('vhs-vignette');
             vig.className = 'vhs-vignette' + (cfg.isChaseCorridor ? ' siren' : '');
 
@@ -2010,6 +1937,11 @@
                     aw.position.set(-side * 0.4, 0.85, z - 5);
                     worldGroup.add(aw);
                     GAME.almondWaters.push({ id: `aw_${z}`, pos: aw.position.clone(), mesh: aw, collected: false });
+
+                    const bat = CustomModels.createBatteryModel();
+                    bat.position.set(side * 0.35, 0.85, z - 9);
+                    worldGroup.add(bat);
+                    GAME.batteries.push({ id: `bat_${z}`, pos: bat.position.clone(), mesh: bat, collected: false });
                 }
 
                 GAME.grid = [];
@@ -2159,11 +2091,17 @@
                 const exitCell = candidates[0] || openCells[openCells.length - 1];
                 GAME.exitDoorPos.copy(cellToWorld(exitCell.x, exitCell.z));
 
-                const entCell = candidates[Math.min(4, candidates.length - 1)] || exitCell;
+                // Spawn Entity at a mid-range cell (6 to 9 cells away) so you encounter it early!
+                const midCandidates = candidates.filter(c => {
+                    const d = Math.hypot(c.x - 2, c.z - 2);
+                    return d >= 6 && d <= 10;
+                });
+                const entCell = midCandidates[Math.floor(rand() * midCandidates.length)] || candidates[Math.min(6, candidates.length - 1)] || exitCell;
                 const ep = cellToWorld(entCell.x, entCell.z);
                 GAME.monster.pos.set(ep.x, 0, ep.z);
                 GAME.monster.targetPos.copy(GAME.monster.pos);
                 GAME.monster.state = 'patrol';
+                GAME.monster.patrolTimer = 0;
 
                 const pool = candidates.slice(1);
                 for (let i = pool.length - 1; i > 0; i--) {
@@ -2189,8 +2127,8 @@
                     GAME.fuses.push({ id: `fuse_${i}`, pos: p, mesh, collected: false });
                 }
 
-                // 6 Almond Waters
-                for (let i = 0; i < 6; i++) {
+                // 7 Almond Waters
+                for (let i = 0; i < 7; i++) {
                     const p = popPos(0.75);
                     if (!p) break;
                     const mesh = CustomModels.createAlmondWaterModel();
@@ -2199,8 +2137,8 @@
                     GAME.almondWaters.push({ id: `aw_${i}`, pos: p, mesh, collected: false });
                 }
 
-                // 6 Batteries
-                for (let i = 0; i < 6; i++) {
+                // 14 Heavy-Duty Batteries (Much more frequent!)
+                for (let i = 0; i < 14; i++) {
                     const p = popPos(0.75);
                     if (!p) break;
                     const mesh = CustomModels.createBatteryModel();
@@ -2339,256 +2277,74 @@
             monsterMesh.rotation.y = killSequence.savedCamYaw;
 
             const u = monsterMesh.userData;
-            if (u && u.headGroup) {
-                u.headGroup.rotation.z = (Math.random() - 0.5) * 0.85;
-                u.headGroup.rotation.x = (Math.random() - 0.5) * 0.4;
-                u.jawPivot.rotation.x = 0.78 + Math.sin(t * 50) * 0.25;
-                const lunge = Math.min(1, t * 4.5);
-                u.armL.shoulderPivot.rotation.set(1.65 * lunge + Math.sin(t * 40) * 0.3, 0, 0.22);
-                u.armR.shoulderPivot.rotation.set(1.65 * lunge - Math.sin(t * 40) * 0.3, 0, -0.22);
-                u.armL.elbowPivot.rotation.x = 0.55 + Math.cos(t * 44) * 0.3;
-                u.armR.elbowPivot.rotation.x = 0.55 - Math.cos(t * 44) * 0.3;
-                u.tendrils.forEach((td, i) => { td.rotation.z = Math.sin(t * 36 + i) * 1.1; });
-                u.glitchGhost.visible = Math.random() < 0.68;
+            if (u) {
+                if (u.entityKind === 'smiler' && u.headGroup) {
+                    u.headGroup.rotation.z = Math.sin(t * 28) * 0.45;
+                    u.wispGroup.rotation.z = t * 18;
+                } else if (u.entityKind === 'hound' && u.headGroup) {
+                    u.headGroup.rotation.z = (Math.random() - 0.5) * 0.65;
+                    u.jawPivot.rotation.x = 0.72 + Math.sin(t * 48) * 0.25;
+                } else if (u.entityKind === 'hydrolitis' && u.headGroup) {
+                    u.headGroup.rotation.z = Math.sin(t * 24) * 0.4;
+                    u.tentacles.forEach((tn, idx) => { tn.rotation.z = Math.sin(t * 32 + idx) * 0.85; });
+                } else if (u.entityKind === 'partygoer' && u.headGroup) {
+                    u.headGroup.rotation.z = Math.sin(t * 20) * 0.35;
+                    u.armL.rotation.x = 2.1 + Math.sin(t * 36) * 0.4;
+                    u.armR.rotation.x = 2.1 - Math.sin(t * 36) * 0.4;
+                } else if (u.headGroup) {
+                    u.headGroup.rotation.z = (Math.random() - 0.5) * 0.85;
+                    u.headGroup.rotation.x = (Math.random() - 0.5) * 0.4;
+                    if (u.jawPivot) u.jawPivot.rotation.x = 0.78 + Math.sin(t * 50) * 0.25;
+                    const lunge = Math.min(1, t * 4.5);
+                    if (u.armL) {
+                        u.armL.shoulderPivot.rotation.set(1.65 * lunge + Math.sin(t * 40) * 0.3, 0, 0.22);
+                        u.armR.shoulderPivot.rotation.set(1.65 * lunge - Math.sin(t * 40) * 0.3, 0, -0.22);
+                        u.armL.elbowPivot.rotation.x = 0.55 + Math.cos(t * 44) * 0.3;
+                        u.armR.elbowPivot.rotation.x = 0.55 - Math.cos(t * 44) * 0.3;
+                    }
+                    if (u.tendrils) u.tendrils.forEach((td, i) => { td.rotation.z = Math.sin(t * 36 + i) * 1.1; });
+                    if (u.glitchGhost) u.glitchGhost.visible = Math.random() < 0.68;
+                }
             }
 
-            const fallOffset = t > 1.55 ? (t - 1.55) * 2.5 : 0;
-            const shakeAmp = t < 1.55 ? 0.09 : 0.04;
             camera.position.set(
-                basePos.x + (Math.random() - 0.5) * shakeAmp,
-                basePos.y + (Math.random() - 0.5) * shakeAmp - fallOffset,
-                basePos.z + (Math.random() - 0.5) * shakeAmp
+                basePos.x + (Math.random() - 0.5) * 0.09,
+                basePos.y + (Math.random() - 0.5) * 0.09,
+                basePos.z + (Math.random() - 0.5) * 0.09
             );
             camera.rotation.y = killSequence.savedCamYaw + (Math.random() - 0.5) * 0.14;
-            camera.rotation.x = (Math.random() - 0.5) * 0.14 - fallOffset * 0.35;
-            camera.rotation.z = (Math.random() - 0.5) * 0.34;
+            camera.rotation.x = (Math.random() - 0.5) * 0.14;
+            camera.rotation.z = (Math.random() - 0.5) * 0.35;
 
-            if (t < 0.14) camera.fov = 38;
-            else if (t < 0.30) camera.fov = 104;
-            else camera.fov = 60 + Math.sin(t * 52) * 24;
-            camera.updateProjectionMatrix();
-
-            const strobe = Math.floor(t * 24) % 3;
-            if (strobe === 0) {
-                torchBounceLight.visible = true;
-                torchBounceLight.color.setHex(0xff0a0a);
-                torchBounceLight.intensity = 9.5;
-            } else if (strobe === 1) {
-                torchBounceLight.visible = true;
-                torchBounceLight.color.setHex(0xe0f2fe);
-                torchBounceLight.intensity = 8.5;
-            } else {
-                torchBounceLight.intensity = 0.1;
+            glitchCtx.clearRect(0, 0, glitchCanvas.width, glitchCanvas.height);
+            for (let i = 0; i < 14; i++) {
+                glitchCtx.fillStyle = i % 2 === 0 ? 'rgba(255,0,20,0.45)' : 'rgba(0,255,255,0.35)';
+                glitchCtx.fillRect(0, Math.random() * glitchCanvas.height, glitchCanvas.width, 3 + Math.random() * 16);
             }
-
-            const w = glitchCanvas.width, h = glitchCanvas.height;
-            glitchCtx.clearRect(0, 0, w, h);
-            for (let i = 0; i < 16; i++) {
-                const y = Math.random() * h, bh = 2 + Math.random() * 22;
-                const r = Math.random();
-                glitchCtx.fillStyle = r < 0.35 ? 'rgba(255,10,20,0.55)' : (r < 0.65 ? 'rgba(0,255,255,0.45)' : 'rgba(255,255,255,0.45)');
-                glitchCtx.fillRect(0, y, w, bh);
-            }
-            for (let i = 0; i < 150; i++) {
-                glitchCtx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.55)' : 'rgba(255,0,0,0.45)';
-                glitchCtx.fillRect(Math.random() * w, Math.random() * h, 4 + Math.random() * 20, 2);
-            }
-            const phrases = ["IT FOUND YOU", "DON'T LOOK", "ERR_NOCLIP", "SIGNAL LOST", "CONSUMED"];
-            document.getElementById('js-center-text').textContent = phrases[Math.floor(t * 14) % phrases.length];
-            document.getElementById('js-err-code').textContent = `ERR_0x${Math.floor(Math.random() * 9999).toString(16).toUpperCase()}`;
-
-            canvas.style.filter = Math.random() < 0.18 ? 'invert(1) contrast(300%) saturate(0%)' : 'contrast(155%) saturate(135%)';
 
             if (t >= killSequence.duration) {
                 killSequence.active = false;
                 document.getElementById('jumpscare-overlay').style.display = 'none';
-                canvas.style.filter = 'none';
-                camera.fov = 72;
+                ambientLight.intensity = LEVELS[GAME.currentLevel].ambientIntensity;
+                hemiLight.intensity = 0.25;
                 camera.rotation.z = 0;
-                camera.updateProjectionMatrix();
-                torchBounceLight.color.setHex(0xfff1c2);
-                torchBounceLight.intensity = 0.35;
-                fpGearGroup.visible = true;
-                if (u && u.glitchGhost) u.glitchGhost.visible = false;
                 endGame(false, killSequence.reason);
             }
         }
 
-        function isWallAt(wx, wz) {
-            const cfg = LEVELS[GAME.currentLevel] || LEVELS[0];
-            if (cfg.isChaseCorridor) {
-                return Math.abs(wx) > 2.55 || wz > 5.4 || wz < -148;
-            }
-            const N = GAME.gridSize;
-            const cs = GAME.cellSize;
-            const gx = Math.round(wx / cs + N / 2);
-            const gz = Math.round(wz / cs + N / 2);
-            if (gx < 0 || gx >= N || gz < 0 || gz >= N) return true;
-            return GAME.grid[gz] && GAME.grid[gz][gx] === 1;
-        }
-
-        function canStandAt(wx, wz, radius = 0.36) {
-            return !(
-                isWallAt(wx - radius, wz - radius) ||
-                isWallAt(wx + radius, wz - radius) ||
-                isWallAt(wx - radius, wz + radius) ||
-                isWallAt(wx + radius, wz + radius) ||
-                isWallAt(wx, wz)
-            );
-        }
-
-        function hasLineOfSight(x1, z1, x2, z2) {
-            const dx = x2 - x1, dz = z2 - z1;
-            const dist = Math.hypot(dx, dz);
-            const steps = Math.ceil(dist / 0.5);
-            for (let i = 1; i < steps; i++) {
-                const t = i / steps;
-                if (isWallAt(x1 + dx * t, z1 + dz * t)) return false;
-            }
-            return true;
-        }
-
-        function pushEventFeed(text, colorClass = 'text-[#e8dca8]') {
-            const feed = document.getElementById('event-feed');
-            const div = document.createElement('div');
-            div.className = `bg-black/65 px-3 py-1 rounded ${colorClass}`;
-            div.textContent = text;
-            feed.appendChild(div);
-            setTimeout(() => { if (div.parentNode) div.remove(); }, 4200);
-            while (feed.children.length > 4) feed.removeChild(feed.firstChild);
-        }
-
-        function updateObjectiveHUD() {
-            const cfg = LEVELS[GAME.currentLevel] || LEVELS[0];
-            document.getElementById('hud-level-badge').textContent = `${cfg.code} // ${cfg.name}`;
-            if (cfg.requiredFuses > 0) {
-                document.getElementById('hud-objective').textContent = `${GAME.fusesCollected} / ${cfg.requiredFuses} ${cfg.objectiveLabel}`;
-            } else {
-                document.getElementById('hud-objective').textContent = 'SPRINT TO THE END OF THE CORRIDOR!';
-            }
-            const badge = document.getElementById('hud-exit-badge');
-            if (GAME.exitUnlocked) {
-                badge.textContent = '[EXIT UNLOCKED]';
-                badge.className = 'ml-2 text-emerald-400';
-            } else {
-                badge.textContent = '[EXIT LOCKED]';
-                badge.className = 'ml-2 text-red-400';
-            }
-        }
-
-        function performShove() {
-            if (GAME.shoveCooldown > 0 || GAME.isHiding) return;
-            GAME.shoveCooldown = 1.15;
-            sound.playShove();
-            triggerPlayerActionAnim('shove', 0.42);
-
-            const forward = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0, -Math.cos(localPlayer.yaw));
-            let hitAnyone = false;
-
-            Object.entries(GAME.remoteMeshes).forEach(([peerId, entry]) => {
-                const toMate = new THREE.Vector3().subVectors(entry.mesh.position, localPlayer.pos);
-                toMate.y = 0;
-                const dist = toMate.length();
-                if (dist < 2.6 && toMate.normalize().dot(forward) > 0.55) {
-                    hitAnyone = true;
-                    GAME.shovesDealt++;
-                    SAVED_PROFILE.stats.shoves++;
-                    persistProfileToCookies();
-                    pushEventFeed(`You shoved ${entry.name}!`, 'text-amber-300');
-
-                    if (peerId === 'bot_miller') {
-                        entry.knockback = forward.clone().multiplyScalar(8.5);
-                        setTimeout(() => {
-                            if (GAME.mode === 'playing' && !GAME.isHiding) {
-                                localPlayer.knockback.addScaledVector(forward, -6.5);
-                                sound.playShove();
-                                pushEventFeed('Agent Miller shoved you back!', 'text-amber-400');
-                            }
-                        }, 1100);
-                    } else {
-                        broadcastMessage({
-                            type: 'shove',
-                            targetId: peerId,
-                            vx: forward.x * 9.5,
-                            vz: forward.z * 9.5,
-                            pusher: GAME.myName
-                        });
-                    }
-                }
-            });
-
-            if (!hitAnyone) {
-                pushEventFeed('Shoved empty air!', 'text-stone-400');
-            }
-        }
-
-        function throwGlowstick() {
-            if (GAME.glowsticks <= 0 || GAME.isHiding) return;
-            GAME.glowsticks--;
-            document.getElementById('glowstick-count').textContent = GAME.glowsticks;
-            sound.playGlowstickSnap();
-            triggerPlayerActionAnim('throw', 0.36);
-
-            const dir = new THREE.Vector3(0, 0.22, -1).applyEuler(camera.rotation).normalize();
-            const pos = localPlayer.pos.clone().addScaledVector(dir, 0.65);
-            const vel = dir.multiplyScalar(8.5);
-            spawnGlowstickObject(pos, vel, 0x4ade80);
-
-            if (!GAME.isSolo) {
-                broadcastMessage({
-                    type: 'glowstick',
-                    px: pos.x, py: pos.y, pz: pos.z,
-                    vx: vel.x, vy: vel.y, vz: vel.z
-                });
-            }
-        }
-
-        function spawnGlowstickObject(pos, vel, colorHex) {
-            const stick = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.025, 0.025, 0.28, 8),
-                new THREE.MeshBasicMaterial({ color: colorHex })
-            );
-            stick.rotation.z = Math.PI / 2;
-            stick.position.copy(pos);
-            const light = new THREE.PointLight(colorHex, 1.5, 9, 1.8);
-            stick.add(light);
-            worldGroup.add(stick);
-            GAME.glowsticksList.push({ mesh: stick, vel: vel.clone(), life: 45 });
-        }
-
-        function triggerEmote(emoteName) {
-            localPlayer.emote = emoteName;
-            localPlayer.emoteTimer = 2.5;
-            pushEventFeed(`Emote: ${emoteName}`, 'text-cyan-300');
-            if (!GAME.isSolo) {
-                broadcastMessage({ type: 'emote', emote: emoteName });
-            }
-        }
-
-        function triggerCallout() {
-            sound.playCallout();
-            const msg = `${GAME.myName} whistled: "Over here!"`;
-            pushEventFeed(msg, 'text-pink-300');
-            if (!GAME.isSolo) {
-                broadcastMessage({ type: 'callout', text: msg });
-            }
-        }
-
         function handleInteractKey() {
-            if (GAME.mode !== 'playing') return;
-
-            if (GAME.isHiding && GAME.hidingLocker) {
+            if (GAME.isHiding) {
                 GAME.isHiding = false;
-                localPlayer.pos.set(GAME.hidingLocker.pos.x, 1.65, GAME.hidingLocker.pos.z + 1.1);
                 GAME.hidingLocker = null;
-                flashlight.visible = GAME.flashlightOn;
-                torchBounceLight.visible = GAME.flashlightOn;
+                flashlight.visible = true;
+                torchBounceLight.visible = true;
                 document.getElementById('vhs-vignette').classList.remove('hiding');
                 sound.playLockerDoor();
+                pushEventFeed('Stepped out of locker.', 'text-[#d6cca0]');
                 return;
             }
 
-            // 1. Check Objectives (Fuses / Valves)
+            // 1. Check Objectives (Fuses / Valves / Regulators / Pumps)
             for (const f of GAME.fuses) {
                 if (!f.collected && localPlayer.pos.distanceTo(f.pos) < 2.2) {
                     collectFuse(f.id, true);
@@ -2624,10 +2380,11 @@
                     triggerPlayerActionAnim('use', 0.45);
                     sound.playPickup('water');
                     GAME.glowsticks += 2;
+                    GAME.battery = Math.min(100, GAME.battery + 45);
                     GAME.sanity = Math.min(100, GAME.sanity + 25);
                     GAME.stamina = Math.min(100, GAME.stamina + 40);
                     document.getElementById('glowstick-count').textContent = GAME.glowsticks;
-                    pushEventFeed('Searched M.E.G. Crate: +2 Glowsticks & +25% Sanity!', 'text-amber-300');
+                    pushEventFeed('Searched M.E.G. Crate: +45% Battery, +2 Glowsticks & +25% Sanity!', 'text-amber-300');
                     return;
                 }
             }
@@ -2744,21 +2501,28 @@
         function updateMonsterAI(dt, cfg) {
             if (GAME.monster.screechCooldown > 0) GAME.monster.screechCooldown -= dt;
 
+            // Gradually escalate monster difficulty over time + per objective collected
+            GAME.monster.difficulty = Math.min(2.35, GAME.monster.difficulty + dt * 0.0055);
+            const diff = GAME.monster.difficulty;
+
             if (cfg.isChaseCorridor) {
                 GAME.monster.state = 'chase';
-                GAME.monster.pos.x += (localPlayer.pos.x - GAME.monster.pos.x) * Math.min(1, dt * 4);
-                GAME.monster.pos.z -= 4.75 * dt;
+                GAME.monster.pos.x += (localPlayer.pos.x - GAME.monster.pos.x) * Math.min(1, dt * 4.5);
+                GAME.monster.pos.z -= (4.65 + (diff - 1) * 0.45) * dt;
                 GAME.monster.rotY = Math.PI;
                 return;
             }
 
+            // Sight range expands as difficulty escalates (16m -> 26m)
+            const sightRange = 16 + (diff - 1) * 8.5;
+            const distToPlayer = localPlayer.pos.distanceTo(GAME.monster.pos);
             const canSee = !GAME.isHiding &&
-                localPlayer.pos.distanceTo(GAME.monster.pos) < 16 &&
-                hasLineOfSight(GAME.monster.pos.x, GAME.monster.pos.z, localPlayer.pos.x, localPlayer.pos.z);
+                distToPlayer < sightRange &&
+                (distToPlayer < 4.5 || hasLineOfSight(GAME.monster.pos.x, GAME.monster.pos.z, localPlayer.pos.x, localPlayer.pos.z));
 
             if (canSee) {
                 if (GAME.monster.state !== 'chase' && GAME.monster.screechCooldown <= 0) {
-                    GAME.monster.screechCooldown = 8;
+                    GAME.monster.screechCooldown = Math.max(4.5, 8.5 - (diff - 1) * 2.5);
                     sound.playMonsterScreech(0.28);
                 }
                 GAME.monster.state = 'chase';
@@ -2767,20 +2531,39 @@
                 GAME.monster.state = 'patrol';
                 GAME.monster.patrolTimer -= dt;
                 if (GAME.monster.pos.distanceTo(GAME.monster.targetPos) < 1.3 || GAME.monster.patrolTimer <= 0) {
-                    GAME.monster.patrolTimer = 6;
+                    GAME.monster.patrolTimer = Math.max(2.8, 5.5 - (diff - 1) * 1.5);
                     const N = GAME.gridSize;
-                    for (let tries = 0; tries < 25; tries++) {
-                        const gx = 1 + Math.floor(Math.random() * (N - 2));
-                        const gz = 1 + Math.floor(Math.random() * (N - 2));
-                        if (GAME.grid[gz] && GAME.grid[gz][gx] === 0) {
-                            GAME.monster.targetPos.set((gx - N / 2) * GAME.cellSize, 0, (gz - N / 2) * GAME.cellSize);
-                            break;
+                    // As difficulty climbs, patrol waypoints bias closer to the player's general sector
+                    const biasTowardPlayer = Math.min(0.65, 0.22 + (diff - 1) * 0.35);
+                    if (Math.random() < biasTowardPlayer && !GAME.isHiding) {
+                        const pgx = Math.round(localPlayer.pos.x / GAME.cellSize + N / 2);
+                        const pgz = Math.round(localPlayer.pos.z / GAME.cellSize + N / 2);
+                        for (let tries = 0; tries < 20; tries++) {
+                            const gx = Math.max(1, Math.min(N - 2, pgx + Math.floor((Math.random() - 0.5) * 10)));
+                            const gz = Math.max(1, Math.min(N - 2, pgz + Math.floor((Math.random() - 0.5) * 10)));
+                            if (GAME.grid[gz] && GAME.grid[gz][gx] === 0) {
+                                GAME.monster.targetPos.set((gx - N / 2) * GAME.cellSize, 0, (gz - N / 2) * GAME.cellSize);
+                                break;
+                            }
+                        }
+                    } else {
+                        for (let tries = 0; tries < 25; tries++) {
+                            const gx = 1 + Math.floor(Math.random() * (N - 2));
+                            const gz = 1 + Math.floor(Math.random() * (N - 2));
+                            if (GAME.grid[gz] && GAME.grid[gz][gx] === 0) {
+                                GAME.monster.targetPos.set((gx - N / 2) * GAME.cellSize, 0, (gz - N / 2) * GAME.cellSize);
+                                break;
+                            }
                         }
                     }
                 }
             }
 
-            const speed = GAME.monster.state === 'chase' ? 4.35 : 2.3;
+            // Base speed + progressive escalation per level & objective
+            const baseChase = cfg.id === 2 ? 4.45 : (cfg.id === 1 ? 4.25 : 4.05);
+            const basePatrol = cfg.id === 2 ? 2.55 : 2.25;
+            const speed = (GAME.monster.state === 'chase' ? baseChase : basePatrol) * (0.92 + (diff - 1) * 0.32);
+
             const dx = GAME.monster.targetPos.x - GAME.monster.pos.x;
             const dz = GAME.monster.targetPos.z - GAME.monster.pos.z;
             const dist = Math.hypot(dx, dz);
@@ -2788,8 +2571,22 @@
             if (dist > 0.1) {
                 const vx = (dx / dist) * speed * dt;
                 const vz = (dz / dist) * speed * dt;
-                if (canStandAt(GAME.monster.pos.x + vx, GAME.monster.pos.z, 0.42)) GAME.monster.pos.x += vx;
-                if (canStandAt(GAME.monster.pos.x, GAME.monster.pos.z + vz, 0.42)) GAME.monster.pos.z += vz;
+                let moved = false;
+                if (canStandAt(GAME.monster.pos.x + vx, GAME.monster.pos.z, 0.36)) {
+                    GAME.monster.pos.x += vx;
+                    moved = true;
+                }
+                if (canStandAt(GAME.monster.pos.x, GAME.monster.pos.z + vz, 0.36)) {
+                    GAME.monster.pos.z += vz;
+                    moved = true;
+                }
+                // Slide along perpendicular corridor axis if corner-blocked
+                if (!moved && GAME.monster.state === 'chase') {
+                    const altX = Math.sign(dx || 1) * speed * 0.75 * dt;
+                    const altZ = Math.sign(dz || 1) * speed * 0.75 * dt;
+                    if (canStandAt(GAME.monster.pos.x + altX, GAME.monster.pos.z, 0.36)) GAME.monster.pos.x += altX;
+                    else if (canStandAt(GAME.monster.pos.x, GAME.monster.pos.z + altZ, 0.36)) GAME.monster.pos.z += altZ;
+                }
                 GAME.monster.rotY = Math.atan2(dx, dz);
             }
         }
@@ -3322,66 +3119,102 @@
                     fpThrowStick.visible = false;
 
                     fpRightActionGroup.position.set(0.26 - arc * 0.16, -0.34 + arc * 0.24 + gulp * 0.3, -0.34 - arc * 0.06);
-                    fpRightActionGroup.rotation.set(arc * 1.15 + gulp, -0.15, arc * 0.32);
-                    camera.rotation.x += arc * 0.07;
-                } else if (fpAction.type === 'use') {
+                    fpRightActionGroup.rotation.set(1.15 * arc + gulp, -0.15, 0.35 * arc);
+                } else {
                     const reach = Math.sin(p * Math.PI);
-                    const twist = Math.sin(p * Math.PI * 3) * 0.45 * reach;
                     fpLeftArmGroup.visible = true;
                     fpRightActionGroup.visible = false;
-                    fpDrinkBottle.visible = false;
-                    fpThrowStick.visible = false;
-
-                    fpLeftArmGroup.position.set(-0.22 + reach * 0.12, -0.24 + reach * 0.12, -0.24 - reach * 0.30);
-                    fpLeftArmGroup.rotation.set(reach * 0.25, 0.1, twist);
+                    fpLeftArmGroup.position.set(-0.24 + reach * 0.08, -0.28 + reach * 0.14, -0.24 - reach * 0.26);
+                    fpLeftArmGroup.rotation.set(reach * 0.3, 0.2, -0.15);
                 }
-
-                if (fpAction.timer <= 0) {
-                    fpLeftArmGroup.visible = false;
-                    fpRightActionGroup.visible = false;
-                    fpDrinkBottle.visible = false;
-                    fpThrowStick.visible = false;
-                }
+            } else {
+                fpLeftArmGroup.visible = false;
+                fpRightActionGroup.visible = false;
             }
 
-            // 3. Flashlight Battery & Level 1 Lights-Out Event
+            // 3. Flashlight Battery & Blackout Flicker
+            const cfgLightsOut = cfg.hasBlackouts && Math.sin(nowSec * 0.14) > 0.72;
             if (GAME.flashlightOn && GAME.battery > 0 && !GAME.isHiding) {
-                GAME.battery = Math.max(0, GAME.battery - 1.25 * dt);
+                GAME.battery = Math.max(0, GAME.battery - 1.05 * dt);
                 if (GAME.battery <= 0) {
                     GAME.flashlightOn = false;
                     flashlight.intensity = 0;
                     torchBounceLight.intensity = 0;
+                } else if (GAME.battery < 18) {
+                    const flick = Math.random() > 0.25;
+                    flashlight.intensity = flick ? 2.1 : 0.2;
+                    torchBounceLight.intensity = flick ? 0.3 : 0.05;
                 } else {
-                    flashlight.intensity = GAME.battery < 18 && Math.random() < 0.25 ? 0.3 : 2.5;
+                    flashlight.intensity = 2.5;
                     torchBounceLight.intensity = 0.35;
                 }
             } else {
                 flashlight.intensity = 0;
                 torchBounceLight.intensity = 0;
             }
+            ambientLight.intensity = cfgLightsOut ? 0.06 : cfg.ambientIntensity;
+            if (waterMesh) waterMesh.position.y = 0.34 + Math.sin(nowSec * 2.5) * 0.025;
 
-            if (cfg.hasBlackouts) {
-                GAME.blackoutTimer += dt;
-                if (GAME.blackoutTimer > 28 && !GAME.lightsOut) {
-                    GAME.lightsOut = true;
-                    ambientLight.intensity = 0.04;
-                    pushEventFeed('WARNING: Sector power failed — LIGHTS OUT!', 'text-red-400 font-bold');
-                } else if (GAME.blackoutTimer > 38 && GAME.lightsOut) {
-                    GAME.lightsOut = false;
-                    GAME.blackoutTimer = 0;
-                    ambientLight.intensity = cfg.ambientIntensity;
-                    pushEventFeed('Backup generators online.', 'text-emerald-300');
-                }
+            // 6. Entity AI, Lore-Accurate Entity Animation & Kill Trigger
+            if (GAME.isHost || GAME.isSolo) {
+                updateMonsterAI(dt, cfg);
             }
+            monsterMesh.visible = true;
+            monsterMesh.position.copy(GAME.monster.pos);
+            monsterMesh.rotation.y = GAME.monster.rotY;
 
-            // Level 2 Steam Vents & Level 37 Poolrooms Water
-            if (waterMesh) {
-                waterMesh.position.y = 0.33 + Math.sin(nowSec * 2.4) * 0.025;
-            }
-            if (cfg.hasSteamVents) {
-                for (const v of GAME.steamVents) {
-                    if (localPlayer.pos.distanceTo(v.pos) < 1.35) {
-                        GAME.stamina = Math.max(0, GAME.stamina - 35 * dt);
+            const mChasing = GAME.monster.state === 'chase';
+            const mCycle = nowSec * (mChasing ? 11.5 : 6.2);
+            const mSwing = Math.sin(mCycle) * (mChasing ? 0.65 : 0.45);
+            const mu = monsterMesh.userData;
+            if (mu) {
+                if (mu.entityKind === 'smiler') {
+                    mu.voidCore.position.y = 1.65 + Math.sin(nowSec * 3.5) * 0.12;
+                    mu.headGroup.position.y = 1.72 + Math.sin(nowSec * 3.5) * 0.12;
+                    mu.headGroup.rotation.z = Math.sin(nowSec * 4.2) * 0.18;
+                    mu.wispGroup.rotation.z = nowSec * (mChasing ? 4.5 : 1.8);
+                } else if (mu.entityKind === 'hound') {
+                    mu.legFL.rotation.x = mSwing * 1.1;
+                    mu.legBR.rotation.x = mSwing * 1.1;
+                    mu.legFR.rotation.x = -mSwing * 1.1;
+                    mu.legBL.rotation.x = -mSwing * 1.1;
+                    mu.bodyPivot.position.y = 0.72 + Math.abs(Math.sin(mCycle)) * 0.08;
+                    mu.headGroup.rotation.z = Math.sin(nowSec * 5) * 0.22;
+                    mu.jawPivot.rotation.x = mChasing ? 0.55 + Math.abs(Math.sin(nowSec * 16)) * 0.25 : 0.15;
+                } else if (mu.entityKind === 'hydrolitis') {
+                    mu.headGroup.position.y = 2.25 + Math.sin(nowSec * 2.8) * 0.1;
+                    mu.lureBulb.scale.setScalar(0.85 + Math.sin(nowSec * 8) * 0.25);
+                    mu.tentacles.forEach((tn, idx) => {
+                        tn.rotation.x = Math.sin(nowSec * 3.5 + idx) * 0.28;
+                        tn.rotation.z = Math.cos(nowSec * 3.2 + idx) * 0.28;
+                    });
+                } else if (mu.entityKind === 'partygoer') {
+                    mu.body.position.y = 1.15 + Math.abs(Math.sin(mCycle)) * 0.1;
+                    mu.headGroup.rotation.z = Math.sin(nowSec * 6) * 0.25;
+                    mu.balloon.position.y = 2.65 + Math.sin(nowSec * 4) * 0.12;
+                    mu.armL.rotation.x = 1.25 + Math.sin(mCycle) * 0.35;
+                    mu.armR.rotation.x = 1.25 - Math.sin(mCycle) * 0.35;
+                } else if (mu.legL) {
+                    mu.legL.hipPivot.rotation.x = mSwing;
+                    mu.legR.hipPivot.rotation.x = -mSwing;
+                    mu.legL.kneePivot.rotation.x = Math.max(0, -mSwing) * 1.1;
+                    mu.legR.kneePivot.rotation.x = Math.max(0, mSwing) * 1.1;
+
+                    mu.armL.shoulderPivot.rotation.x = -mSwing * 0.8 + (mChasing ? 0.48 : 0.15);
+                    mu.armR.shoulderPivot.rotation.x = mSwing * 0.8 + (mChasing ? 0.48 : 0.15);
+                    mu.armL.elbowPivot.rotation.x = 0.35 + Math.abs(Math.sin(mCycle)) * 0.35;
+                    mu.armR.elbowPivot.rotation.x = 0.35 + Math.abs(Math.cos(mCycle)) * 0.35;
+
+                    mu.pelvisGroup.position.y = 1.38 + Math.abs(Math.sin(mCycle)) * 0.07;
+                    mu.spinePivot.rotation.x = mChasing ? -0.26 : -0.10;
+                    mu.headGroup.rotation.z = Math.sin(nowSec * 3.7) * 0.28;
+                    mu.jawPivot.rotation.x = mChasing ? 0.45 + Math.abs(Math.sin(nowSec * 14)) * 0.25 : 0.12;
+                    mu.glitchGhost.visible = Math.random() < (mChasing ? 0.16 : 0.04);
+                    if (mu.glitchGhost.visible) {
+                        mu.glitchGhost.position.set((Math.random() - 0.5) * 0.14, 0, (Math.random() - 0.5) * 0.12);
+                    }
+                    for (let i = 0; i < mu.tendrils.length; i++) {
+                        mu.tendrils[i].rotation.z = mu.tendrils[i].userData.baseRotZ + Math.sin(mCycle * 2 + i) * 0.15;
                     }
                 }
             }
@@ -3493,42 +3326,7 @@
                 }
             });
 
-            // 6. Entity AI, Stalker Animation & Kill Trigger
-            if (GAME.isHost || GAME.isSolo) {
-                updateMonsterAI(dt, cfg);
-            }
-            monsterMesh.position.copy(GAME.monster.pos);
-            monsterMesh.rotation.y = GAME.monster.rotY;
-
-            const mChasing = GAME.monster.state === 'chase';
-            const mCycle = nowSec * (mChasing ? 11.5 : 6.2);
-            const mSwing = Math.sin(mCycle) * (mChasing ? 0.65 : 0.45);
-            const mu = monsterMesh.userData;
-            if (mu && mu.legL) {
-                mu.legL.hipPivot.rotation.x = mSwing;
-                mu.legR.hipPivot.rotation.x = -mSwing;
-                mu.legL.kneePivot.rotation.x = Math.max(0, -mSwing) * 1.1;
-                mu.legR.kneePivot.rotation.x = Math.max(0, mSwing) * 1.1;
-
-                mu.armL.shoulderPivot.rotation.x = -mSwing * 0.8 + (mChasing ? 0.48 : 0.15);
-                mu.armR.shoulderPivot.rotation.x = mSwing * 0.8 + (mChasing ? 0.48 : 0.15);
-                mu.armL.elbowPivot.rotation.x = 0.35 + Math.abs(Math.sin(mCycle)) * 0.35;
-                mu.armR.elbowPivot.rotation.x = 0.35 + Math.abs(Math.cos(mCycle)) * 0.35;
-
-                mu.pelvisGroup.position.y = 1.38 + Math.abs(Math.sin(mCycle)) * 0.07;
-                mu.spinePivot.rotation.x = mChasing ? -0.26 : -0.10;
-                mu.headGroup.rotation.z = Math.sin(nowSec * 3.7) * 0.28;
-                mu.jawPivot.rotation.x = mChasing ? 0.45 + Math.abs(Math.sin(nowSec * 14)) * 0.25 : 0.12;
-                mu.glitchGhost.visible = Math.random() < (mChasing ? 0.16 : 0.04);
-                if (mu.glitchGhost.visible) {
-                    mu.glitchGhost.position.set((Math.random() - 0.5) * 0.14, 0, (Math.random() - 0.5) * 0.12);
-                }
-                for (let i = 0; i < mu.tendrils.length; i++) {
-                    mu.tendrils[i].rotation.z = mu.tendrils[i].userData.baseRotZ + Math.sin(mCycle * 2 + i) * 0.15;
-                }
-            }
-
-            const distToMonster = localPlayer.pos.distanceTo(GAME.monster.pos);
+            const distToMonster = Math.hypot(localPlayer.pos.x - GAME.monster.pos.x, localPlayer.pos.z - GAME.monster.pos.z);
             sound.updateRespiratorBreathing(dt, wantsSprint ? 0.85 : 0.15, distToMonster);
 
             if (!GAME.flashlightOn) GAME.sanity = Math.max(0, GAME.sanity - 0.9 * dt);
@@ -3633,11 +3431,130 @@
                 } catch (e) {}
             }
         }
+        function collectFuse(fuseId, broadcast = false) {
+            const fuse = GAME.fuses.find(f => f.id === fuseId);
+            if (!fuse || fuse.collected) return;
+            fuse.collected = true;
+            fuse.mesh.visible = false;
+            GAME.fusesCollected++;
+
+            // Each objective collected increases the Entity's aggression & speed!
+            GAME.monster.difficulty = Math.min(2.35, GAME.monster.difficulty + 0.16);
+
+            SAVED_PROFILE.stats.fuses++;
+            persistProfileToCookies();
+
+            if (broadcast) triggerPlayerActionAnim('use', 0.42);
+
+            const cfg = LEVELS[GAME.currentLevel];
+            sound.playPickup('fuse');
+            pushEventFeed(`Activated ${cfg.objectiveLabel}: ${GAME.fusesCollected}/${cfg.requiredFuses}`, 'text-cyan-300');
+
+            if (GAME.fusesCollected >= cfg.requiredFuses && !GAME.exitUnlocked) {
+                GAME.exitUnlocked = true;
+                if (GAME.exitDoorMesh && GAME.exitDoorMesh.userData.door) {
+                    GAME.exitDoorMesh.userData.door.material.color.setHex(0x10b981);
+                    GAME.exitDoorMesh.userData.sign.material.color.setHex(0x34d399);
+                }
+                if (GAME.exitLight) {
+                    GAME.exitLight.color.setHex(0x10b981);
+                }
+                pushEventFeed('ALL OBJECTIVES COMPLETE — EXIT AIRLOCK UNLOCKED!', 'text-emerald-400 font-bold');
+            }
+
+            updateObjectiveHUD();
+            if (broadcast && !GAME.isSolo) {
+                broadcastMessage({ type: 'fuse', fuseId });
+            }
+        }
+
+        function spawnGlowstickObject(pos, vel, colorHex) {
+            const g = new THREE.Group();
+            const stick = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.025, 0.025, 0.3, 8),
+                new THREE.MeshBasicMaterial({ color: colorHex })
+            );
+            stick.rotation.z = Math.PI / 2;
+            const light = new THREE.PointLight(colorHex, 1.35, 8.5, 1.8);
+            g.add(stick, light);
+            g.position.copy(pos);
+            worldGroup.add(g);
+            GAME.glowsticksList.push({ mesh: g, vel: vel.clone(), life: 45 });
+        }
+
+        function throwGlowstick() {
+            if (GAME.glowsticks <= 0 || GAME.isHiding) return;
+            GAME.glowsticks--;
+            document.getElementById('glowstick-count').textContent = GAME.glowsticks;
+            triggerPlayerActionAnim('throw', 0.38);
+            sound.playThrow();
+
+            const dir = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0.25, -Math.cos(localPlayer.yaw)).normalize();
+            const startPos = localPlayer.pos.clone().addScaledVector(dir, 0.55);
+            const vel = dir.multiplyScalar(8.5);
+            spawnGlowstickObject(startPos, vel, 0x4ade80);
+
+            if (!GAME.isSolo) {
+                broadcastMessage({
+                    type: 'glowstick',
+                    px: startPos.x, py: startPos.y, pz: startPos.z,
+                    vx: vel.x, vy: vel.y, vz: vel.z
+                });
+            }
+        }
+
+        function performShove() {
+            if (GAME.shoveCooldown > 0 || GAME.isHiding) return;
+            GAME.shoveCooldown = 0.65;
+            triggerPlayerActionAnim('shove', 0.36);
+
+            const fwd = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0, -Math.cos(localPlayer.yaw));
+            let hitAny = false;
+
+            Object.entries(GAME.remoteMeshes).forEach(([pid, entry]) => {
+                const toMate = new THREE.Vector3().subVectors(entry.mesh.position, localPlayer.pos);
+                toMate.y = 0;
+                const dist = toMate.length();
+                if (dist < 2.6 && toMate.normalize().dot(fwd) > 0.52) {
+                    hitAny = true;
+                    const impulse = fwd.clone().multiplyScalar(11.5);
+                    if (entry.knockback) entry.knockback.copy(impulse);
+                    SAVED_PROFILE.stats.shoves++;
+                    persistProfileToCookies();
+                    pushEventFeed(`You shoved ${entry.name}!`, 'text-amber-300 font-bold');
+                    if (!GAME.isSolo) {
+                        broadcastMessage({
+                            type: 'shove',
+                            targetId: pid,
+                            pusher: GAME.myName,
+                            vx: impulse.x,
+                            vz: impulse.z
+                        });
+                    }
+                }
+            });
+
+            if (hitAny) sound.playShove();
+        }
+
+        function triggerCallout() {
+            sound.playCallout();
+            const msg = `${GAME.myName}: "Over here!"`;
+            pushEventFeed(msg, 'text-pink-300');
+            if (!GAME.isSolo) broadcastMessage({ type: 'callout', text: msg });
+        }
+
+        function triggerEmote(emoteName) {
+            localPlayer.emote = emoteName;
+            localPlayer.emoteTimer = 2.5;
+            pushEventFeed(`Emote: ${emoteName}`, 'text-cyan-300');
+            if (!GAME.isSolo) broadcastMessage({ type: 'emote', emote: emoteName });
+        }
 
         function bindUIAndControls() {
             document.getElementById('player-name-input').value = SAVED_PROFILE.name || 'Explorer';
-            document.getElementById('quality-select').value = GAME.quality;
-            document.getElementById('campaign-checkbox').checked = GAME.campaignMode;
+            document.getElementById('quality-select').value = SAVED_PROFILE.quality || 'med';
+            document.getElementById('campaign-checkbox').checked = SAVED_PROFILE.campaign !== false;
             updateCareerStatsUI();
 
             document.getElementById('quality-select').addEventListener('change', (e) => {
