@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>THE BACKROOMS — Lore & Co-Op Edition</title>
+    <title>THE BACKROOMS — Enhanced Lore & Co-Op Edition</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -42,13 +42,13 @@
             pointer-events: none;
             z-index: 10;
             background:
-                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.24) 50%),
-                radial-gradient(circle at center, transparent 52%, rgba(0, 0, 0, 0.82) 100%);
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.16) 50%),
+                radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.65) 100%);
             background-size: 100% 4px, 100% 100%;
         }
 
         #vhs-overlay.vhs-reduced {
-            background: radial-gradient(circle at center, transparent 55%, rgba(0, 0, 0, 0.72) 100%);
+            background: radial-gradient(circle at center, transparent 65%, rgba(0, 0, 0, 0.52) 100%);
         }
 
         #vhs-overlay.vhs-off {
@@ -57,13 +57,13 @@
 
         /* Camcorder Color Filter Modes */
         body.cam-nightvision #game-canvas {
-            filter: sepia(100%) hue-rotate(75deg) saturate(260%) brightness(1.12) contrast(1.2);
+            filter: sepia(100%) hue-rotate(75deg) saturate(240%) brightness(1.18) contrast(1.15);
         }
         body.cam-sepia #game-canvas {
-            filter: sepia(85%) contrast(1.15) brightness(0.95);
+            filter: sepia(80%) contrast(1.12) brightness(1.02);
         }
         body.cam-noir #game-canvas {
-            filter: grayscale(100%) contrast(1.35);
+            filter: grayscale(100%) contrast(1.25) brightness(1.05);
         }
 
         /* Dread Chromatic Glitch Edges */
@@ -73,7 +73,7 @@
             pointer-events: none;
             z-index: 11;
             opacity: 0;
-            box-shadow: inset 12px 0 30px rgba(255, 0, 40, 0.38), inset -12px 0 30px rgba(0, 255, 255, 0.32);
+            box-shadow: inset 12px 0 30px rgba(255, 0, 40, 0.35), inset -12px 0 30px rgba(0, 255, 255, 0.3);
             transition: opacity 0.1s ease;
         }
 
@@ -84,7 +84,7 @@
             pointer-events: none;
             z-index: 12;
             opacity: 0;
-            background: radial-gradient(circle at center, transparent 28%, rgba(165, 8, 8, 0.88) 100%);
+            background: radial-gradient(circle at center, transparent 32%, rgba(165, 8, 8, 0.82) 100%);
             transition: opacity 0.12s ease;
         }
 
@@ -306,7 +306,6 @@
             cursor: not-allowed;
         }
 
-        /* Custom thin scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -365,7 +364,7 @@
                         <span class="rec-dot"></span> M.E.G. ARCHIVE // <span id="lobby-selected-lvl-badge">LEVEL 0</span>
                     </div>
                     <h1 class="text-3xl sm:text-4xl font-bold vhs-text text-[#f2e7b1] tracking-wider">THE BACKROOMS</h1>
-                    <p class="text-[11px] text-[#a89f79] mt-0.5">LORE EXPEDITION & CO-OP SURVIVAL</p>
+                    <p class="text-[11px] text-[#a89f79] mt-0.5">ENHANCED LORE EXPEDITION & CO-OP SURVIVAL</p>
                 </div>
                 <div class="text-right text-[11px] text-[#8f8663] bg-[#0e0d09] border border-[#3b3523] px-3 py-2 rounded">
                     <div>ESCAPES: <span id="stat-escapes" class="text-[#e2ce79] font-bold">0</span></div>
@@ -378,7 +377,7 @@
             <div class="grid grid-cols-4 gap-2 mb-4">
                 <button class="vhs-tab active" data-tab="tab-expedition">1. Expedition</button>
                 <button class="vhs-tab" data-tab="tab-levels">2. Lore Levels (8)</button>
-                <button class="vhs-tab" data-tab="tab-customize">3. Explorer Gear</button>
+                <button class="vhs-tab" data-tab="tab-customize">3. Hazmat Suit</button>
                 <button class="vhs-tab" data-tab="tab-saves">4. Save Files</button>
             </div>
 
@@ -394,7 +393,7 @@
                     <div class="bg-[#0e0d09] border border-[#4a432c] rounded p-2.5 flex flex-col justify-center">
                         <div class="text-[10px] text-[#9c926d] uppercase">Selected Destination</div>
                         <div id="exp-level-summary" class="text-xs font-bold text-[#f2e7b1] mt-0.5">Level 0: "The Lobby" (Class 1)</div>
-                        <div id="exp-perk-summary" class="text-[10px] text-emerald-400 mt-0.5">Perk: Sprinter (+15% Stamina)</div>
+                        <div id="exp-perk-summary" class="text-[10px] text-emerald-400 mt-0.5">Perk: Sprinter (+35% Stamina)</div>
                     </div>
                 </div>
 
@@ -449,7 +448,7 @@
             <!-- ===================================================== -->
             <div id="tab-levels" class="tab-content hidden space-y-3">
                 <div class="flex items-center justify-between text-xs text-[#b8ae85]">
-                    <span>Select a Backrooms Level (Escape a level to unlock the next, or unlock all in Save Files)</span>
+                    <span>Select a Backrooms Level (All levels feature full overhead lighting & extra batteries!)</span>
                 </div>
                 <div id="levels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
             </div>
@@ -461,37 +460,33 @@
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
                     <!-- Live 3D Suit Preview -->
                     <div class="sm:col-span-5 bg-[#0a0906] border border-[#4a432c] rounded p-2 flex flex-col items-center">
-                        <div class="text-[10px] text-[#9c926d] uppercase tracking-widest mb-1">M.E.G. Suit Preview</div>
-                        <canvas id="preview-canvas" width="200" height="210" class="rounded border border-[#2b271c]"></canvas>
-                        <div id="preview-suit-label" class="text-[11px] font-bold text-[#e2ce79] mt-1.5">Standard Hazmat Yellow</div>
+                        <div class="text-[10px] text-[#9c926d] uppercase tracking-widest mb-1">M.E.G. MK-IV Hazmat Rig</div>
+                        <canvas id="preview-canvas" width="210" height="225" class="rounded border border-[#2b271c]"></canvas>
+                        <div id="preview-suit-label" class="text-[11px] font-bold text-[#e2ce79] mt-1.5">M.E.G. Hazmat Yellow</div>
                     </div>
 
                     <!-- Customization Controls -->
                     <div class="sm:col-span-7 space-y-3 text-xs">
-                        <!-- Suit Color -->
                         <div>
-                            <label class="block text-[11px] uppercase tracking-wider text-[#b8ae85] mb-1.5">Hazmat Suit Color</label>
+                            <label class="block text-[11px] uppercase tracking-wider text-[#b8ae85] mb-1.5">Hazmat Suit Plating & Fabric</label>
                             <div id="suit-color-options" class="grid grid-cols-3 gap-1.5"></div>
                         </div>
 
-                        <!-- Flashlight Beam Color -->
                         <div>
                             <label class="block text-[11px] uppercase tracking-wider text-[#b8ae85] mb-1.5">Flashlight Bulb Mod</label>
                             <div id="beam-color-options" class="grid grid-cols-2 gap-1.5"></div>
                         </div>
 
-                        <!-- Explorer Specialization Perk -->
                         <div>
                             <label class="block text-[11px] uppercase tracking-wider text-[#b8ae85] mb-1.5">M.E.G. Specialization Perk</label>
                             <select id="perk-select" class="vhs-input w-full text-xs py-1.5">
-                                <option value="sprinter">Sprinter — +25% Max Stamina & Faster Regen</option>
-                                <option value="battery">Engineer — +35% Flashlight Battery Life</option>
-                                <option value="archivist">M.E.G. Archivist — +35% Sanity Resistance & Wider Radar</option>
-                                <option value="medic">Field Medic — 2x Faster Teammate Revive & +50% Almond Boost</option>
+                                <option value="sprinter">Sprinter — +35% Max Stamina & Ultra-Fast Regen</option>
+                                <option value="battery">Engineer — +50% Flashlight Battery Life</option>
+                                <option value="archivist">M.E.G. Archivist — +50% Sanity Resistance</option>
+                                <option value="medic">Field Medic — 2.5x Faster Teammate Revive & +60 Almond Boost</option>
                             </select>
                         </div>
 
-                        <!-- VHS Camcorder Lens Filter -->
                         <div>
                             <label class="block text-[11px] uppercase tracking-wider text-[#b8ae85] mb-1.5">Camcorder Lens Filter</label>
                             <div class="grid grid-cols-4 gap-1.5" id="cam-filter-options">
@@ -519,7 +514,6 @@
                     </p>
                 </div>
 
-                <!-- File Export / Import Actions -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button id="btn-export-save" class="vhs-btn vhs-btn-primary py-2.5 text-xs font-bold">
                         ⬇ Download Save File (.JSON)
@@ -530,7 +524,6 @@
                     </label>
                 </div>
 
-                <!-- Utility Actions -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                     <button id="btn-unlock-all-levels" class="vhs-btn py-2 text-[11px]">
                         Unlock All 8 Lore Levels (Sandbox)
@@ -560,8 +553,8 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="w-28 text-[#b8ae85]">View Dist</span>
-                        <input id="lobby-dist-slider" type="range" min="12" max="42" step="2" value="28" class="vhs-slider flex-1">
-                        <span id="lobby-dist-val" class="w-16 text-right text-[#f2e7b1]">28m</span>
+                        <input id="lobby-dist-slider" type="range" min="18" max="50" step="2" value="36" class="vhs-slider flex-1">
+                        <span id="lobby-dist-val" class="w-16 text-right text-[#f2e7b1]">36m</span>
                     </div>
                     <div class="grid grid-cols-3 gap-2 pt-1">
                         <button id="lobby-btn-shadows" class="vhs-btn text-[10px] py-1.5">Shadows: OFF</button>
@@ -613,7 +606,7 @@
                 </div>
                 <div id="hud-level-subtitle" class="text-xs text-[#b8ae85] tracking-wider">"THE LOBBY" // SURVIVAL DIFFICULTY: CLASS 1</div>
                 <div class="text-sm font-bold vhs-text text-[#f2e28c] tracking-wider">
-                    FUSES: <span id="hud-fuses">0 / 5</span>
+                    FUSES: <span id="hud-fuses">0 / 4</span>
                     <span id="hud-exit-status" class="ml-2 text-xs text-red-400">[EXIT LOCKED]</span>
                 </div>
             </div>
@@ -691,8 +684,8 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-24 text-[#b8ae85]">View Dist</span>
-                    <input id="pause-dist-slider" type="range" min="12" max="42" step="2" value="28" class="vhs-slider flex-1">
-                    <span id="pause-dist-val" class="w-14 text-right text-[#f2e7b1]">28m</span>
+                    <input id="pause-dist-slider" type="range" min="18" max="50" step="2" value="36" class="vhs-slider flex-1">
+                    <span id="pause-dist-val" class="w-14 text-right text-[#f2e7b1]">36m</span>
                 </div>
                 <div class="grid grid-cols-3 gap-1.5 pt-1">
                     <button id="pause-btn-shadows" class="vhs-btn text-[10px] py-1">Shadows: OFF</button>
@@ -754,22 +747,24 @@
                 code: 'LEVEL 0',
                 title: 'The Lobby',
                 survivalClass: 'Class 1',
+                entityType: 'bacteria',
                 entityName: 'Bacteria (Howler)',
-                desc: 'Six hundred million square miles of randomly segmented empty rooms, damp mono-yellow carpet, and maddening fluorescent hum.',
-                fusesRequired: 5,
-                almondCount: 7,
-                batteryCount: 7,
-                mazeSize: 21,
-                entitySpeed: 3.1,
-                entityChasingSpeed: 5.5,
-                sanityDrain: 1.0,
-                fogColor: 0x1a170e,
-                ambientColor: 0x3b3624,
-                lightColor: 0xfff5cc,
+                desc: 'Well-lit endless yellow mono-wallpaper rooms, damp carpet, and buzzing fluorescent ceiling panels.',
+                fusesRequired: 4,
+                almondCount: 12,
+                batteryCount: 24,
+                mazeSize: 19,
+                entitySpeed: 2.1,
+                entityChasingSpeed: 3.6,
+                sanityDrain: 0.45,
+                fogColor: 0x3b341e,
+                ambientColor: 0x9c8e63,
+                ambientIntensity: 0.92,
+                lightColor: 0xfff8dc,
                 wallStyle: 'wallpaper',
                 floorStyle: 'carpet',
                 ceilingStyle: 'tiles',
-                entityColor: 0x090808,
+                entityColor: 0x120f0e,
                 entityEyeColor: 0xff2222,
                 humFreq: 120
             },
@@ -778,22 +773,24 @@
                 code: 'LEVEL 1',
                 title: 'Habitable Zone',
                 survivalClass: 'Class 1',
+                entityType: 'skinstealer',
                 entityName: 'Skin-Stealer',
-                desc: 'A massive concrete warehouse with fog pockets, exposed rebar pillars, and flickering sodium-vapor lamps.',
-                fusesRequired: 5,
-                almondCount: 8,
-                batteryCount: 8,
-                mazeSize: 23,
-                entitySpeed: 3.3,
-                entityChasingSpeed: 5.8,
-                sanityDrain: 1.1,
-                fogColor: 0x14171a,
-                ambientColor: 0x2a3036,
-                lightColor: 0xdbeafe,
+                desc: 'A bright concrete warehouse with overhead industrial floodlights, crates, and plentiful supplies.',
+                fusesRequired: 4,
+                almondCount: 14,
+                batteryCount: 26,
+                mazeSize: 21,
+                entitySpeed: 2.25,
+                entityChasingSpeed: 3.85,
+                sanityDrain: 0.5,
+                fogColor: 0x2c333b,
+                ambientColor: 0x7c8a99,
+                ambientIntensity: 0.95,
+                lightColor: 0xe0f2fe,
                 wallStyle: 'concrete',
                 floorStyle: 'concrete',
                 ceilingStyle: 'industrial',
-                entityColor: 0x2b2320,
+                entityColor: 0x4a3b34,
                 entityEyeColor: 0xfacc15,
                 humFreq: 95
             },
@@ -802,22 +799,24 @@
                 code: 'LEVEL 2',
                 title: 'Pipe Dreams',
                 survivalClass: 'Class 2',
+                entityType: 'hound',
                 entityName: 'Hound',
-                desc: 'Claustrophobic concrete maintenance tunnels lined with scorching rusted steam pipes and heavy industrial valves.',
-                fusesRequired: 6,
-                almondCount: 7,
-                batteryCount: 9,
-                mazeSize: 23,
-                entitySpeed: 3.6,
-                entityChasingSpeed: 6.2,
-                sanityDrain: 1.35,
-                fogColor: 0x1c110b,
-                ambientColor: 0x382216,
+                desc: 'Illuminated industrial maintenance tunnels lined with warm amber caged lamps and copper steam pipes.',
+                fusesRequired: 5,
+                almondCount: 14,
+                batteryCount: 28,
+                mazeSize: 21,
+                entitySpeed: 2.4,
+                entityChasingSpeed: 4.1,
+                sanityDrain: 0.55,
+                fogColor: 0x382418,
+                ambientColor: 0x99694a,
+                ambientIntensity: 0.92,
                 lightColor: 0xffedd5,
                 wallStyle: 'pipes',
                 floorStyle: 'grate',
                 ceilingStyle: 'pipes',
-                entityColor: 0x1c1614,
+                entityColor: 0x261d19,
                 entityEyeColor: 0xf97316,
                 humFreq: 150
             },
@@ -825,19 +824,21 @@
                 id: 3,
                 code: 'LEVEL 3',
                 title: 'Electrical Station',
-                survivalClass: 'Class 4',
+                survivalClass: 'Class 3',
+                entityType: 'smiler',
                 entityName: 'Smiler',
-                desc: 'A dark labyrinth of brick walls, wire-mesh cages, and high-voltage generators buzzing dangerously in the pitch black.',
-                fusesRequired: 7,
-                almondCount: 8,
-                batteryCount: 10,
-                mazeSize: 25,
-                entitySpeed: 3.7,
-                entityChasingSpeed: 6.4,
-                sanityDrain: 1.5,
-                fogColor: 0x090a0f,
-                ambientColor: 0x171a26,
-                lightColor: 0x93c5fd,
+                desc: 'Brick corridors lit by cool blue arc-lamps and humming power substations.',
+                fusesRequired: 5,
+                almondCount: 15,
+                batteryCount: 30,
+                mazeSize: 23,
+                entitySpeed: 2.45,
+                entityChasingSpeed: 4.2,
+                sanityDrain: 0.6,
+                fogColor: 0x1e2538,
+                ambientColor: 0x6478a6,
+                ambientIntensity: 0.9,
+                lightColor: 0xbae6fd,
                 wallStyle: 'brick',
                 floorStyle: 'grate',
                 ceilingStyle: 'industrial',
@@ -850,22 +851,24 @@
                 code: 'LEVEL 4',
                 title: 'Abandoned Office',
                 survivalClass: 'Class 0',
+                entityType: 'faceling',
                 entityName: 'Faceling',
-                desc: 'An empty corporate office building devoid of furniture. Rain patters against dark windows, soothing explorer sanity.',
-                fusesRequired: 5,
-                almondCount: 10,
-                batteryCount: 8,
+                desc: 'Brightly lit corporate office rooms with rain-streaked windows and restorative atmosphere.',
+                fusesRequired: 4,
+                almondCount: 16,
+                batteryCount: 25,
                 mazeSize: 21,
-                entitySpeed: 2.9,
-                entityChasingSpeed: 5.2,
-                sanityDrain: 0.45,
-                fogColor: 0x181c20,
-                ambientColor: 0x333b42,
-                lightColor: 0xe2e8f0,
+                entitySpeed: 2.0,
+                entityChasingSpeed: 3.5,
+                sanityDrain: 0.25,
+                fogColor: 0x313b45,
+                ambientColor: 0x8fa1b3,
+                ambientIntensity: 1.0,
+                lightColor: 0xf1f5f9,
                 wallStyle: 'office',
                 floorStyle: 'office_carpet',
                 ceilingStyle: 'tiles',
-                entityColor: 0xd6c7b2,
+                entityColor: 0xe3d5c3,
                 entityEyeColor: 0x1e293b,
                 humFreq: 110
             },
@@ -874,22 +877,24 @@
                 code: 'LEVEL 37',
                 title: 'The Poolrooms',
                 survivalClass: 'Class 1',
-                entityName: 'Hydrolitis Plague',
-                desc: 'Sublimity: endless interconnected chambers of pristine white ceramic tiles and lukewarm turquoise water.',
-                fusesRequired: 6,
-                almondCount: 9,
-                batteryCount: 7,
-                mazeSize: 23,
-                entitySpeed: 3.2,
-                entityChasingSpeed: 5.7,
-                sanityDrain: 0.65,
-                fogColor: 0x0c2426,
-                ambientColor: 0x1e4d52,
-                lightColor: 0x99f6e4,
+                entityType: 'bacteria',
+                entityName: 'Hydrolitis Lurker',
+                desc: 'Sublimity: sun-drenched white ceramic chambers and glowing turquoise pool water.',
+                fusesRequired: 5,
+                almondCount: 16,
+                batteryCount: 25,
+                mazeSize: 21,
+                entitySpeed: 2.2,
+                entityChasingSpeed: 3.8,
+                sanityDrain: 0.3,
+                fogColor: 0x1d4e52,
+                ambientColor: 0x5eead4,
+                ambientIntensity: 1.05,
+                lightColor: 0xccfbf1,
                 wallStyle: 'pool_tile',
                 floorStyle: 'water_tile',
                 ceilingStyle: 'pool_tile',
-                entityColor: 0x0f292e,
+                entityColor: 0x134e4a,
                 entityEyeColor: 0x2dd4bf,
                 humFreq: 82
             },
@@ -897,19 +902,21 @@
                 id: 94,
                 code: 'LEVEL 94',
                 title: 'Motion',
-                survivalClass: 'Class 3',
+                survivalClass: 'Class 2',
+                entityType: 'animated_king',
                 entityName: 'Animated Night',
-                desc: 'Surreal grainy hills and pastel miniature houses beneath an artificial starry sky. Do not linger when the lights dim.',
-                fusesRequired: 6,
-                almondCount: 8,
-                batteryCount: 9,
-                mazeSize: 23,
-                entitySpeed: 3.8,
-                entityChasingSpeed: 6.5,
-                sanityDrain: 1.4,
-                fogColor: 0x0b0f1d,
-                ambientColor: 0x1d2747,
-                lightColor: 0xc7d2fe,
+                desc: 'Pastel miniature houses and rolling green hills illuminated by glowing starlight beacons.',
+                fusesRequired: 5,
+                almondCount: 15,
+                batteryCount: 28,
+                mazeSize: 21,
+                entitySpeed: 2.45,
+                entityChasingSpeed: 4.15,
+                sanityDrain: 0.5,
+                fogColor: 0x1e294a,
+                ambientColor: 0x6d82bd,
+                ambientIntensity: 0.95,
+                lightColor: 0xe0e7ff,
                 wallStyle: 'motion_house',
                 floorStyle: 'grass',
                 ceilingStyle: 'night_sky',
@@ -921,35 +928,37 @@
                 id: 999,
                 code: 'LEVEL !',
                 title: 'Run For Your Life',
-                survivalClass: 'Class 5',
-                entityName: 'The Horde',
-                desc: 'Blaring red emergency sirens and endless hospital corridors. Grab the emergency fuses and sprint before the horde catches you!',
-                fusesRequired: 5,
-                almondCount: 10,
-                batteryCount: 10,
-                mazeSize: 25,
-                entitySpeed: 4.3,
-                entityChasingSpeed: 6.9,
-                sanityDrain: 1.8,
-                fogColor: 0x260606,
-                ambientColor: 0x4a0d0d,
-                lightColor: 0xfca5a5,
+                survivalClass: 'Class 4',
+                entityType: 'horde',
+                entityName: 'Crimson Stalker',
+                desc: 'Crimson-lit hospital corridors with bright emergency strip lighting and extra batteries everywhere.',
+                fusesRequired: 4,
+                almondCount: 16,
+                batteryCount: 32,
+                mazeSize: 23,
+                entitySpeed: 2.65,
+                entityChasingSpeed: 4.45,
+                sanityDrain: 0.65,
+                fogColor: 0x4a1212,
+                ambientColor: 0xb94646,
+                ambientIntensity: 0.95,
+                lightColor: 0xfecaca,
                 wallStyle: 'hospital',
                 floorStyle: 'hospital_tile',
                 ceilingStyle: 'tiles',
-                entityColor: 0x1f0505,
-                entityEyeColor: 0xff0000,
+                entityColor: 0x290707,
+                entityEyeColor: 0xff2222,
                 humFreq: 210
             }
         ];
 
         const SUIT_COLORS = [
-            { id: 'yellow', name: 'M.E.G. Hazmat Yellow', hex: '#d4b83b', visor: '#1e293b' },
-            { id: 'orange', name: 'Async Bio-Orange', hex: '#ea580c', visor: '#0f172a' },
-            { id: 'white', name: 'Lab Containment White', hex: '#e2e8f0', visor: '#1e3a8a' },
-            { id: 'olive', name: 'Tactical Recon Olive', hex: '#4d7c0f', visor: '#14532d' },
-            { id: 'cyan', name: 'Poolrooms Diver Teal', hex: '#0891b2', visor: '#164e63' },
-            { id: 'crimson', name: 'Level ! Runner Red', hex: '#b91c1c', visor: '#450a0a' }
+            { id: 'yellow', name: 'M.E.G. Hazmat Yellow', hex: '#eab308', accent: '#1c1917', visor: '#f59e0b' },
+            { id: 'orange', name: 'Async Bio-Orange', hex: '#ea580c', accent: '#1e293b', visor: '#38bdf8' },
+            { id: 'white', name: 'Lab Containment White', hex: '#f1f5f9', accent: '#334155', visor: '#0284c7' },
+            { id: 'olive', name: 'Tactical Recon Olive', hex: '#65a30d', accent: '#1a2e05', visor: '#a3e635' },
+            { id: 'cyan', name: 'Poolrooms Diver Teal', hex: '#06b6d4', accent: '#164e63', visor: '#fef08a' },
+            { id: 'crimson', name: 'Level ! Runner Red', hex: '#dc2626', accent: '#27272a', visor: '#fde047' }
         ];
 
         const BEAM_COLORS = [
@@ -960,21 +969,21 @@
         ];
 
         const PERK_LABELS = {
-            sprinter: 'Sprinter (+25% Stamina)',
-            battery: 'Engineer (+35% Battery)',
-            archivist: 'Archivist (+35% Sanity Res.)',
-            medic: 'Field Medic (2x Revive)'
+            sprinter: 'Sprinter (+35% Stamina)',
+            battery: 'Engineer (+50% Battery)',
+            archivist: 'Archivist (+50% Sanity Res.)',
+            medic: 'Field Medic (2.5x Revive)'
         };
 
         // ---------------------------------------------------------------------
         // 0.5 SAVE SYSTEM (LocalStorage + Cookie Backup + Computer .JSON File)
         // ---------------------------------------------------------------------
-        const SAVE_STORAGE_KEY = 'backrooms_lore_save_v2';
+        const SAVE_STORAGE_KEY = 'backrooms_lore_save_v3';
         const SAVE_COOKIE_NAME = 'backrooms_save_meta';
 
         const SaveSystem = {
             data: {
-                version: 2,
+                version: 3,
                 name: 'Explorer',
                 selectedLevelId: 0,
                 unlockedLevels: [0],
@@ -995,7 +1004,6 @@
                     if (raw) loaded = JSON.parse(raw);
                 } catch (e) {}
 
-                // Fallback to cookie if localStorage was cleared
                 if (!loaded) {
                     try {
                         const match = document.cookie.match(new RegExp('(^| )' + SAVE_COOKIE_NAME + '=([^;]+)'));
@@ -1025,7 +1033,6 @@
                     localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(this.data));
                 } catch (e) {}
 
-                // Mirror compact save state into a persistent 365-day browser cookie
                 try {
                     const cookiePayload = encodeURIComponent(JSON.stringify(this.data));
                     document.cookie = `${SAVE_COOKIE_NAME}=${cookiePayload}; max-age=${60 * 60 * 24 * 365}; path=/; SameSite=Lax`;
@@ -1077,7 +1084,7 @@
                             throw new Error('Invalid Backrooms save file format.');
                         }
                         this.data = {
-                            version: 2,
+                            version: 3,
                             name: String(parsed.name || 'Explorer').slice(0, 16),
                             selectedLevelId: Number(parsed.selectedLevelId ?? 0),
                             unlockedLevels: parsed.unlockedLevels.length ? parsed.unlockedLevels : [0],
@@ -1115,7 +1122,6 @@
                 if (summaryEl) summaryEl.textContent = `${lvl.code}: "${lvl.title}" (${lvl.survivalClass})`;
                 if (perkEl) perkEl.textContent = `Perk: ${PERK_LABELS[this.data.customization.perk] || PERK_LABELS.sprinter}`;
 
-                // Apply camera lens filter class
                 document.body.classList.remove('cam-nightvision', 'cam-sepia', 'cam-noir');
                 if (this.data.customization.camFilter !== 'normal') {
                     document.body.classList.add('cam-' + this.data.customization.camFilter);
@@ -1154,36 +1160,31 @@
                 const ctx = c.getContext('2d');
 
                 if (style === 'concrete') {
-                    ctx.fillStyle = '#6c7278';
+                    ctx.fillStyle = '#7c838a';
                     ctx.fillRect(0, 0, 256, 256);
                     for (let i = 0; i < 3000; i++) {
-                        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(30,34,38,0.18)' : 'rgba(180,188,196,0.14)';
+                        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(30,34,38,0.16)' : 'rgba(200,208,216,0.16)';
                         ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
                     }
-                    ctx.strokeStyle = 'rgba(35,38,42,0.5)';
+                    ctx.strokeStyle = 'rgba(45,48,52,0.5)';
                     ctx.lineWidth = 3;
                     ctx.strokeRect(2, 2, 252, 124);
                     ctx.strokeRect(2, 130, 252, 124);
                 } else if (style === 'pipes') {
-                    ctx.fillStyle = '#47362b';
+                    ctx.fillStyle = '#5c4638';
                     ctx.fillRect(0, 0, 256, 256);
-                    for (let i = 0; i < 2500; i++) {
-                        ctx.fillStyle = 'rgba(20,12,8,0.22)';
-                        ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 2);
-                    }
-                    // Horizontal rusted pipes
                     [45, 115, 190].forEach(py => {
                         const pg = ctx.createLinearGradient(0, py - 14, 0, py + 14);
-                        pg.addColorStop(0, '#291d16');
-                        pg.addColorStop(0.4, '#8c5332');
-                        pg.addColorStop(1, '#1f1510');
+                        pg.addColorStop(0, '#36261d');
+                        pg.addColorStop(0.4, '#b36b42');
+                        pg.addColorStop(1, '#2b1e16');
                         ctx.fillStyle = pg;
                         ctx.fillRect(0, py - 14, 256, 28);
                     });
                 } else if (style === 'brick') {
-                    ctx.fillStyle = '#262930';
+                    ctx.fillStyle = '#363b45';
                     ctx.fillRect(0, 0, 256, 256);
-                    ctx.fillStyle = '#453532';
+                    ctx.fillStyle = '#5e4945';
                     for (let y = 0; y < 256; y += 24) {
                         const offset = (y / 24) % 2 === 0 ? 0 : 24;
                         for (let x = -24; x < 256; x += 48) {
@@ -1191,19 +1192,17 @@
                         }
                     }
                 } else if (style === 'office') {
-                    ctx.fillStyle = '#cfd6de';
+                    ctx.fillStyle = '#dce3eb';
                     ctx.fillRect(0, 0, 256, 256);
-                    // Rainy night office window pane
-                    ctx.fillStyle = '#1e293b';
+                    ctx.fillStyle = '#29384d';
                     ctx.fillRect(28, 36, 200, 130);
-                    ctx.strokeStyle = '#64748b';
+                    ctx.strokeStyle = '#75859c';
                     ctx.lineWidth = 6;
                     ctx.strokeRect(28, 36, 200, 130);
                     ctx.beginPath();
                     ctx.moveTo(128, 36); ctx.lineTo(128, 166);
                     ctx.stroke();
-                    // Rain streaks
-                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                    ctx.strokeStyle = 'rgba(186, 204, 224, 0.45)';
                     ctx.lineWidth = 1;
                     for (let i = 0; i < 40; i++) {
                         const rx = 34 + Math.random() * 188;
@@ -1211,7 +1210,7 @@
                         ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 18); ctx.stroke();
                     }
                 } else if (style === 'pool_tile') {
-                    ctx.fillStyle = '#e6f4f5';
+                    ctx.fillStyle = '#eefafa';
                     ctx.fillRect(0, 0, 256, 256);
                     ctx.strokeStyle = '#99c2c7';
                     ctx.lineWidth = 2;
@@ -1222,14 +1221,13 @@
                         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
                     }
                 } else if (style === 'motion_house') {
-                    ctx.fillStyle = '#e8dfc8';
+                    ctx.fillStyle = '#f2ead5';
                     ctx.fillRect(0, 0, 256, 256);
-                    // Pastel miniature house facade
-                    ctx.fillStyle = '#b93838';
+                    ctx.fillStyle = '#cf4444';
                     ctx.beginPath();
                     ctx.moveTo(0, 70); ctx.lineTo(128, 8); ctx.lineTo(256, 70);
                     ctx.closePath(); ctx.fill();
-                    ctx.fillStyle = '#3b82f6';
+                    ctx.fillStyle = '#60a5fa';
                     ctx.fillRect(46, 105, 52, 52);
                     ctx.fillRect(158, 105, 52, 52);
                     ctx.strokeStyle = '#ffffff';
@@ -1237,20 +1235,19 @@
                     ctx.strokeRect(46, 105, 52, 52);
                     ctx.strokeRect(158, 105, 52, 52);
                 } else if (style === 'hospital') {
-                    ctx.fillStyle = '#d4d4d8';
+                    ctx.fillStyle = '#e4e4e7';
                     ctx.fillRect(0, 0, 256, 150);
-                    ctx.fillStyle = '#7f1d1d';
+                    ctx.fillStyle = '#991b1b';
                     ctx.fillRect(0, 150, 256, 12);
-                    ctx.fillStyle = '#52525b';
+                    ctx.fillStyle = '#71717a';
                     ctx.fillRect(0, 162, 256, 94);
                 } else {
-                    // Classic Level 0 Yellow Wallpaper
-                    ctx.fillStyle = '#c8b878';
+                    ctx.fillStyle = '#d4c483';
                     ctx.fillRect(0, 0, 256, 256);
-                    ctx.fillStyle = 'rgba(155, 138, 72, 0.28)';
+                    ctx.fillStyle = 'rgba(165, 148, 82, 0.28)';
                     for (let x = 0; x < 256; x += 32) {
                         ctx.fillRect(x, 0, 14, 256);
-                        ctx.strokeStyle = 'rgba(130, 114, 56, 0.35)';
+                        ctx.strokeStyle = 'rgba(140, 124, 66, 0.35)';
                         ctx.lineWidth = 2;
                         for (let y = 0; y < 256; y += 32) {
                             ctx.beginPath();
@@ -1262,17 +1259,12 @@
                             ctx.stroke();
                         }
                     }
-                    const grad = ctx.createLinearGradient(0, 180, 0, 256);
-                    grad.addColorStop(0, 'rgba(65, 58, 30, 0)');
-                    grad.addColorStop(1, 'rgba(55, 48, 22, 0.55)');
-                    ctx.fillStyle = grad;
-                    ctx.fillRect(0, 180, 256, 76);
-                    ctx.fillStyle = '#6e623c';
+                    ctx.fillStyle = '#7a6d45';
                     ctx.fillRect(0, 240, 256, 16);
                 }
 
-                for (let i = 0; i < 1200; i++) {
-                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.06)';
+                for (let i = 0; i < 1000; i++) {
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.06)';
                     ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
                 }
 
@@ -1291,10 +1283,10 @@
                 const ctx = c.getContext('2d');
 
                 if (style === 'concrete' || style === 'grate') {
-                    ctx.fillStyle = style === 'grate' ? '#33363b' : '#585e63';
+                    ctx.fillStyle = style === 'grate' ? '#454950' : '#6b7278';
                     ctx.fillRect(0, 0, 256, 256);
                     if (style === 'grate') {
-                        ctx.strokeStyle = '#181a1c';
+                        ctx.strokeStyle = '#222529';
                         ctx.lineWidth = 3;
                         for (let i = 0; i < 256; i += 16) {
                             ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
@@ -1302,16 +1294,16 @@
                         }
                     }
                 } else if (style === 'office_carpet') {
-                    ctx.fillStyle = '#475569';
+                    ctx.fillStyle = '#5a6b82';
                     ctx.fillRect(0, 0, 256, 256);
-                    ctx.strokeStyle = '#334155';
+                    ctx.strokeStyle = '#404e61';
                     ctx.lineWidth = 2;
                     ctx.strokeRect(2, 2, 124, 124);
                     ctx.strokeRect(130, 130, 124, 124);
                 } else if (style === 'water_tile') {
-                    ctx.fillStyle = '#2dd4bf';
+                    ctx.fillStyle = '#5eead4';
                     ctx.fillRect(0, 0, 256, 256);
-                    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+                    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
                     ctx.lineWidth = 2;
                     for (let x = 0; x <= 256; x += 32) {
                         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
@@ -1320,34 +1312,33 @@
                         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
                     }
                 } else if (style === 'grass') {
-                    ctx.fillStyle = '#3f7d3a';
+                    ctx.fillStyle = '#4f9649';
                     ctx.fillRect(0, 0, 256, 256);
-                    for (let i = 0; i < 3000; i++) {
-                        ctx.fillStyle = Math.random() > 0.5 ? '#2d5e29' : '#569c4f';
+                    for (let i = 0; i < 2500; i++) {
+                        ctx.fillStyle = Math.random() > 0.5 ? '#3a7535' : '#6ab564';
                         ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 4);
                     }
                 } else if (style === 'hospital_tile') {
-                    ctx.fillStyle = '#9ca3af';
+                    ctx.fillStyle = '#b4b9c2';
                     ctx.fillRect(0, 0, 256, 256);
-                    ctx.fillStyle = '#6b7280';
+                    ctx.fillStyle = '#828894';
                     ctx.fillRect(0, 0, 128, 128);
                     ctx.fillRect(128, 128, 128, 128);
                 } else {
-                    // Classic Level 0 Moist Carpet
-                    ctx.fillStyle = '#9c8f5e';
+                    ctx.fillStyle = '#aba06e';
                     ctx.fillRect(0, 0, 256, 256);
                     for (let i = 0; i < 16; i++) {
                         const x = Math.random() * 256, y = Math.random() * 256, r = 18 + Math.random() * 38;
                         const g = ctx.createRadialGradient(x, y, 2, x, y, r);
-                        g.addColorStop(0, 'rgba(72, 63, 36, 0.35)');
-                        g.addColorStop(1, 'rgba(72, 63, 36, 0)');
+                        g.addColorStop(0, 'rgba(82, 73, 46, 0.3)');
+                        g.addColorStop(1, 'rgba(82, 73, 46, 0)');
                         ctx.fillStyle = g;
                         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
                     }
                 }
 
-                for (let i = 0; i < 3500; i++) {
-                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.1)';
+                for (let i = 0; i < 2500; i++) {
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.1)';
                     ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 1);
                 }
 
@@ -1367,12 +1358,12 @@
                 const ctx = c.getContext('2d');
 
                 if (style === 'industrial' || style === 'pipes') {
-                    ctx.fillStyle = '#383c42';
+                    ctx.fillStyle = '#4a4f57';
                     ctx.fillRect(0, 0, 256, 256);
-                    ctx.fillStyle = '#222529';
+                    ctx.fillStyle = '#2d3136';
                     for (let y = 0; y < 256; y += 32) ctx.fillRect(0, y, 256, 10);
                 } else if (style === 'pool_tile') {
-                    ctx.fillStyle = '#dff2f2';
+                    ctx.fillStyle = '#e6f7f7';
                     ctx.fillRect(0, 0, 256, 256);
                     ctx.strokeStyle = '#99c2c7';
                     ctx.lineWidth = 2;
@@ -1381,16 +1372,16 @@
                         ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
                     }
                 } else if (style === 'night_sky') {
-                    ctx.fillStyle = '#090d1c';
+                    ctx.fillStyle = '#182247';
                     ctx.fillRect(0, 0, 256, 256);
                     ctx.fillStyle = '#ffffff';
-                    for (let i = 0; i < 90; i++) {
+                    for (let i = 0; i < 120; i++) {
                         ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
                     }
                 } else {
-                    ctx.fillStyle = '#aba37e';
+                    ctx.fillStyle = '#bab28c';
                     ctx.fillRect(0, 0, 256, 256);
-                    ctx.strokeStyle = '#6b654c';
+                    ctx.strokeStyle = '#7a7358';
                     ctx.lineWidth = 4;
                     ctx.strokeRect(2, 2, 124, 124);
                     ctx.strokeRect(130, 2, 124, 124);
@@ -1409,9 +1400,9 @@
                 const c = document.createElement('canvas');
                 c.width = 256; c.height = 64;
                 const ctx = c.getContext('2d');
-                ctx.fillStyle = 'rgba(15, 14, 10, 0.72)';
+                ctx.fillStyle = 'rgba(15, 14, 10, 0.78)';
                 ctx.fillRect(8, 12, 240, 40);
-                ctx.strokeStyle = '#d4c47d';
+                ctx.strokeStyle = '#e2ce79';
                 ctx.lineWidth = 2;
                 ctx.strokeRect(8, 12, 240, 40);
                 ctx.fillStyle = '#f5ecc2';
@@ -1429,7 +1420,348 @@
         };
 
         // ---------------------------------------------------------------------
-        // 3. PROCEDURAL WEB AUDIO ENGINE
+        // 3. DETAILED CHARACTER & MONSTER 3D MESH BUILDERS
+        // ---------------------------------------------------------------------
+        const ModelFactory = {
+            createHazmatSuitMesh(suitColorId = 'yellow', beamColorId = 'warm', includeBeam = false) {
+                const suit = SUIT_COLORS.find(s => s.id === suitColorId) || SUIT_COLORS[0];
+                const beamObj = BEAM_COLORS.find(b => b.id === beamColorId) || BEAM_COLORS[0];
+
+                const rig = new THREE.Group();
+
+                const suitMat = new THREE.MeshStandardMaterial({
+                    color: suit.hex,
+                    roughness: 0.48,
+                    metalness: 0.08
+                });
+                const trimMat = new THREE.MeshStandardMaterial({
+                    color: suit.accent,
+                    roughness: 0.65,
+                    metalness: 0.25
+                });
+                const visorMat = new THREE.MeshStandardMaterial({
+                    color: suit.visor,
+                    emissive: suit.visor,
+                    emissiveIntensity: 0.25,
+                    roughness: 0.12,
+                    metalness: 0.85
+                });
+                const metalMat = new THREE.MeshStandardMaterial({
+                    color: 0x94a3b8,
+                    roughness: 0.3,
+                    metalness: 0.8
+                });
+
+                // Boots
+                const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.26), trimMat);
+                bootL.position.set(-0.13, 0.07, 0.04);
+                const bootR = bootL.clone();
+                bootR.position.x = 0.13;
+
+                // Legs with knee pads
+                const legGeom = new THREE.CylinderGeometry(0.1, 0.09, 0.64, 10);
+                const legL = new THREE.Mesh(legGeom, suitMat);
+                legL.position.set(-0.13, 0.44, 0);
+                const legR = legL.clone();
+                legR.position.x = 0.13;
+
+                const kneeL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.06), trimMat);
+                kneeL.position.set(-0.13, 0.48, 0.09);
+                const kneeR = kneeL.clone();
+                kneeR.position.x = 0.13;
+
+                // Torso & Utility Belt
+                const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.22, 0.72, 12), suitMat);
+                torso.position.y = 1.08;
+
+                const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.1, 12), trimMat);
+                belt.position.y = 0.78;
+
+                const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 0.05), metalMat);
+                buckle.position.set(0, 0.78, 0.23);
+
+                // Chest Harness & M.E.G. Patch
+                const strapL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.68, 0.48), trimMat);
+                strapL.position.set(-0.12, 1.08, 0);
+                const strapR = strapL.clone();
+                strapR.position.x = 0.12;
+
+                const chestBadge = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.11, 0.07, 0.04),
+                    new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+                );
+                chestBadge.position.set(-0.12, 1.24, 0.23);
+
+                // Dual Oxygen Life-Support Backpack + Regulator Gauges
+                const packFrame = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.56, 0.14), trimMat);
+                packFrame.position.set(0, 1.12, -0.24);
+
+                const tankGeom = new THREE.CylinderGeometry(0.085, 0.085, 0.52, 12);
+                const tankL = new THREE.Mesh(tankGeom, metalMat);
+                tankL.position.set(-0.1, 1.13, -0.32);
+                const tankR = tankL.clone();
+                tankR.position.x = 0.1;
+
+                const tankCapL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), trimMat);
+                tankCapL.position.set(-0.1, 1.39, -0.32);
+                const tankCapR = tankCapL.clone();
+                tankCapR.position.x = 0.1;
+
+                // Ribbed Breathing Hose from Mask to Backpack
+                const hose = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 8, 16, Math.PI), trimMat);
+                hose.rotation.y = Math.PI / 2;
+                hose.position.set(0.18, 1.44, -0.05);
+
+                // Shoulder Pads & Articulated Arms + Gloves
+                const shoulderGeom = new THREE.SphereGeometry(0.12, 10, 10);
+                const shL = new THREE.Mesh(shoulderGeom, trimMat);
+                shL.position.set(-0.3, 1.36, 0);
+                const shR = shL.clone();
+                shR.position.x = 0.3;
+
+                const armGeom = new THREE.CylinderGeometry(0.075, 0.065, 0.56, 10);
+                const armL = new THREE.Mesh(armGeom, suitMat);
+                armL.position.set(-0.32, 1.06, 0.04);
+                armL.rotation.z = 0.1;
+                armL.rotation.x = -0.15;
+
+                const armR = new THREE.Mesh(armGeom, suitMat);
+                armR.position.set(0.32, 1.06, 0.12);
+                armR.rotation.z = -0.1;
+                armR.rotation.x = -0.55;
+
+                const gloveL = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), trimMat);
+                gloveL.position.set(-0.34, 0.78, 0.08);
+                const gloveR = gloveL.clone();
+                gloveR.position.set(0.34, 0.85, 0.28);
+
+                // Heavy Flashlight Held in Right Hand
+                const torchBody = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.26, 10), trimMat);
+                torchBody.rotation.x = Math.PI / 2;
+                torchBody.position.set(0.34, 0.85, 0.38);
+
+                const torchLens = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.048, 0.042, 0.04, 10),
+                    new THREE.MeshBasicMaterial({ color: beamObj.hex })
+                );
+                torchLens.rotation.x = Math.PI / 2;
+                torchLens.position.set(0.34, 0.85, 0.51);
+
+                // Sealed Hazmat Hood, Neck Collar, Panoramic Visor & Respirator
+                const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.24, 0.1, 12), trimMat);
+                collar.position.y = 1.46;
+
+                const hood = new THREE.Mesh(new THREE.SphereGeometry(0.23, 14, 14), suitMat);
+                hood.position.y = 1.66;
+
+                const visorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.2, 0.14), trimMat);
+                visorFrame.position.set(0, 1.67, 0.16);
+
+                const visorGlass = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.15), visorMat);
+                visorGlass.position.set(0, 1.67, 0.165);
+
+                const respirator = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.09, 10), trimMat);
+                respirator.rotation.x = Math.PI / 2;
+                respirator.position.set(0, 1.54, 0.22);
+
+                rig.add(
+                    bootL, bootR, legL, legR, kneeL, kneeR,
+                    torso, belt, buckle, strapL, strapR, chestBadge,
+                    packFrame, tankL, tankR, tankCapL, tankCapR, hose,
+                    shL, shR, armL, armR, gloveL, gloveR,
+                    torchBody, torchLens, collar, hood, visorFrame, visorGlass, respirator
+                );
+
+                let beam = null;
+                if (includeBeam) {
+                    beam = new THREE.SpotLight(beamObj.hex, 2.0, 22, Math.PI / 5, 0.45, 1.3);
+                    beam.position.set(0.34, 0.85, 0.55);
+                    const beamTarget = new THREE.Object3D();
+                    beamTarget.position.set(0.34, 0.8, 6);
+                    rig.add(beam, beamTarget);
+                    beam.target = beamTarget;
+                }
+
+                return { rig, beam, suitMat, visorMat, torchLens };
+            },
+
+            createMonsterMesh(lvl) {
+                const group = new THREE.Group();
+                const type = lvl ? lvl.entityType : 'bacteria';
+                const bodyColor = lvl ? lvl.entityColor : 0x120f0e;
+                const eyeColor = lvl ? lvl.entityEyeColor : 0xff2222;
+
+                const darkMat = new THREE.MeshStandardMaterial({
+                    color: bodyColor,
+                    roughness: 0.75,
+                    metalness: 0.2
+                });
+                const eyeMat = new THREE.MeshBasicMaterial({ color: eyeColor });
+
+                let leftArm, rightArm, leftLeg, rightLeg;
+
+                if (type === 'smiler') {
+                    // Floating Shadowy Cloak + Iconic Glowing Crescent Smile & Eyes
+                    const core = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.3, 12, 1, true), darkMat);
+                    core.position.y = 1.35;
+                    group.add(core);
+
+                    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), eyeMat);
+                    eyeL.position.set(-0.16, 2.05, 0.28);
+                    const eyeR = eyeL.clone();
+                    eyeR.position.x = 0.16;
+                    group.add(eyeL, eyeR);
+
+                    // Jagged glowing teeth arc
+                    for (let i = -4; i <= 4; i++) {
+                        const angle = (i / 4) * 0.85;
+                        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.08, 0.04), eyeMat);
+                        tooth.position.set(Math.sin(angle) * 0.26, 1.82 - Math.cos(angle) * 0.1, 0.32);
+                        tooth.rotation.z = angle;
+                        group.add(tooth);
+                    }
+
+                    leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.01, 1.3, 6), darkMat);
+                    leftArm.position.set(-0.42, 1.4, 0.1);
+                    rightArm = leftArm.clone();
+                    rightArm.position.x = 0.42;
+
+                    leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.01, 0.8, 6), darkMat);
+                    leftLeg.position.set(-0.15, 0.4, 0);
+                    rightLeg = leftLeg.clone();
+                    rightLeg.position.x = 0.15;
+
+                    group.add(leftArm, rightArm, leftLeg, rightLeg);
+                } else if (type === 'hound') {
+                    // Quadrupedal Hunched Stalker with Long Claws & Mane
+                    const body = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.42, 1.15), darkMat);
+                    body.position.set(0, 0.78, 0);
+                    body.rotation.x = 0.18;
+
+                    const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.42), darkMat);
+                    head.position.set(0, 0.96, 0.65);
+
+                    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), eyeMat);
+                    eyeL.position.set(-0.11, 1.02, 0.85);
+                    const eyeR = eyeL.clone();
+                    eyeR.position.x = 0.11;
+
+                    // Wild hair tendrils
+                    for (let i = 0; i < 10; i++) {
+                        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.45, 5), darkMat);
+                        spike.position.set((Math.random() - 0.5) * 0.35, 1.15, 0.3 + Math.random() * 0.4);
+                        spike.rotation.x = -0.6;
+                        group.add(spike);
+                    }
+
+                    const limbGeom = new THREE.CylinderGeometry(0.055, 0.035, 0.78, 6);
+                    leftArm = new THREE.Mesh(limbGeom, darkMat);
+                    leftArm.position.set(-0.22, 0.39, 0.42);
+                    rightArm = leftArm.clone();
+                    rightArm.position.x = 0.22;
+
+                    leftLeg = new THREE.Mesh(limbGeom, darkMat);
+                    leftLeg.position.set(-0.22, 0.39, -0.42);
+                    rightLeg = leftLeg.clone();
+                    rightLeg.position.x = 0.22;
+
+                    group.add(body, head, eyeL, eyeR, leftArm, rightArm, leftLeg, rightLeg);
+                } else if (type === 'faceling') {
+                    // Tall Blank-Faced Mannequin Entity in Suit
+                    const suitMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+                    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.95, 0.26), suitMat);
+                    torso.position.y = 1.38;
+
+                    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.55, 0.04), new THREE.MeshBasicMaterial({ color: 0x991b1b }));
+                    tie.position.set(0, 1.48, 0.14);
+
+                    // Smooth featureless porcelain head
+                    const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 14), darkMat);
+                    head.scale.set(0.88, 1.18, 0.95);
+                    head.position.y = 2.15;
+
+                    const armGeom = new THREE.CylinderGeometry(0.06, 0.045, 0.95, 8);
+                    leftArm = new THREE.Mesh(armGeom, suitMat);
+                    leftArm.position.set(-0.31, 1.35, 0.08);
+                    rightArm = leftArm.clone();
+                    rightArm.position.x = 0.31;
+
+                    const legGeom = new THREE.CylinderGeometry(0.075, 0.06, 0.92, 8);
+                    leftLeg = new THREE.Mesh(legGeom, suitMat);
+                    leftLeg.position.set(-0.13, 0.46, 0);
+                    rightLeg = leftLeg.clone();
+                    rightLeg.position.x = 0.13;
+
+                    group.add(torso, tie, head, leftArm, rightArm, leftLeg, rightLeg);
+                } else {
+                    // Default / Bacteria (Howler) / Animated Night / Crimson Stalker:
+                    // Intricate Ribbed Wire-Frame Tall Horror with Tendrils & Glowing Eyes
+                    const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.045, 1.65, 8), darkMat);
+                    spine.position.y = 1.62;
+                    group.add(spine);
+
+                    // Exposed skeletal ribs
+                    for (let r = 0; r < 5; r++) {
+                        const rib = new THREE.Mesh(new THREE.TorusGeometry(0.22 - r * 0.015, 0.022, 6, 12, Math.PI * 1.4), darkMat);
+                        rib.rotation.x = Math.PI / 2;
+                        rib.rotation.z = -Math.PI * 0.2;
+                        rib.position.y = 1.35 + r * 0.17;
+                        group.add(rib);
+                    }
+
+                    // Twisted wire-bundle head + glowing eyes
+                    const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 1), darkMat);
+                    head.scale.set(0.85, 1.35, 0.95);
+                    head.position.y = 2.58;
+                    group.add(head);
+
+                    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), eyeMat);
+                    eyeL.position.set(-0.07, 2.6, 0.17);
+                    const eyeR = eyeL.clone();
+                    eyeR.position.x = 0.07;
+                    group.add(eyeL, eyeR);
+
+                    // Back tendrils / horns
+                    for (let t = -2; t <= 2; t++) {
+                        const tendril = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.028, 0.85, 5), darkMat);
+                        tendril.position.set(t * 0.08, 2.45, -0.14);
+                        tendril.rotation.z = t * 0.24;
+                        tendril.rotation.x = -0.35;
+                        group.add(tendril);
+                    }
+
+                    // Elongated Clawed Arms
+                    const armGeom = new THREE.CylinderGeometry(0.042, 0.022, 1.55, 6);
+                    leftArm = new THREE.Mesh(armGeom, darkMat);
+                    leftArm.position.set(-0.28, 1.62, 0.08);
+                    leftArm.rotation.z = 0.16;
+
+                    rightArm = new THREE.Mesh(armGeom, darkMat);
+                    rightArm.position.set(0.28, 1.62, 0.08);
+                    rightArm.rotation.z = -0.16;
+
+                    // Long Digitigrade Legs
+                    const legGeom = new THREE.CylinderGeometry(0.05, 0.028, 1.15, 6);
+                    leftLeg = new THREE.Mesh(legGeom, darkMat);
+                    leftLeg.position.set(-0.12, 0.58, 0);
+
+                    rightLeg = new THREE.Mesh(legGeom, darkMat);
+                    rightLeg.position.set(0.12, 0.58, 0);
+
+                    group.add(leftArm, rightArm, leftLeg, rightLeg);
+                }
+
+                // Subtle eerie aura light on monster so players can spot its silhouette in corridors
+                const aura = new THREE.PointLight(eyeColor, 0.65, 6.5);
+                aura.position.set(0, 2.0, 0.3);
+                group.add(aura);
+
+                return { group, leftArm, rightArm, leftLeg, rightLeg };
+            }
+        };
+
+        // ---------------------------------------------------------------------
+        // 4. PROCEDURAL WEB AUDIO ENGINE
         // ---------------------------------------------------------------------
         const SoundEngine = {
             ctx: null,
@@ -1458,7 +1790,7 @@
                     filter.frequency.value = 210;
 
                     this.humGain = this.ctx.createGain();
-                    this.humGain.gain.value = 0.04;
+                    this.humGain.gain.value = 0.032;
 
                     this.humOsc.connect(filter);
                     filter.connect(this.humGain);
@@ -1590,7 +1922,7 @@
                     osc.type = 'sine';
                     osc.frequency.setValueAtTime(idx === 0 ? 64 : 52, now + offset);
                     osc.frequency.exponentialRampToValueAtTime(24, now + offset + 0.13);
-                    gain.gain.setValueAtTime(idx === 0 ? 0.24 : 0.16, now + offset);
+                    gain.gain.setValueAtTime(idx === 0 ? 0.22 : 0.14, now + offset);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
                     osc.connect(gain);
                     gain.connect(this.masterGain);
@@ -1658,7 +1990,7 @@
         };
 
         // ---------------------------------------------------------------------
-        // 4. JUMPSCARE CORRUPTION SYSTEM
+        // 5. JUMPSCARE CORRUPTION SYSTEM
         // ---------------------------------------------------------------------
         const JumpscareSystem = {
             overlay: document.getElementById('jumpscare-overlay'),
@@ -1798,14 +2130,14 @@
         };
 
         // ---------------------------------------------------------------------
-        // 5. DETERMINISTIC MAZE & LORE LEVEL GENERATOR
+        // 6. DETERMINISTIC MAZE & LORE LEVEL GENERATOR
         // ---------------------------------------------------------------------
         const MazeBuilder = {
             CELL_SIZE: 4.0,
             WALL_HEIGHT: 3.6,
 
             generate(seed, levelDef) {
-                const SIZE = levelDef ? levelDef.mazeSize : 21;
+                const SIZE = levelDef ? levelDef.mazeSize : 19;
                 const rng = mulberry32(seed);
                 const grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(1));
 
@@ -1826,8 +2158,8 @@
                 }
                 carve(1, 1);
 
-                // Carve extra loops (more open in Poolrooms/Level 94, tighter in Pipe Dreams)
-                const extraLoops = levelDef && levelDef.id === 2 ? 18 : 34;
+                // Carve plenty of loops for easy navigation & escape routes
+                const extraLoops = 36;
                 for (let i = 0; i < extraLoops; i++) {
                     const rx = 2 + Math.floor(rng() * (SIZE - 4));
                     const rz = 2 + Math.floor(rng() * (SIZE - 4));
@@ -1845,7 +2177,6 @@
                     }
                 }
 
-                // Place Exit Door on far outer wall
                 const exitCell = { x: SIZE - 2, z: SIZE - 2 };
                 grid[exitCell.z][exitCell.x] = 0;
                 grid[exitCell.z - 1][exitCell.x] = 0;
@@ -1867,9 +2198,18 @@
 
                 const items = [];
                 let cursor = 0;
-                const fuseGoal = levelDef ? levelDef.fusesRequired : 5;
-                const almondCount = levelDef ? levelDef.almondCount : 7;
-                const batteryCount = levelDef ? levelDef.batteryCount : 7;
+                const fuseGoal = levelDef ? levelDef.fusesRequired : 4;
+                const almondCount = levelDef ? levelDef.almondCount : 12;
+                const batteryCount = levelDef ? levelDef.batteryCount : 24;
+
+                // Place a starter battery right near spawn so players always have plenty
+                items.push({
+                    id: 'battery_starter',
+                    type: 'battery',
+                    x: 2.5 * this.CELL_SIZE,
+                    z: 1.5 * this.CELL_SIZE,
+                    collected: false
+                });
 
                 for (let i = 0; i < fuseGoal && cursor < openCells.length; i++, cursor++) {
                     const c = openCells[cursor];
@@ -1895,7 +2235,7 @@
         };
 
         // ---------------------------------------------------------------------
-        // 6. PEERJS ONLINE MULTIPLAYER MANAGER
+        // 7. PEERJS ONLINE MULTIPLAYER MANAGER
         // ---------------------------------------------------------------------
         const Network = {
             peer: null,
@@ -1939,7 +2279,8 @@
                     this.lobbyPlayers.set(id, {
                         id,
                         name: playerName,
-                        suitColor: SaveSystem.data.customization.suitColor
+                        suitColor: SaveSystem.data.customization.suitColor,
+                        beamColor: SaveSystem.data.customization.beamColor
                     });
                     onReady(id);
                 });
@@ -1981,7 +2322,8 @@
                             type: 'hello',
                             id: this.myId,
                             name: playerName,
-                            suitColor: SaveSystem.data.customization.suitColor
+                            suitColor: SaveSystem.data.customization.suitColor,
+                            beamColor: SaveSystem.data.customization.beamColor
                         });
                         onConnected(this.roomCode);
                     });
@@ -2022,7 +2364,8 @@
                         this.lobbyPlayers.set(senderId, {
                             id: senderId,
                             name: (msg.name || 'Explorer').slice(0, 16),
-                            suitColor: msg.suitColor || 'yellow'
+                            suitColor: msg.suitColor || 'yellow',
+                            beamColor: msg.beamColor || 'warm'
                         });
                         const list = Array.from(this.lobbyPlayers.values());
                         this.broadcast({ type: 'lobby_update', players: list });
@@ -2082,6 +2425,18 @@
                         Game.collectItem(msg.itemId, msg.byId, false);
                         break;
                     }
+                    case 'player_downed': {
+                        if (msg.targetId === this.myId) {
+                            Game.triggerLocalDownedByEntity();
+                        } else {
+                            const rp = Game.remotePlayers.get(msg.targetId);
+                            if (rp) {
+                                rp.downed = true;
+                                UI.addChatMessage('SYSTEM', `${rp.name} was downed! Hold [E] near them to revive!`, '#f87171');
+                            }
+                        }
+                        break;
+                    }
                     case 'revive_tick': {
                         if (msg.targetId === this.myId) {
                             Game.applyReviveProgress(msg.amount);
@@ -2101,7 +2456,7 @@
         };
 
         // ---------------------------------------------------------------------
-        // 7. THREE.JS 3D ENGINE & MULTI-LEVEL GAME STATE
+        // 8. THREE.JS 3D ENGINE & MULTI-LEVEL GAME STATE
         // ---------------------------------------------------------------------
         const Game = {
             scene: null,
@@ -2113,6 +2468,7 @@
             itemMeshes: new Map(),
             remotePlayers: new Map(),
             entityGroup: null,
+            entityRig: null,
             exitDoorMesh: null,
             ceilingLights: [],
 
@@ -2125,7 +2481,7 @@
             perf: {
                 quality: 3,
                 resScale: 0.85,
-                viewDist: 28,
+                viewDist: 36,
                 shadows: false,
                 vhsMode: 'full',
                 showFps: false,
@@ -2158,6 +2514,7 @@
                 yaw: 0,
                 state: 'patrol',
                 targetPos: null,
+                targetPlayerId: null,
                 limbTimer: 0,
                 scareCooldown: 0
             },
@@ -2198,11 +2555,11 @@
                 this.renderer.shadowMap.enabled = this.perf.shadows;
 
                 if (this.scene && this.scene.fog) {
-                    this.scene.fog.near = Math.max(2, this.perf.viewDist * 0.14);
+                    this.scene.fog.near = Math.max(4, this.perf.viewDist * 0.22);
                     this.scene.fog.far = this.perf.viewDist;
                 }
                 if (this.camera) {
-                    this.camera.far = this.perf.viewDist + 12;
+                    this.camera.far = this.perf.viewDist + 16;
                     this.camera.updateProjectionMatrix();
                 }
 
@@ -2216,7 +2573,7 @@
                 else fpsEl.classList.add('hidden');
 
                 if (this.ceilingLights.length > 0) {
-                    const step = this.perf.quality === 1 ? 999 : (this.perf.quality === 2 ? 3 : (this.perf.quality === 3 ? 2 : 1));
+                    const step = this.perf.quality === 1 ? 4 : (this.perf.quality === 2 ? 2 : 1);
                     this.ceilingLights.forEach((light, idx) => {
                         light.visible = (idx % step === 0);
                     });
@@ -2230,31 +2587,31 @@
 
                 this.scene = new THREE.Scene();
                 this.scene.background = new THREE.Color(lvl.fogColor);
-                this.scene.fog = new THREE.Fog(lvl.fogColor, Math.max(2, this.perf.viewDist * 0.14), this.perf.viewDist);
+                this.scene.fog = new THREE.Fog(lvl.fogColor, Math.max(4, this.perf.viewDist * 0.22), this.perf.viewDist);
 
-                this.camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, this.perf.viewDist + 12);
+                this.camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, this.perf.viewDist + 16);
                 this.scene.add(this.camera);
 
                 SoundEngine.setHumFrequency(lvl.humFreq);
 
-                // Apply Explorer Customization Perks & Flashlight Color
                 const custom = SaveSystem.data.customization;
                 const beamObj = BEAM_COLORS.find(b => b.id === custom.beamColor) || BEAM_COLORS[0];
 
-                this.player.maxStamina = custom.perk === 'sprinter' ? 125 : 100;
-                this.player.maxBattery = custom.perk === 'battery' ? 135 : 100;
+                this.player.maxStamina = custom.perk === 'sprinter' ? 135 : 100;
+                this.player.maxBattery = custom.perk === 'battery' ? 150 : 100;
 
-                // Player Flashlight
-                this.flashlight = new THREE.SpotLight(beamObj.hex, 2.7, 26, Math.PI / 5.2, 0.45, 1.3);
+                // Player Flashlight (Crisp SpotLight)
+                this.flashlight = new THREE.SpotLight(beamObj.hex, 2.8, 30, Math.PI / 5.0, 0.42, 1.2);
                 this.flashlight.castShadow = false;
                 this.flashlightTarget = new THREE.Object3D();
                 this.scene.add(this.flashlight);
                 this.scene.add(this.flashlightTarget);
                 this.flashlight.target = this.flashlightTarget;
 
-                // Ambient Fill
-                const ambient = new THREE.AmbientLight(lvl.ambientColor, this.perf.quality <= 2 ? 0.65 : 0.44);
-                this.scene.add(ambient);
+                // Strong Ambient + Hemisphere Fill so NO level is ever pitch black
+                const ambient = new THREE.AmbientLight(lvl.ambientColor, lvl.ambientIntensity || 0.92);
+                const hemi = new THREE.HemisphereLight(lvl.lightColor, lvl.fogColor, 0.45);
+                this.scene.add(ambient, hemi);
 
                 this.mazeData = MazeBuilder.generate(seed, lvl);
                 this.mazeGroup = new THREE.Group();
@@ -2280,7 +2637,6 @@
                 ceilMesh.position.set(worldSpan / 2 - 2, MazeBuilder.WALL_HEIGHT, worldSpan / 2 - 2);
                 this.mazeGroup.add(ceilMesh);
 
-                // Merge all walls into one BufferGeometry for high FPS
                 const boxGeoms = [];
                 const cs = MazeBuilder.CELL_SIZE;
                 const wh = MazeBuilder.WALL_HEIGHT;
@@ -2300,32 +2656,33 @@
                 const wallsMesh = new THREE.Mesh(mergedWallGeom, wallMat);
                 this.mazeGroup.add(wallsMesh);
 
-                // Ceiling Light Panels (skipped in Level 94 Night Sky)
+                // Overhead Light Fixtures on EVERY Level (including Level 94 starlight lanterns)
                 this.ceilingLights = [];
-                if (lvl.ceilingStyle !== 'night_sky') {
-                    const panelGeom = new THREE.BoxGeometry(1.1, 0.08, 1.1);
-                    const panelMat = new THREE.MeshBasicMaterial({ color: lvl.lightColor });
+                const isSkyLevel = lvl.ceilingStyle === 'night_sky';
+                const panelGeom = isSkyLevel
+                    ? new THREE.SphereGeometry(0.28, 8, 8)
+                    : new THREE.BoxGeometry(1.25, 0.09, 1.25);
+                const panelMat = new THREE.MeshBasicMaterial({ color: lvl.lightColor });
 
-                    for (let z = 2; z < this.mazeData.size - 1; z += 4) {
-                        for (let x = 2; x < this.mazeData.size - 1; x += 4) {
-                            if (this.mazeData.grid[z][x] === 0) {
-                                const px = x * cs, pz = z * cs;
-                                const panel = new THREE.Mesh(panelGeom, panelMat);
-                                panel.position.set(px, wh - 0.04, pz);
-                                this.mazeGroup.add(panel);
+                for (let z = 1; z < this.mazeData.size - 1; z += 3) {
+                    for (let x = 1; x < this.mazeData.size - 1; x += 3) {
+                        if (this.mazeData.grid[z][x] === 0) {
+                            const px = x * cs, pz = z * cs;
+                            const panel = new THREE.Mesh(panelGeom, panelMat);
+                            panel.position.set(px, isSkyLevel ? wh - 0.35 : wh - 0.04, pz);
+                            this.mazeGroup.add(panel);
 
-                                if ((x + z) % 8 === 0) {
-                                    const ptLight = new THREE.PointLight(lvl.lightColor, 0.72, 13, 1.6);
-                                    ptLight.position.set(px, wh - 0.35, pz);
-                                    this.mazeGroup.add(ptLight);
-                                    this.ceilingLights.push(ptLight);
-                                }
+                            if ((x + z) % 6 === 0) {
+                                const ptLight = new THREE.PointLight(lvl.lightColor, 0.95, 18, 1.4);
+                                ptLight.position.set(px, wh - 0.45, pz);
+                                this.mazeGroup.add(ptLight);
+                                this.ceilingLights.push(ptLight);
                             }
                         }
                     }
                 }
 
-                // Exit Doorway
+                // Exit Doorway + Bright Beacon
                 const exitGroup = new THREE.Group();
                 const doorFrame = new THREE.Mesh(
                     new THREE.BoxGeometry(2.2, 2.9, 0.3),
@@ -2342,11 +2699,15 @@
                 exitGroup.add(this.exitDoorMesh);
 
                 const exitSign = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.9, 0.28, 0.2),
+                    new THREE.BoxGeometry(1.0, 0.3, 0.22),
                     new THREE.MeshBasicMaterial({ color: 0xef4444 })
                 );
                 exitSign.position.set(0, 3.15, 0);
                 exitGroup.add(exitSign);
+
+                const exitGlow = new THREE.PointLight(0xef4444, 1.1, 10);
+                exitGlow.position.set(0, 2.2, 0.8);
+                exitGroup.add(exitGlow);
 
                 exitGroup.position.set(this.mazeData.exitPos.x, 0, this.mazeData.exitPos.z + 1.4);
                 this.mazeGroup.add(exitGroup);
@@ -2355,17 +2716,22 @@
                 this.itemMeshes.clear();
                 for (const item of this.mazeData.items) {
                     const mesh = this.createPickupMesh(item.type);
-                    mesh.position.set(item.x, 0.75, item.z);
+                    mesh.position.set(item.x, 0.78, item.z);
                     this.mazeGroup.add(mesh);
                     this.itemMeshes.set(item.id, mesh);
                 }
 
-                // Spawn Level-Specific Lore Entity
-                this.buildEntity(lvl);
+                // Spawn Upgraded Lore Entity
+                const monsterBuilt = ModelFactory.createMonsterMesh(lvl);
+                this.entityRig = monsterBuilt;
+                this.entityGroup = monsterBuilt.group;
+                this.scene.add(this.entityGroup);
+
                 this.entity.x = this.mazeData.entitySpawn.x;
                 this.entity.z = this.mazeData.entitySpawn.z;
                 this.entity.state = 'patrol';
                 this.entity.targetPos = null;
+                this.entity.targetPlayerId = null;
                 this.entityGroup.position.set(this.entity.x, 0, this.entity.z);
 
                 // Reset Player State
@@ -2385,14 +2751,13 @@
                 this.exitUnlocked = false;
                 this.remotePlayers.clear();
 
-                // Update HUD level headers
                 document.getElementById('hud-level-tag').textContent = `[${lvl.code}]`;
                 document.getElementById('hud-level-subtitle').textContent =
                     `"${lvl.title.toUpperCase()}" // ${lvl.survivalClass.toUpperCase()} // ENTITY: ${lvl.entityName.toUpperCase()}`;
 
                 for (const [id, p] of Network.lobbyPlayers.entries()) {
                     if (id !== Network.myId) {
-                        this.createRemotePlayerMesh(id, p.name, p.suitColor);
+                        this.createRemotePlayerMesh(id, p.name, p.suitColor, p.beamColor);
                     }
                 }
 
@@ -2443,99 +2808,57 @@
                 const group = new THREE.Group();
                 if (type === 'fuse') {
                     const cyl = new THREE.Mesh(
-                        new THREE.CylinderGeometry(0.14, 0.14, 0.45, 10),
+                        new THREE.CylinderGeometry(0.16, 0.16, 0.5, 12),
                         new THREE.MeshBasicMaterial({ color: 0xfacc15 })
                     );
                     const capTop = new THREE.Mesh(
-                        new THREE.CylinderGeometry(0.15, 0.15, 0.08, 10),
+                        new THREE.CylinderGeometry(0.17, 0.17, 0.09, 12),
                         new THREE.MeshBasicMaterial({ color: 0xd97706 })
                     );
-                    capTop.position.y = 0.24;
-                    group.add(cyl, capTop);
+                    capTop.position.y = 0.27;
+                    const capBot = capTop.clone();
+                    capBot.position.y = -0.27;
+                    const ring = new THREE.Mesh(
+                        new THREE.TorusGeometry(0.32, 0.025, 6, 16),
+                        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+                    );
+                    ring.rotation.x = Math.PI / 2;
+                    group.add(cyl, capTop, capBot, ring);
                 } else if (type === 'almond') {
                     const bottle = new THREE.Mesh(
-                        new THREE.CylinderGeometry(0.12, 0.14, 0.42, 10),
+                        new THREE.CylinderGeometry(0.13, 0.15, 0.44, 12),
                         new THREE.MeshBasicMaterial({ color: 0x34d399 })
                     );
-                    group.add(bottle);
+                    const cap = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.08, 0.08, 0.08, 10),
+                        new THREE.MeshBasicMaterial({ color: 0xffffff })
+                    );
+                    cap.position.y = 0.25;
+                    group.add(bottle, cap);
                 } else {
+                    // Highly visible blue/gold battery pack
                     const bat = new THREE.Mesh(
-                        new THREE.BoxGeometry(0.22, 0.34, 0.16),
+                        new THREE.BoxGeometry(0.26, 0.38, 0.2),
                         new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
                     );
-                    group.add(bat);
+                    const terminal = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.14, 0.07, 0.12),
+                        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+                    );
+                    terminal.position.y = 0.22;
+                    group.add(bat, terminal);
                 }
                 return group;
             },
 
-            buildEntity(lvl) {
-                this.entityGroup = new THREE.Group();
-                const mat = new THREE.MeshBasicMaterial({ color: lvl ? lvl.entityColor : 0x090808 });
-
-                const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.09, 1.5, 6), mat);
-                torso.position.y = 1.65;
-                this.entityGroup.add(torso);
-
-                const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.32, 0.22), mat);
-                head.position.y = 2.55;
-                this.entityGroup.add(head);
-
-                const eyeMat = new THREE.MeshBasicMaterial({ color: lvl ? lvl.entityEyeColor : 0xff2222 });
-                const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 6), eyeMat);
-                eyeL.position.set(-0.06, 2.56, 0.11);
-                const eyeR = eyeL.clone();
-                eyeR.position.x = 0.06;
-                this.entityGroup.add(eyeL, eyeR);
-
-                const armGeom = new THREE.CylinderGeometry(0.035, 0.025, 1.45, 5);
-                this.entityLeftArm = new THREE.Mesh(armGeom, mat);
-                this.entityLeftArm.position.set(-0.24, 1.65, 0);
-                this.entityLeftArm.rotation.z = 0.14;
-
-                this.entityRightArm = new THREE.Mesh(armGeom, mat);
-                this.entityRightArm.position.set(0.24, 1.65, 0);
-                this.entityRightArm.rotation.z = -0.14;
-
-                const legGeom = new THREE.CylinderGeometry(0.04, 0.03, 1.1, 5);
-                this.entityLeftLeg = new THREE.Mesh(legGeom, mat);
-                this.entityLeftLeg.position.set(-0.1, 0.55, 0);
-
-                this.entityRightLeg = new THREE.Mesh(legGeom, mat);
-                this.entityRightLeg.position.set(0.1, 0.55, 0);
-
-                this.entityGroup.add(this.entityLeftArm, this.entityRightArm, this.entityLeftLeg, this.entityRightLeg);
-                this.scene.add(this.entityGroup);
-            },
-
-            createRemotePlayerMesh(id, name, suitColorId = 'yellow') {
+            createRemotePlayerMesh(id, name, suitColorId = 'yellow', beamColorId = 'warm') {
                 if (this.remotePlayers.has(id)) return this.remotePlayers.get(id);
-                const suitObj = SUIT_COLORS.find(s => s.id === suitColorId) || SUIT_COLORS[0];
 
-                const group = new THREE.Group();
-                const suitMat = new THREE.MeshLambertMaterial({ color: suitObj.hex });
-                const visorMat = new THREE.MeshBasicMaterial({ color: suitObj.visor });
-
-                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 1.15, 8), suitMat);
-                body.position.y = 0.85;
-                group.add(body);
-
-                const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), suitMat);
-                head.position.y = 1.62;
-                group.add(head);
-
-                const visor = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.13, 0.12), visorMat);
-                visor.position.set(0, 1.63, 0.17);
-                group.add(visor);
-
-                const beam = new THREE.SpotLight(0xfff4d4, 1.6, 18, Math.PI / 5, 0.5, 1.4);
-                beam.position.set(0.22, 1.35, 0.2);
-                const beamTarget = new THREE.Object3D();
-                beamTarget.position.set(0.22, 1.25, 5);
-                group.add(beam, beamTarget);
-                beam.target = beamTarget;
+                const built = ModelFactory.createHazmatSuitMesh(suitColorId, beamColorId, true);
+                const group = built.rig;
 
                 const tag = ProceduralTextures.createNametagSprite(name);
-                tag.position.set(0, 2.1, 0);
+                tag.position.set(0, 2.25, 0);
                 group.add(tag);
 
                 this.scene.add(group);
@@ -2543,7 +2866,7 @@
                     id,
                     name,
                     group,
-                    beam,
+                    beam: built.beam,
                     targetPos: new THREE.Vector3(6, 0, 6),
                     targetYaw: 0,
                     downed: false,
@@ -2557,14 +2880,14 @@
             updateRemotePlayer(id, data) {
                 let rp = this.remotePlayers.get(id);
                 if (!rp) {
-                    rp = this.createRemotePlayerMesh(id, data.name || 'Explorer', data.suitColor || 'yellow');
+                    rp = this.createRemotePlayerMesh(id, data.name || 'Explorer', data.suitColor || 'yellow', data.beamColor || 'warm');
                 }
                 rp.targetPos.set(data.x, 0, data.z);
                 rp.targetYaw = data.yaw;
                 rp.downed = !!data.downed;
                 rp.flashlightOn = !!data.flashlightOn;
                 rp.sanity = data.sanity ?? 100;
-                rp.beam.visible = rp.flashlightOn && !rp.downed;
+                if (rp.beam) rp.beam.visible = rp.flashlightOn && !rp.downed;
             },
 
             removeRemotePlayer(id) {
@@ -2572,6 +2895,20 @@
                 if (rp) {
                     this.scene.remove(rp.group);
                     this.remotePlayers.delete(id);
+                }
+            },
+
+            triggerLocalDownedByEntity() {
+                if (this.player.downed) return;
+                JumpscareSystem.trigger(false);
+                if (Network.isSolo) {
+                    setTimeout(() => {
+                        if (this.running) this.endMatch(false, `You were caught by ${this.currentLevel.entityName} in ${this.currentLevel.code}.`);
+                    }, 1500);
+                } else {
+                    this.player.downed = true;
+                    this.player.reviveProgress = 0;
+                    UI.addChatMessage('SYSTEM', 'You were downed! A teammate must hold [E] near you to revive!', '#f87171');
                 }
             },
 
@@ -2641,7 +2978,6 @@
                         unlockBanner.classList.remove('hidden');
                     }
 
-                    // Offer "Next Lore Level" button if another level follows
                     const curIdx = LORE_LEVELS.findIndex(l => l.id === this.currentLevel.id);
                     if (curIdx >= 0 && curIdx + 1 < LORE_LEVELS.length && (Network.isSolo || Network.isHost)) {
                         const nextLvl = LORE_LEVELS[curIdx + 1];
@@ -2695,7 +3031,7 @@
 
             hasLineOfSight(x1, z1, x2, z2) {
                 const dist = Math.hypot(x2 - x1, z2 - z1);
-                const steps = Math.ceil(dist / 0.8);
+                const steps = Math.ceil(dist / 0.85);
                 for (let i = 1; i < steps; i++) {
                     const t = i / steps;
                     const sx = x1 + (x2 - x1) * t;
@@ -2727,7 +3063,7 @@
                         UI.addChatMessage('SYSTEM', 'EXIT DOOR UNLOCKED! Find the green exit!', '#34d399');
                     }
                 } else if (item.type === 'almond' && isMe) {
-                    const boost = perk === 'medic' ? 60 : 40;
+                    const boost = perk === 'medic' ? 75 : 55;
                     this.player.sanity = Math.min(100, this.player.sanity + boost);
                     this.player.stamina = Math.min(this.player.maxStamina, this.player.stamina + boost);
                     SaveSystem.data.almondDrunk += 1;
@@ -2739,9 +3075,9 @@
                     setTimeout(() => { drinkEl.style.opacity = '0'; }, 550);
                     UI.addChatMessage('SYSTEM', `Drank Almond Water (+${boost} Sanity & Stamina).`, '#34d399');
                 } else if (item.type === 'battery' && isMe) {
-                    this.player.battery = Math.min(this.player.maxBattery, this.player.battery + 65);
+                    this.player.battery = Math.min(this.player.maxBattery, this.player.battery + 85);
                     SoundEngine.playPickup('battery');
-                    UI.addChatMessage('SYSTEM', 'Replaced flashlight batteries (+65% Battery).', '#38bdf8');
+                    UI.addChatMessage('SYSTEM', 'Replaced flashlight batteries (+85% Battery).', '#38bdf8');
                 }
 
                 if (Network.isHost && broadcastFromHost) {
@@ -2756,8 +3092,8 @@
                 if (this.player.reviveProgress >= 1) {
                     this.player.downed = false;
                     this.player.reviveProgress = 0;
-                    this.player.sanity = 65;
-                    this.player.stamina = 60;
+                    this.player.sanity = 85;
+                    this.player.stamina = this.player.maxStamina;
                     UI.addChatMessage('SYSTEM', 'You were revived by a teammate!', '#34d399');
                 }
             },
@@ -2767,7 +3103,7 @@
 
                 if (this.exitUnlocked) {
                     const dExit = Math.hypot(this.player.x - this.mazeData.exitPos.x, this.player.z - (this.mazeData.exitPos.z + 1.4));
-                    if (dExit < 2.6) {
+                    if (dExit < 2.8) {
                         const reason = `You unlocked the exit and escaped ${this.currentLevel.code}: "${this.currentLevel.title}"!`;
                         if (Network.isHost) {
                             Network.broadcast({ type: 'game_over', victory: true, reason });
@@ -2782,7 +3118,7 @@
                 for (const item of this.mazeData.items) {
                     if (!item.collected) {
                         const d = Math.hypot(this.player.x - item.x, this.player.z - item.z);
-                        if (d < 2.1) {
+                        if (d < 2.3) {
                             if (Network.isSolo || Network.isHost) {
                                 this.collectItem(item.id, Network.myId, true);
                             } else {
@@ -2820,7 +3156,7 @@
                 const perk = SaveSystem.data.customization.perk;
 
                 if (!this.chatOpen && !JumpscareSystem.active) {
-                    const turnSpeed = 2.25;
+                    const turnSpeed = 2.3;
                     const lookPitchSpeed = 1.65;
                     if (this.keys['ArrowLeft']) this.player.yaw += turnSpeed * dt;
                     if (this.keys['ArrowRight']) this.player.yaw -= turnSpeed * dt;
@@ -2838,11 +3174,11 @@
                     const moving = forward !== 0 || right !== 0;
                     const wantsSprint = (this.keys['ShiftLeft'] || this.keys['ShiftRight']) && moving && !this.player.downed && this.player.stamina > 2;
 
-                    const baseSpeed = this.player.downed ? 1.3 : (wantsSprint ? 6.2 : 3.75);
+                    const baseSpeed = this.player.downed ? 1.6 : (wantsSprint ? 6.8 : 4.2);
                     if (wantsSprint) {
-                        this.player.stamina = Math.max(0, this.player.stamina - 22 * dt);
+                        this.player.stamina = Math.max(0, this.player.stamina - 14 * dt);
                     } else {
-                        const regenRate = perk === 'sprinter' ? 20 : 14;
+                        const regenRate = perk === 'sprinter' ? 28 : 20;
                         this.player.stamina = Math.min(this.player.maxStamina, this.player.stamina + regenRate * dt);
                     }
 
@@ -2887,15 +3223,15 @@
                 }
 
                 if (this.player.flashlightOn && !this.player.downed) {
-                    const drainMult = perk === 'battery' ? 0.65 : 1.0;
-                    this.player.battery = Math.max(0, this.player.battery - 1.55 * drainMult * dt);
+                    const drainMult = perk === 'battery' ? 0.5 : 0.85;
+                    this.player.battery = Math.max(0, this.player.battery - drainMult * dt);
                     if (this.player.battery <= 0) this.player.flashlightOn = false;
                 }
 
                 this.flashlight.visible = this.player.flashlightOn && !this.player.downed;
                 if (this.flashlight.visible) {
-                    const flicker = this.player.battery < 18 ? (Math.random() > 0.18 ? 1 : 0.15) : 1;
-                    this.flashlight.intensity = 2.7 * flicker;
+                    const flicker = this.player.battery < 14 ? (Math.random() > 0.15 ? 1 : 0.25) : 1;
+                    this.flashlight.intensity = 2.8 * flicker;
                     this.flashlight.position.copy(this.camera.position);
 
                     const dir = new THREE.Vector3(0, 0, -1).applyEuler(this.camera.rotation);
@@ -2909,7 +3245,7 @@
                         const mesh = this.itemMeshes.get(item.id);
                         if (mesh) {
                             mesh.rotation.y = nowSec;
-                            mesh.position.y = 0.75 + Math.sin(nowSec * 2 + item.x) * 0.08;
+                            mesh.position.y = 0.78 + Math.sin(nowSec * 2 + item.x) * 0.08;
                         }
                     }
                 }
@@ -2927,9 +3263,9 @@
                     for (const rp of this.remotePlayers.values()) {
                         if (rp.downed) {
                             const d = Math.hypot(this.player.x - rp.group.position.x, this.player.z - rp.group.position.z);
-                            if (d < 2.2) {
+                            if (d < 2.4) {
                                 revivingSomeone = true;
-                                const reviveRate = perk === 'medic' ? 0.70 : 0.35;
+                                const reviveRate = perk === 'medic' ? 0.85 : 0.45;
                                 Network.sendToHost({ type: 'revive_tick', targetId: rp.id, amount: dt * reviveRate });
                                 if (Network.isHost) {
                                     const conn = Network.connections.get(rp.id);
@@ -2953,35 +3289,32 @@
                 }
 
                 const distToEntity = Math.hypot(this.player.x - this.entity.x, this.player.z - this.entity.z);
-                const sanityRes = perk === 'archivist' ? 0.65 : 1.0;
-                const lvlDrain = this.currentLevel.sanityDrain || 1.0;
+                const sanityRes = perk === 'archivist' ? 0.5 : 1.0;
+                const lvlDrain = this.currentLevel.sanityDrain || 0.45;
 
-                if (distToEntity < 13) {
-                    const dreadFactor = 1 - distToEntity / 13;
-                    this.player.sanity = Math.max(0, this.player.sanity - (3.5 + dreadFactor * 9) * sanityRes * lvlDrain * dt);
-                    document.getElementById('dread-glitch').style.opacity = (dreadFactor * 0.85).toFixed(2);
-                    document.getElementById('danger-overlay').style.opacity = Math.max(0, (dreadFactor - 0.35) * 1.35).toFixed(2);
+                if (distToEntity < 12) {
+                    const dreadFactor = 1 - distToEntity / 12;
+                    this.player.sanity = Math.max(0, this.player.sanity - (2.2 + dreadFactor * 5.5) * sanityRes * lvlDrain * dt);
+                    document.getElementById('dread-glitch').style.opacity = (dreadFactor * 0.75).toFixed(2);
+                    document.getElementById('danger-overlay').style.opacity = Math.max(0, (dreadFactor - 0.35) * 1.2).toFixed(2);
 
-                    SoundEngine.heartbeatTimer -= dt * (1 + dreadFactor * 1.8);
+                    SoundEngine.heartbeatTimer -= dt * (1 + dreadFactor * 1.6);
                     if (SoundEngine.heartbeatTimer <= 0) {
                         SoundEngine.playHeartbeat();
-                        SoundEngine.heartbeatTimer = 0.85;
+                        SoundEngine.heartbeatTimer = 0.9;
                     }
                 } else {
                     document.getElementById('dread-glitch').style.opacity = '0';
                     document.getElementById('danger-overlay').style.opacity = '0';
-                    if (!this.player.flashlightOn) {
-                        this.player.sanity = Math.max(0, this.player.sanity - 0.85 * sanityRes * lvlDrain * dt);
-                    }
                 }
 
-                if (this.entityGroup) {
-                    this.entity.limbTimer += dt * (this.entity.state === 'chase' ? 14 : 6);
+                if (this.entityRig) {
+                    this.entity.limbTimer += dt * (this.entity.state === 'chase' ? 12 : 6);
                     const swing = Math.sin(this.entity.limbTimer) * 0.45;
-                    this.entityLeftLeg.rotation.x = swing;
-                    this.entityRightLeg.rotation.x = -swing;
-                    this.entityLeftArm.rotation.x = -swing * 0.8;
-                    this.entityRightArm.rotation.x = swing * 0.8;
+                    if (this.entityRig.leftLeg) this.entityRig.leftLeg.rotation.x = swing;
+                    if (this.entityRig.rightLeg) this.entityRig.rightLeg.rotation.x = -swing;
+                    if (this.entityRig.leftArm) this.entityRig.leftArm.rotation.x = -swing * 0.8;
+                    if (this.entityRig.rightArm) this.entityRig.rightArm.rotation.x = swing * 0.8;
                 }
 
                 this.updateInteractionPrompt();
@@ -2996,13 +3329,31 @@
                     this.entity.scareCooldown -= dt;
                 }
 
+                // Collect ALL living explorers (Host + every connected remote player)
                 const candidates = [];
                 if (!this.player.downed) {
-                    candidates.push({ id: Network.myId, x: this.player.x, z: this.player.z, flashlightOn: this.player.flashlightOn, isLocal: true });
+                    candidates.push({
+                        id: Network.myId,
+                        name: this.player.name,
+                        x: this.player.x,
+                        z: this.player.z,
+                        flashlightOn: this.player.flashlightOn,
+                        isLocal: true
+                    });
                 }
                 for (const rp of this.remotePlayers.values()) {
                     if (!rp.downed) {
-                        candidates.push({ id: rp.id, x: rp.group.position.x, z: rp.group.position.z, flashlightOn: rp.flashlightOn, isLocal: false });
+                        // Use latest synced targetPos so remote players are tracked with zero lag
+                        const px = rp.targetPos ? rp.targetPos.x : rp.group.position.x;
+                        const pz = rp.targetPos ? rp.targetPos.z : rp.group.position.z;
+                        candidates.push({
+                            id: rp.id,
+                            name: rp.name,
+                            x: px,
+                            z: pz,
+                            flashlightOn: rp.flashlightOn,
+                            isLocal: false
+                        });
                     }
                 }
 
@@ -3013,13 +3364,16 @@
                     return;
                 }
 
+                // Evaluate EVERY candidate fairly by distance + line of sight (no host bias!)
                 let chasedTarget = null;
                 let bestDist = Infinity;
                 for (const c of candidates) {
                     const d = Math.hypot(c.x - this.entity.x, c.z - this.entity.z);
-                    const detectRange = c.flashlightOn ? 18 : 9;
-                    if (d < detectRange && d < bestDist && this.hasLineOfSight(this.entity.x, this.entity.z, c.x, c.z)) {
-                        bestDist = d;
+                    const detectRange = c.flashlightOn ? 18 : 11;
+                    // Slight stickiness if already chasing this player
+                    const effectiveDist = (this.entity.targetPlayerId === c.id) ? d * 0.85 : d;
+                    if (d < detectRange && effectiveDist < bestDist && this.hasLineOfSight(this.entity.x, this.entity.z, c.x, c.z)) {
+                        bestDist = effectiveDist;
                         chasedTarget = c;
                     }
                 }
@@ -3027,19 +3381,27 @@
                 let goalX, goalZ, speed;
                 if (chasedTarget) {
                     this.entity.state = 'chase';
+                    this.entity.targetPlayerId = chasedTarget.id;
                     goalX = chasedTarget.x;
                     goalZ = chasedTarget.z;
                     speed = this.currentLevel.entityChasingSpeed;
                 } else {
                     this.entity.state = 'patrol';
+                    this.entity.targetPlayerId = null;
                     speed = this.currentLevel.entitySpeed;
                     if (!this.entity.targetPos || Math.hypot(this.entity.targetPos.x - this.entity.x, this.entity.targetPos.z - this.entity.z) < 1.2) {
-                        const gx = 1 + Math.floor(Math.random() * (this.mazeData.size - 2));
-                        const gz = 1 + Math.floor(Math.random() * (this.mazeData.size - 2));
-                        if (this.mazeData.grid[gz][gx] === 0) {
-                            this.entity.targetPos = { x: gx * MazeBuilder.CELL_SIZE, z: gz * MazeBuilder.CELL_SIZE };
+                        // Patrol toward random open cells or occasionally near random players so everyone gets action
+                        if (Math.random() < 0.35 && candidates.length > 0) {
+                            const randomPlayer = candidates[Math.floor(Math.random() * candidates.length)];
+                            this.entity.targetPos = { x: randomPlayer.x, z: randomPlayer.z };
                         } else {
-                            this.entity.targetPos = { x: 6, z: 6 };
+                            const gx = 1 + Math.floor(Math.random() * (this.mazeData.size - 2));
+                            const gz = 1 + Math.floor(Math.random() * (this.mazeData.size - 2));
+                            if (this.mazeData.grid[gz][gx] === 0) {
+                                this.entity.targetPos = { x: gx * MazeBuilder.CELL_SIZE, z: gz * MazeBuilder.CELL_SIZE };
+                            } else {
+                                this.entity.targetPos = { x: 6, z: 6 };
+                            }
                         }
                     }
                     goalX = this.entity.targetPos.x;
@@ -3063,19 +3425,29 @@
                 this.entityGroup.position.set(this.entity.x, 0, this.entity.z);
                 this.entityGroup.rotation.y = this.entity.yaw;
 
-                if (!this.player.downed && this.entity.scareCooldown <= 0) {
-                    const dLocal = Math.hypot(this.player.x - this.entity.x, this.player.z - this.entity.z);
-                    if (dLocal < 1.35) {
-                        this.entity.scareCooldown = 3.5;
-                        JumpscareSystem.trigger(false);
-                        if (Network.isSolo) {
-                            setTimeout(() => {
-                                if (this.running) this.endMatch(false, `You were caught by ${this.currentLevel.entityName} in ${this.currentLevel.code}.`);
-                            }, 1500);
-                        } else {
-                            this.player.downed = true;
-                            this.player.reviveProgress = 0;
-                            UI.addChatMessage('SYSTEM', 'You were downed! A teammate must revive you!', '#f87171');
+                // Check catch collision against ALL living explorers (Host OR Remote Clients!)
+                if (this.entity.scareCooldown <= 0) {
+                    for (const c of candidates) {
+                        const dPlayer = Math.hypot(c.x - this.entity.x, c.z - this.entity.z);
+                        if (dPlayer < 1.35) {
+                            this.entity.scareCooldown = 3.5;
+                            this.entity.targetPlayerId = null;
+                            this.entity.targetPos = null;
+
+                            if (c.isLocal) {
+                                this.triggerLocalDownedByEntity();
+                                if (Network.isHost) {
+                                    Network.broadcast({ type: 'player_downed', targetId: Network.myId });
+                                }
+                            } else {
+                                const rp = this.remotePlayers.get(c.id);
+                                if (rp) {
+                                    rp.downed = true;
+                                    UI.addChatMessage('SYSTEM', `${rp.name} was caught! Hold [E] near them to revive!`, '#f87171');
+                                }
+                                Network.broadcast({ type: 'player_downed', targetId: c.id });
+                            }
+                            break;
                         }
                     }
                 }
@@ -3092,6 +3464,7 @@
                     id: Network.myId,
                     name: this.player.name,
                     suitColor: SaveSystem.data.customization.suitColor,
+                    beamColor: SaveSystem.data.customization.beamColor,
                     x: this.player.x,
                     z: this.player.z,
                     yaw: this.player.yaw,
@@ -3139,7 +3512,7 @@
                 }
 
                 for (const rp of this.remotePlayers.values()) {
-                    if (rp.downed && Math.hypot(this.player.x - rp.group.position.x, this.player.z - rp.group.position.z) < 2.2) {
+                    if (rp.downed && Math.hypot(this.player.x - rp.group.position.x, this.player.z - rp.group.position.z) < 2.4) {
                         promptEl.textContent = `Hold [E] to Revive ${rp.name}`;
                         promptEl.classList.remove('hidden');
                         return;
@@ -3147,7 +3520,7 @@
                 }
 
                 const dExit = Math.hypot(this.player.x - this.mazeData.exitPos.x, this.player.z - (this.mazeData.exitPos.z + 1.4));
-                if (dExit < 2.6) {
+                if (dExit < 2.8) {
                     const req = this.currentLevel.fusesRequired;
                     promptEl.textContent = this.exitUnlocked ? 'Press [E] to Escape Level' : `Exit Locked — Need ${req} Fuses (${this.fusesCollected}/${req})`;
                     promptEl.classList.remove('hidden');
@@ -3155,7 +3528,7 @@
                 }
 
                 for (const item of this.mazeData.items) {
-                    if (!item.collected && Math.hypot(this.player.x - item.x, this.player.z - item.z) < 2.1) {
+                    if (!item.collected && Math.hypot(this.player.x - item.x, this.player.z - item.z) < 2.3) {
                         const labels = { fuse: 'Fuse', almond: 'Almond Water', battery: 'Flashlight Battery' };
                         promptEl.textContent = `Press [E] to Pick Up ${labels[item.type]}`;
                         promptEl.classList.remove('hidden');
@@ -3179,86 +3552,62 @@
         };
 
         // ---------------------------------------------------------------------
-        // 8. 3D SUIT PREVIEW RENDERER (Customization Menu)
+        // 9. 3D SUIT PREVIEW RENDERER (High-Detail Hazmat Rig Showcase)
         // ---------------------------------------------------------------------
         const SuitPreview = {
             scene: null,
             camera: null,
             renderer: null,
-            rig: null,
-            bodyMat: null,
-            visorMat: null,
-            beamLight: null,
+            builtRig: null,
 
             init() {
                 const canvas = document.getElementById('preview-canvas');
                 if (!canvas) return;
                 this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-                this.renderer.setSize(200, 210);
+                this.renderer.setSize(210, 225);
 
                 this.scene = new THREE.Scene();
-                this.camera = new THREE.PerspectiveCamera(45, 200 / 210, 0.1, 20);
-                this.camera.position.set(0, 1.35, 3.3);
-                this.camera.lookAt(0, 1.15, 0);
+                this.camera = new THREE.PerspectiveCamera(42, 210 / 225, 0.1, 20);
+                this.camera.position.set(0, 1.25, 3.25);
+                this.camera.lookAt(0, 1.02, 0);
 
-                const amb = new THREE.AmbientLight(0xffffff, 0.85);
-                const dir = new THREE.DirectionalLight(0xfff4d4, 0.9);
-                dir.position.set(2, 4, 3);
-                this.scene.add(amb, dir);
+                const amb = new THREE.AmbientLight(0xffffff, 0.8);
+                const keyLight = new THREE.DirectionalLight(0xfff4d4, 1.15);
+                keyLight.position.set(2.5, 4, 3.5);
+                const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
+                rimLight.position.set(-2.5, 2, -3);
+                this.scene.add(amb, keyLight, rimLight);
 
-                this.rig = new THREE.Group();
-                this.bodyMat = new THREE.MeshLambertMaterial({ color: 0xd4b83b });
-                this.visorMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-
-                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 1.25, 12), this.bodyMat);
-                body.position.y = 0.85;
-
-                const pack = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.55, 0.22), new THREE.MeshLambertMaterial({ color: 0x292524 }));
-                pack.position.set(0, 0.98, -0.32);
-
-                const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 12), this.bodyMat);
-                head.position.y = 1.72;
-
-                const visor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.14), this.visorMat);
-                visor.position.set(0, 1.73, 0.2);
-
-                const torch = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.28, 8), new THREE.MeshBasicMaterial({ color: 0x333333 }));
-                torch.rotation.x = Math.PI / 2;
-                torch.position.set(0.38, 1.15, 0.25);
-
-                this.beamLight = new THREE.PointLight(0xfff4d4, 1.4, 3);
-                this.beamLight.position.set(0.38, 1.15, 0.55);
-
-                this.rig.add(body, pack, head, visor, torch, this.beamLight);
-                this.scene.add(this.rig);
-
-                this.updateAppearance();
+                this.rebuildRig();
                 this.animate();
             },
 
-            updateAppearance() {
-                if (!this.bodyMat) return;
+            rebuildRig() {
+                if (!this.scene) return;
+                const oldRot = this.builtRig ? this.builtRig.rig.rotation.y : 0.4;
+                if (this.builtRig) {
+                    this.scene.remove(this.builtRig.rig);
+                }
                 const custom = SaveSystem.data.customization;
-                const suit = SUIT_COLORS.find(s => s.id === custom.suitColor) || SUIT_COLORS[0];
-                const beam = BEAM_COLORS.find(b => b.id === custom.beamColor) || BEAM_COLORS[0];
+                this.builtRig = ModelFactory.createHazmatSuitMesh(custom.suitColor, custom.beamColor, false);
+                this.builtRig.rig.rotation.y = oldRot;
+                this.scene.add(this.builtRig.rig);
 
-                this.bodyMat.color.set(suit.hex);
-                this.visorMat.color.set(suit.visor);
-                this.beamLight.color.set(beam.hex);
+                const suit = SUIT_COLORS.find(s => s.id === custom.suitColor) || SUIT_COLORS[0];
                 document.getElementById('preview-suit-label').textContent = suit.name;
             },
 
             animate() {
                 requestAnimationFrame(() => this.animate());
-                if (this.rig && !Game.running) {
-                    this.rig.rotation.y += 0.015;
+                if (this.builtRig && !Game.running) {
+                    this.builtRig.rig.rotation.y += 0.015;
                     this.renderer.render(this.scene, this.camera);
                 }
             }
         };
 
         // ---------------------------------------------------------------------
-        // 9. UI & EVENT BINDINGS
+        // 10. UI & EVENT BINDINGS
         // ---------------------------------------------------------------------
         const UI = {
             setLobbyStatus(msg) {
@@ -3286,7 +3635,7 @@
                         <p class="text-[11px] text-[#a89f79] leading-snug">${lvl.desc}</p>
                         <div class="flex justify-between text-[10px] text-[#8f8663] pt-1">
                             <span>Entity: ${lvl.entityName}</span>
-                            <span>Fuses: ${lvl.fusesRequired}</span>
+                            <span>Fuses: ${lvl.fusesRequired} | Batteries: ${lvl.batteryCount}</span>
                         </div>
                     `;
 
@@ -3305,7 +3654,6 @@
             renderCustomizationControls() {
                 const custom = SaveSystem.data.customization;
 
-                // Suit Colors
                 const suitWrap = document.getElementById('suit-color-options');
                 suitWrap.innerHTML = '';
                 SUIT_COLORS.forEach(s => {
@@ -3318,12 +3666,11 @@
                         SaveSystem.data.customization.suitColor = s.id;
                         SaveSystem.save();
                         this.renderCustomizationControls();
-                        SuitPreview.updateAppearance();
+                        SuitPreview.rebuildRig();
                     });
                     suitWrap.appendChild(btn);
                 });
 
-                // Flashlight Beam Colors
                 const beamWrap = document.getElementById('beam-color-options');
                 beamWrap.innerHTML = '';
                 BEAM_COLORS.forEach(b => {
@@ -3336,16 +3683,14 @@
                         SaveSystem.data.customization.beamColor = b.id;
                         SaveSystem.save();
                         this.renderCustomizationControls();
-                        SuitPreview.updateAppearance();
+                        SuitPreview.rebuildRig();
                     });
                     beamWrap.appendChild(btn);
                 });
 
-                // Perk select
                 const perkSel = document.getElementById('perk-select');
                 perkSel.value = custom.perk;
 
-                // Camera Filters
                 document.querySelectorAll('.filter-btn').forEach(btn => {
                     if (btn.dataset.filter === custom.camFilter) {
                         btn.classList.add('border-[#e2ce79]', 'bg-[#332d1b]');
@@ -3496,7 +3841,6 @@
         Game.initRenderer();
         SuitPreview.init();
 
-        // Populate saved explorer name & render UI tabs
         document.getElementById('player-name-input').value = SaveSystem.data.name;
         document.getElementById('player-name-input').addEventListener('input', (e) => {
             SaveSystem.data.name = e.target.value.trim() || 'Explorer';
@@ -3545,7 +3889,7 @@
                     document.getElementById('player-name-input').value = SaveSystem.data.name;
                     UI.renderLevelsGrid();
                     UI.renderCustomizationControls();
-                    SuitPreview.updateAppearance();
+                    SuitPreview.rebuildRig();
                     SaveSystem.refreshUI();
                 }
             });
@@ -3561,7 +3905,7 @@
 
         document.getElementById('btn-reset-save').addEventListener('click', () => {
             SaveSystem.data = {
-                version: 2,
+                version: 3,
                 name: 'Explorer',
                 selectedLevelId: 0,
                 unlockedLevels: [0],
@@ -3573,7 +3917,7 @@
             document.getElementById('player-name-input').value = 'Explorer';
             UI.renderLevelsGrid();
             UI.renderCustomizationControls();
-            SuitPreview.updateAppearance();
+            SuitPreview.rebuildRig();
             UI.setLobbyStatus('Save data wiped.');
         });
 
@@ -3582,10 +3926,10 @@
             document.getElementById(`${prefix}-quality-slider`).addEventListener('input', (e) => {
                 const q = parseInt(e.target.value, 10);
                 Game.perf.quality = q;
-                if (q === 1) { Game.perf.resScale = 0.55; Game.perf.viewDist = 16; Game.perf.shadows = false; }
-                if (q === 2) { Game.perf.resScale = 0.70; Game.perf.viewDist = 22; Game.perf.shadows = false; }
-                if (q === 3) { Game.perf.resScale = 0.85; Game.perf.viewDist = 28; Game.perf.shadows = false; }
-                if (q === 4) { Game.perf.resScale = 1.00; Game.perf.viewDist = 36; Game.perf.shadows = true; }
+                if (q === 1) { Game.perf.resScale = 0.55; Game.perf.viewDist = 22; Game.perf.shadows = false; }
+                if (q === 2) { Game.perf.resScale = 0.70; Game.perf.viewDist = 28; Game.perf.shadows = false; }
+                if (q === 3) { Game.perf.resScale = 0.85; Game.perf.viewDist = 36; Game.perf.shadows = false; }
+                if (q === 4) { Game.perf.resScale = 1.00; Game.perf.viewDist = 44; Game.perf.shadows = true; }
                 Game.applyPerfSettings();
                 UI.syncPerfControls();
             });
@@ -3624,7 +3968,7 @@
             document.getElementById(`${prefix}-btn-lowend`).addEventListener('click', () => {
                 Game.perf.quality = 1;
                 Game.perf.resScale = 0.50;
-                Game.perf.viewDist = 16;
+                Game.perf.viewDist = 22;
                 Game.perf.shadows = false;
                 Game.perf.vhsMode = 'off';
                 Game.perf.showFps = true;
