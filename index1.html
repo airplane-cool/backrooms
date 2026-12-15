@@ -77,6 +77,17 @@
             transition: opacity 0.12s ease;
         }
 
+        /* Soothing Almond Water Refresh Vignette */
+        #drink-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 13;
+            opacity: 0;
+            background: radial-gradient(circle at center, transparent 38%, rgba(52, 211, 153, 0.38) 100%);
+            transition: opacity 0.15s ease;
+        }
+
         /* Jumpscare Corruption Overlay */
         #jumpscare-overlay {
             position: fixed;
@@ -248,6 +259,7 @@
     <div id="vhs-overlay"></div>
     <div id="dread-glitch"></div>
     <div id="danger-overlay"></div>
+    <div id="drink-overlay"></div>
     <div id="crosshair"></div>
 
     <!-- Live FPS & Peers Counter -->
@@ -672,6 +684,189 @@
                 const sprite = new THREE.Sprite(mat);
                 sprite.scale.set(1.6, 0.4, 1);
                 return sprite;
+            },
+
+            createHazmatSuitTextures() {
+                if (this._hazmatCache) return this._hazmatCache;
+                const w = 512, h = 512;
+                const c = document.createElement('canvas');
+                c.width = w; c.height = h;
+                const ctx = c.getContext('2d');
+
+                const b = document.createElement('canvas');
+                b.width = w; b.height = h;
+                const bctx = b.getContext('2d');
+
+                // Base mustard-yellow Tyvek hazmat fabric (#e2b21c)
+                ctx.fillStyle = '#e2b21c';
+                ctx.fillRect(0, 0, w, h);
+                bctx.fillStyle = '#808080';
+                bctx.fillRect(0, 0, w, h);
+
+                // Subtle fabric weave & organic cloth wrinkle folds
+                for (let i = 0; i < 42; i++) {
+                    const fx = (i * 73) % w;
+                    const fy = (i * 137) % h;
+                    const len = 60 + (i % 5) * 28;
+                    const ang = ((i % 7) - 3) * 0.22;
+                    ctx.save();
+                    ctx.translate(fx, fy);
+                    ctx.rotate(ang);
+                    const grad = ctx.createLinearGradient(0, -10, 0, 10);
+                    grad.addColorStop(0, 'rgba(135, 98, 8, 0)');
+                    grad.addColorStop(0.45, 'rgba(128, 92, 6, 0.24)');
+                    grad.addColorStop(0.55, 'rgba(255, 228, 115, 0.22)');
+                    grad.addColorStop(1, 'rgba(135, 98, 8, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(-len / 2, -10, len, 20);
+                    ctx.restore();
+
+                    bctx.save();
+                    bctx.translate(fx, fy);
+                    bctx.rotate(ang);
+                    const bgrad = bctx.createLinearGradient(0, -8, 0, 8);
+                    bgrad.addColorStop(0, 'rgba(128,128,128,0)');
+                    bgrad.addColorStop(0.5, 'rgba(45,45,45,0.65)');
+                    bgrad.addColorStop(1, 'rgba(215,215,215,0)');
+                    bctx.fillStyle = bgrad;
+                    bctx.fillRect(-len / 2, -8, len, 16);
+                    bctx.restore();
+                }
+
+                // Subtle fabric grain
+                for (let i = 0; i < 3200; i++) {
+                    const gx = (i * 197) % w;
+                    const gy = (i * 313) % h;
+                    ctx.fillStyle = i % 2 === 0 ? 'rgba(120, 88, 10, 0.08)' : 'rgba(255, 236, 140, 0.08)';
+                    ctx.fillRect(gx, gy, 2, 2);
+                }
+
+                // Front center is at u = 0.25 (x = 128) for CylinderGeometry rotated -PI/2
+                const frontX = 128;
+
+                // Vertical full-length stitched zipper track down the front
+                ctx.fillStyle = '#8f6c10';
+                ctx.fillRect(frontX - 5, 0, 10, h);
+                bctx.fillStyle = '#303030';
+                bctx.fillRect(frontX - 5, 0, 10, h);
+
+                for (let y = 4; y < h; y += 7) {
+                    ctx.fillStyle = '#262115';
+                    ctx.fillRect(frontX - 3, y, 2, 4);
+                    ctx.fillRect(frontX + 1, y + 3, 2, 4);
+                    bctx.fillStyle = '#e5e5e5';
+                    bctx.fillRect(frontX - 3, y, 6, 4);
+                }
+
+                // Prominent black radiation trefoil symbol on upper chest (split cleanly around zipper)
+                const symY = 165;
+                ctx.save();
+                ctx.translate(frontX, symY);
+                ctx.fillStyle = '#141414';
+                ctx.beginPath();
+                ctx.arc(0, 0, 13, 0, Math.PI * 2);
+                ctx.fill();
+
+                const bladeAngles = [-Math.PI / 6, -5 * Math.PI / 6, Math.PI / 2];
+                for (const a of bladeAngles) {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 56, a - 0.46, a + 0.46);
+                    ctx.arc(0, 0, 18, a + 0.46, a - 0.46, true);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                const map = new THREE.CanvasTexture(c);
+                const bumpMap = new THREE.CanvasTexture(b);
+                this._hazmatCache = { map, bumpMap };
+                return this._hazmatCache;
+            },
+
+            createAlmondWaterLabel() {
+                if (this._almondLabelCache) return this._almondLabelCache;
+                const c = document.createElement('canvas');
+                c.width = 512; c.height = 256;
+                const ctx = c.getContext('2d');
+
+                // Vintage M.E.G. cream & teal-emerald ration label
+                ctx.fillStyle = '#f2ebd4';
+                ctx.fillRect(0, 0, 512, 256);
+
+                ctx.fillStyle = '#1b5e54';
+                ctx.fillRect(0, 0, 512, 42);
+                ctx.fillRect(0, 214, 512, 42);
+
+                ctx.strokeStyle = '#1b5e54';
+                ctx.lineWidth = 6;
+                ctx.strokeRect(12, 52, 488, 152);
+
+                ctx.fillStyle = '#f2ebd4';
+                ctx.font = 'bold 22px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('M.E.G. STANDARD ISSUE // LEVEL 0 RATION', 256, 28);
+
+                ctx.fillStyle = '#123d37';
+                ctx.font = 'bold 44px monospace';
+                ctx.fillText('ALMOND WATER', 256, 114);
+
+                ctx.fillStyle = '#785a28';
+                ctx.font = 'bold 20px monospace';
+                ctx.fillText('PURIFIED • SANITY & STAMINA RESTORATIVE', 256, 154);
+
+                ctx.fillStyle = '#3f3a2c';
+                ctx.font = '16px monospace';
+                ctx.fillText('NET 500mL  |  BATCH #09-L0  |  SAFE FOR CONSUMPTION', 256, 186);
+
+                ctx.fillStyle = '#f2ebd4';
+                ctx.font = 'bold 18px monospace';
+                ctx.fillText('KEEP SEALED UNTIL USE', 256, 240);
+
+                const tex = new THREE.CanvasTexture(c);
+                this._almondLabelCache = tex;
+                return tex;
+            },
+
+            createBatteryLabel() {
+                if (this._batteryLabelCache) return this._batteryLabelCache;
+                const c = document.createElement('canvas');
+                c.width = 512; c.height = 256;
+                const ctx = c.getContext('2d');
+
+                // Matte black body + iconic copper-gold top band
+                ctx.fillStyle = '#141417';
+                ctx.fillRect(0, 0, 512, 256);
+
+                const copperGrad = ctx.createLinearGradient(0, 0, 0, 74);
+                copperGrad.addColorStop(0, '#f59e0b');
+                copperGrad.addColorStop(0.5, '#d97706');
+                copperGrad.addColorStop(1, '#92400e');
+                ctx.fillStyle = copperGrad;
+                ctx.fillRect(0, 0, 512, 74);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(0, 74, 512, 6);
+
+                ctx.fillStyle = '#141417';
+                ctx.font = 'bold 34px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('+   HEAVY DUTY   +', 256, 48);
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = 'bold 46px monospace';
+                ctx.fillText('ALKALINE', 256, 146);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 24px monospace';
+                ctx.fillText('HIGH-DRAIN TORCH CELL • 9V', 256, 188);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 22px monospace';
+                ctx.fillText('-   DO NOT INCINERATE   -', 256, 232);
+
+                const tex = new THREE.CanvasTexture(c);
+                this._batteryLabelCache = tex;
+                return tex;
             }
         };
 
@@ -837,6 +1032,100 @@
                     gain.connect(this.masterGain);
                     osc.start(now + idx * 0.08);
                     osc.stop(now + idx * 0.08 + 0.25);
+                });
+            }
+
+            playDrinkAlmondWater() {
+                this.init();
+                if (!this.initialized || this.muted) return;
+                const now = this.ctx.currentTime;
+
+                // 1. Plastic screw-cap twist & pop open (0.0s - 0.18s)
+                const clickOsc = this.ctx.createOscillator();
+                const clickGain = this.ctx.createGain();
+                clickOsc.type = 'triangle';
+                clickOsc.frequency.setValueAtTime(520, now);
+                clickOsc.frequency.exponentialRampToValueAtTime(1280, now + 0.07);
+                clickGain.gain.setValueAtTime(0.22, now);
+                clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                clickOsc.connect(clickGain);
+                clickGain.connect(this.masterGain);
+                clickOsc.start(now);
+                clickOsc.stop(now + 0.1);
+
+                // 2. Three realistic liquid glug/gulp sounds (0.34s, 0.68s, 1.02s)
+                const gulpTimes = [0.34, 0.68, 1.02];
+                const noiseLen = Math.floor(this.ctx.sampleRate * 0.24);
+                const noiseBuf = this.ctx.createBuffer(1, noiseLen, this.ctx.sampleRate);
+                const nd = noiseBuf.getChannelData(0);
+                for (let i = 0; i < noiseLen; i++) nd[i] = Math.random() * 2 - 1;
+
+                gulpTimes.forEach((offset, idx) => {
+                    const gt = now + offset;
+
+                    // Liquid turbulence bandpass sweep
+                    const src = this.ctx.createBufferSource();
+                    src.buffer = noiseBuf;
+                    const bp = this.ctx.createBiquadFilter();
+                    bp.type = 'bandpass';
+                    bp.Q.value = 5.5;
+                    bp.frequency.setValueAtTime(240 + idx * 25, gt);
+                    bp.frequency.exponentialRampToValueAtTime(580 + idx * 35, gt + 0.11);
+                    bp.frequency.exponentialRampToValueAtTime(290, gt + 0.21);
+
+                    const g = this.ctx.createGain();
+                    g.gain.setValueAtTime(0.001, gt);
+                    g.gain.linearRampToValueAtTime(0.32, gt + 0.05);
+                    g.gain.exponentialRampToValueAtTime(0.001, gt + 0.22);
+
+                    src.connect(bp);
+                    bp.connect(g);
+                    g.connect(this.masterGain);
+                    src.start(gt);
+
+                    // Hollow bottle air-bubble glug resonance
+                    const bubOsc = this.ctx.createOscillator();
+                    const bubGain = this.ctx.createGain();
+                    bubOsc.type = 'sine';
+                    bubOsc.frequency.setValueAtTime(260 + idx * 30, gt + 0.04);
+                    bubOsc.frequency.exponentialRampToValueAtTime(510 + idx * 40, gt + 0.16);
+                    bubGain.gain.setValueAtTime(0.001, gt + 0.04);
+                    bubGain.gain.linearRampToValueAtTime(0.18, gt + 0.08);
+                    bubGain.gain.exponentialRampToValueAtTime(0.001, gt + 0.19);
+                    bubOsc.connect(bubGain);
+                    bubGain.connect(this.masterGain);
+                    bubOsc.start(gt + 0.04);
+                    bubOsc.stop(gt + 0.2);
+                });
+
+                // 3. Refreshing breath exhale & calming sanity chime (1.35s)
+                const exTime = now + 1.35;
+                const exSrc = this.ctx.createBufferSource();
+                exSrc.buffer = noiseBuf;
+                const lp = this.ctx.createBiquadFilter();
+                lp.type = 'lowpass';
+                lp.frequency.setValueAtTime(750, exTime);
+                lp.frequency.exponentialRampToValueAtTime(320, exTime + 0.24);
+                const exGain = this.ctx.createGain();
+                exGain.gain.setValueAtTime(0.001, exTime);
+                exGain.gain.linearRampToValueAtTime(0.16, exTime + 0.06);
+                exGain.gain.exponentialRampToValueAtTime(0.001, exTime + 0.24);
+                exSrc.connect(lp);
+                lp.connect(exGain);
+                exGain.connect(this.masterGain);
+                exSrc.start(exTime);
+
+                [523.25, 659.25].forEach((freq, i) => {
+                    const chime = this.ctx.createOscillator();
+                    const cg = this.ctx.createGain();
+                    chime.type = 'sine';
+                    chime.frequency.setValueAtTime(freq, exTime + i * 0.06);
+                    cg.gain.setValueAtTime(0.09, exTime + i * 0.06);
+                    cg.gain.exponentialRampToValueAtTime(0.001, exTime + i * 0.06 + 0.35);
+                    chime.connect(cg);
+                    cg.connect(this.masterGain);
+                    chime.start(exTime + i * 0.06);
+                    chime.stop(exTime + i * 0.06 + 0.36);
                 });
             }
 
@@ -1043,133 +1332,428 @@
         }
 
         // ---------------------------------------------------------------------
-        // 4. DETERMINISTIC MAZE GENERATOR (25x25 Braided Maze + Pillar Rooms)
+        // 4. DETERMINISTIC LEVEL 0 MAZE & ITEM GENERATOR
         // ---------------------------------------------------------------------
         const GRID_SIZE = 25;
-        const CELL_SIZE = 4.0;
+        const CELL_SIZE = 3.2;
         const WALL_HEIGHT = 3.5;
 
         function generateMazeData(seed) {
             const rand = mulberry32(seed);
             const grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(1));
-            const stack = [[1, 1]];
+
+            const cellToWorld = (cell) => ({
+                x: (cell.x - GRID_SIZE / 2) * CELL_SIZE,
+                z: (cell.z - GRID_SIZE / 2) * CELL_SIZE
+            });
+
+            // Recursive backtracker maze carving on odd coordinates
+            const stack = [{ x: 1, z: 1 }];
             grid[1][1] = 0;
-            const dirs = [[0, -2], [0, 2], [-2, 0], [2, 0]];
+
+            const dirs = [
+                { dx: 0, dz: -2 },
+                { dx: 2, dz: 0 },
+                { dx: 0, dz: 2 },
+                { dx: -2, dz: 0 }
+            ];
 
             while (stack.length > 0) {
-                const [cx, cz] = stack[stack.length - 1];
-                const shuffled = dirs.slice().sort(() => rand() - 0.5);
-                let carved = false;
-                for (const [dx, dz] of shuffled) {
-                    const nx = cx + dx, nz = cz + dz;
+                const curr = stack[stack.length - 1];
+                const neighbors = [];
+
+                for (const d of dirs) {
+                    const nx = curr.x + d.dx;
+                    const nz = curr.z + d.dz;
                     if (nx > 0 && nx < GRID_SIZE - 1 && nz > 0 && nz < GRID_SIZE - 1 && grid[nz][nx] === 1) {
-                        grid[cz + dz / 2][cx + dx / 2] = 0;
-                        grid[nz][nx] = 0;
-                        stack.push([nx, nz]);
-                        carved = true;
-                        break;
+                        neighbors.push({ nx, nz, mx: curr.x + d.dx / 2, mz: curr.z + d.dz / 2 });
                     }
                 }
-                if (!carved) stack.pop();
-            }
 
-            // Braid maze (~16% loops)
-            for (let z = 1; z < GRID_SIZE - 1; z++) {
-                for (let x = 1; x < GRID_SIZE - 1; x++) {
-                    if (grid[z][x] === 1 && rand() < 0.16) {
-                        const openH = grid[z][x - 1] === 0 && grid[z][x + 1] === 0;
-                        const openV = grid[z - 1][x] === 0 && grid[z + 1][x] === 0;
-                        if (openH || openV) grid[z][x] = 0;
-                    }
+                if (neighbors.length > 0) {
+                    const next = neighbors[Math.floor(rand() * neighbors.length)];
+                    grid[next.mz][next.mx] = 0;
+                    grid[next.nz][next.nx] = 0;
+                    stack.push({ x: next.nx, z: next.nz });
+                } else {
+                    stack.pop();
                 }
             }
 
-            // Carve 2 open pillar rooms
-            const rooms = [[6, 6], [16, 16]];
-            for (const [rx, rz] of rooms) {
-                for (let dz = -2; dz <= 2; dz++) {
-                    for (let dx = -2; dx <= 2; dx++) {
-                        const x = rx + dx, z = rz + dz;
-                        if (x > 0 && x < GRID_SIZE - 1 && z > 0 && z < GRID_SIZE - 1) {
-                            grid[z][x] = (Math.abs(dx) === 1 && Math.abs(dz) === 1) ? 1 : 0;
+            // Carve a 3x3 starting foyer so co-op players have clear spawn space
+            for (let z = 1; z <= 3; z++) {
+                for (let x = 1; x <= 3; x++) {
+                    grid[z][x] = 0;
+                }
+            }
+
+            // Braid maze (knock down ~30% of interior walls to create escape loops)
+            for (let z = 2; z < GRID_SIZE - 2; z++) {
+                for (let x = 2; x < GRID_SIZE - 2; x++) {
+                    if (grid[z][x] === 1 && rand() < 0.30) {
+                        const horizOpen = grid[z][x - 1] === 0 && grid[z][x + 1] === 0;
+                        const vertOpen = grid[z - 1][x] === 0 && grid[z + 1][x] === 0;
+                        if (horizOpen || vertOpen) {
+                            grid[z][x] = 0;
                         }
                     }
                 }
             }
 
+            // Carve two open Level 0 pillar rooms
+            const roomCenters = [
+                { cx: Math.floor(GRID_SIZE * 0.45), cz: Math.floor(GRID_SIZE * 0.45) },
+                { cx: Math.floor(GRID_SIZE * 0.72), cz: Math.floor(GRID_SIZE * 0.28) }
+            ];
+            for (const rc of roomCenters) {
+                for (let dz = -2; dz <= 2; dz++) {
+                    for (let dx = -2; dx <= 2; dx++) {
+                        const rx = rc.cx + dx;
+                        const rz = rc.cz + dz;
+                        if (rx > 0 && rx < GRID_SIZE - 1 && rz > 0 && rz < GRID_SIZE - 1) {
+                            // Leave center pillar for classic Backrooms aesthetic
+                            grid[rz][rx] = (dx === 0 && dz === 0) ? 1 : 0;
+                        }
+                    }
+                }
+            }
+
+            // Gather all walkable cells
             const openCells = [];
             for (let z = 1; z < GRID_SIZE - 1; z++) {
                 for (let x = 1; x < GRID_SIZE - 1; x++) {
-                    if (grid[z][x] === 0) openCells.push({ x, z });
-                }
-            }
-
-            const cellToWorld = (c) => ({
-                x: (c.x - GRID_SIZE / 2) * CELL_SIZE,
-                z: (c.z - GRID_SIZE / 2) * CELL_SIZE
-            });
-
-            const playerSpawn = cellToWorld({ x: 1, z: 1 });
-            const farCells = openCells.filter(c => Math.hypot(c.x - 1, c.z - 1) > 10).sort(() => rand() - 0.5);
-            const exitCell = farCells.pop() || { x: GRID_SIZE - 2, z: GRID_SIZE - 2 };
-            const entityCell = farCells.pop() || { x: GRID_SIZE - 2, z: 1 };
-
-            const items = [];
-            const usedKeys = new Set(['1,1', `${exitCell.x},${exitCell.z}`]);
-            const pickCell = (minDist) => {
-                for (let tries = 0; tries < 200; tries++) {
-                    const c = openCells[Math.floor(rand() * openCells.length)];
-                    const k = `${c.x},${c.z}`;
-                    if (!usedKeys.has(k) && Math.hypot(c.x - 1, c.z - 1) >= minDist) {
-                        usedKeys.add(k);
-                        return c;
+                    if (grid[z][x] === 0) {
+                        openCells.push({ x, z });
                     }
                 }
-                return openCells[0];
+            }
+
+            const spawnCell = { x: 2, z: 2 };
+            const playerSpawn = cellToWorld(spawnCell);
+
+            // Sort open cells by distance from spawn for strategic placement
+            const distantCells = openCells
+                .filter(c => Math.hypot(c.x - spawnCell.x, c.z - spawnCell.z) >= 5)
+                .sort((a, b) => Math.hypot(b.x - spawnCell.x, b.z - spawnCell.z) - Math.hypot(a.x - spawnCell.x, a.z - spawnCell.z));
+
+            const exitCell = distantCells[0] || openCells[openCells.length - 1];
+            const exitPos = cellToWorld(exitCell);
+
+            const entityCandidates = distantCells.filter(c => Math.hypot(c.x - exitCell.x, c.z - exitCell.z) >= 4);
+            const entityCell = entityCandidates[Math.floor(rand() * Math.min(8, entityCandidates.length))] || distantCells[1] || exitCell;
+            const entitySpawn = cellToWorld(entityCell);
+
+            // Place 5 Fuses, 6 Batteries, and 6 Almond Waters across distinct cells
+            const available = openCells.filter(c =>
+                !(c.x === spawnCell.x && c.z === spawnCell.z) &&
+                !(c.x === exitCell.x && c.z === exitCell.z) &&
+                Math.hypot(c.x - spawnCell.x, c.z - spawnCell.z) >= 3
+            );
+
+            // Deterministic Fisher-Yates shuffle
+            for (let i = available.length - 1; i > 0; i--) {
+                const j = Math.floor(rand() * (i + 1));
+                const tmp = available[i];
+                available[i] = available[j];
+                available[j] = tmp;
+            }
+
+            const items = [];
+            let itemIdx = 0;
+            const addItems = (type, count) => {
+                for (let i = 0; i < count && available.length > 0; i++) {
+                    const cell = available.pop();
+                    const wp = cellToWorld(cell);
+                    items.push({
+                        id: `item_${itemIdx++}`,
+                        type,
+                        x: wp.x,
+                        z: wp.z,
+                        collected: false
+                    });
+                }
             };
 
-            for (let i = 0; i < 5; i++) {
-                const pos = cellToWorld(pickCell(6));
-                items.push({ id: `fuse_${i}`, type: 'fuse', x: pos.x, z: pos.z, collected: false });
-            }
-            for (let i = 0; i < 6; i++) {
-                const pos = cellToWorld(pickCell(3));
-                items.push({ id: `bat_${i}`, type: 'battery', x: pos.x, z: pos.z, collected: false });
-            }
-            for (let i = 0; i < 5; i++) {
-                const pos = cellToWorld(pickCell(3));
-                items.push({ id: `water_${i}`, type: 'water', x: pos.x, z: pos.z, collected: false });
-            }
+            addItems('fuse', 5);
+            addItems('battery', 6);
+            addItems('water', 6);
 
-            return { grid, playerSpawn, exitPos: cellToWorld(exitCell), entitySpawn: cellToWorld(entityCell), items, openCells, cellToWorld };
+            return {
+                grid,
+                openCells,
+                cellToWorld,
+                playerSpawn,
+                exitPos,
+                entitySpawn,
+                items
+            };
         }
 
         // ---------------------------------------------------------------------
-        // 5. 3D HAZMAT AVATAR & NIGHTMARE ENTITY BUILDER
+        // 5. 3D HAZMAT AVATAR, DETAILED ITEMS & NIGHTMARE ENTITY BUILDER
         // ---------------------------------------------------------------------
+        function createAlmondWaterMesh() {
+            const group = new THREE.Group();
+
+            // Clear/tinted glossy bottle shell
+            const bottleMat = new THREE.MeshStandardMaterial({
+                color: 0xd9f2ec, roughness: 0.15, metalness: 0.05, transparent: true, opacity: 0.52
+            });
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.11, 0.32, 16), bottleMat);
+            body.position.y = 0.02;
+            group.add(body);
+
+            const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.105, 0.1, 16), bottleMat);
+            shoulder.position.y = 0.23;
+            group.add(shoulder);
+
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.044, 0.055, 14), bottleMat);
+            neck.position.y = 0.305;
+            group.add(neck);
+
+            // Inner pale golden-cream almond water liquid
+            const liquidMat = new THREE.MeshStandardMaterial({
+                color: 0xe8d59e, emissive: 0x3b3116, roughness: 0.2, transparent: true, opacity: 0.88
+            });
+            const liquidMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.094, 0.098, 0.26, 14), liquidMat);
+            liquidMesh.position.y = 0.0;
+            group.add(liquidMesh);
+
+            // M.E.G. Almond Water wrapped label
+            const labelTex = ProceduralTextures.createAlmondWaterLabel();
+            const labelMat = new THREE.MeshStandardMaterial({
+                map: labelTex, roughness: 0.45, metalness: 0.05
+            });
+            const labelMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.108, 0.17, 16, 1, true), labelMat);
+            labelMesh.position.y = 0.02;
+            labelMesh.rotation.y = Math.PI;
+            group.add(labelMesh);
+
+            // Ribbed teal screw-cap + tamper ring
+            const capMat = new THREE.MeshStandardMaterial({ color: 0x155e54, roughness: 0.4, metalness: 0.1 });
+            const capMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.045, 16), capMat);
+            capMesh.position.y = 0.35;
+            group.add(capMesh);
+
+            const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.006, 6, 16), capMat);
+            ringMesh.rotation.x = Math.PI / 2;
+            ringMesh.position.y = 0.322;
+            group.add(ringMesh);
+
+            group.userData = { liquidMesh, capMesh };
+            return group;
+        }
+
+        function createBatteryMesh() {
+            const group = new THREE.Group();
+
+            // Main cylindrical cell wrapped with Alkaline label
+            const labelTex = ProceduralTextures.createBatteryLabel();
+            const bodyMat = new THREE.MeshStandardMaterial({
+                map: labelTex, roughness: 0.38, metalness: 0.25
+            });
+            const cell = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.32, 18), bodyMat);
+            cell.position.y = 0.02;
+            cell.rotation.y = Math.PI;
+            group.add(cell);
+
+            // Metallic silver top & bottom caps + positive (+) terminal nub
+            const metalMat = new THREE.MeshStandardMaterial({ color: 0xd4d4d8, roughness: 0.22, metalness: 0.88 });
+            const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.093, 0.093, 0.018, 18), metalMat);
+            topCap.position.y = 0.185;
+            group.add(topCap);
+
+            const posNub = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.038, 0.032, 14), metalMat);
+            posNub.position.y = 0.208;
+            group.add(posNub);
+
+            const negCap = new THREE.Mesh(new THREE.CylinderGeometry(0.093, 0.093, 0.02, 18), metalMat);
+            negCap.position.y = -0.145;
+            group.add(negCap);
+
+            return group;
+        }
+
         function createHazmatAvatar(name) {
             const group = new THREE.Group();
-            const suitMat = new THREE.MeshStandardMaterial({ color: 0xd9b92b, roughness: 0.7, metalness: 0.1 });
-            const darkMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.2, metalness: 0.8 });
+            const { map, bumpMap } = ProceduralTextures.createHazmatSuitTextures();
 
-            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.95, 10), suitMat);
-            torso.position.y = 1.05;
-            group.add(torso);
+            // Wrinkled yellow Tyvek hazmat suit material matching reference image
+            const suitMat = new THREE.MeshStandardMaterial({
+                map,
+                bumpMap,
+                bumpScale: 0.022,
+                roughness: 0.62,
+                metalness: 0.06
+            });
+            // Plain wrinkled yellow material for limbs & hood
+            const limbSuitMat = new THREE.MeshStandardMaterial({
+                color: 0xe2b21c,
+                bumpMap,
+                bumpScale: 0.02,
+                roughness: 0.62,
+                metalness: 0.06
+            });
+            // Glossy black heavy rubber for gloves & boots
+            const rubberMat = new THREE.MeshStandardMaterial({
+                color: 0x111113, roughness: 0.28, metalness: 0.16
+            });
+            const visorMat = new THREE.MeshStandardMaterial({
+                color: 0x0b0f14, roughness: 0.12, metalness: 0.85
+            });
+            const zipperMetalMat = new THREE.MeshStandardMaterial({
+                color: 0x524933, roughness: 0.35, metalness: 0.75
+            });
 
-            const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), suitMat);
-            head.position.y = 1.68;
-            group.add(head);
+            // Sculpted Torso (with chest radiation trefoil & front zipper)
+            const torsoGroup = new THREE.Group();
+            torsoGroup.position.y = 1.12;
+            group.add(torsoGroup);
 
-            const visor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.14), darkMat);
-            visor.position.set(0, 1.69, -0.18);
-            group.add(visor);
+            const upperTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.215, 0.56, 18), suitMat);
+            upperTorso.position.y = 0.16;
+            upperTorso.scale.set(1.08, 1.0, 0.78);
+            torsoGroup.add(upperTorso);
 
-            const legGeo = new THREE.CylinderGeometry(0.11, 0.1, 0.72, 8);
-            const legL = new THREE.Mesh(legGeo, suitMat);
-            legL.position.set(-0.14, 0.36, 0);
-            const legR = new THREE.Mesh(legGeo, suitMat);
-            legR.position.set(0.14, 0.36, 0);
-            group.add(legL, legR);
+            const lowerTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.235, 0.36, 18), limbSuitMat);
+            lowerTorso.position.y = -0.26;
+            lowerTorso.scale.set(1.06, 1.0, 0.8);
+            torsoGroup.add(lowerTorso);
+
+            // 3D Raised Front Zipper Placket & Slider Pull
+            const zipperPlacket = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.84, 0.018), zipperMetalMat);
+            zipperPlacket.position.set(0, -0.02, -0.185);
+            torsoGroup.add(zipperPlacket);
+
+            const zipperPull = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.045, 0.026), zipperMetalMat);
+            zipperPull.position.set(0, 0.37, -0.195);
+            torsoGroup.add(zipperPull);
+
+            // Folded Collar & Hazmat Hood + Visor + Respirator Canisters
+            const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.21, 0.12, 16), limbSuitMat);
+            collar.position.y = 0.46;
+            torsoGroup.add(collar);
+
+            const headGroup = new THREE.Group();
+            headGroup.position.y = 1.72;
+            group.add(headGroup);
+
+            const hood = new THREE.Mesh(new THREE.SphereGeometry(0.225, 16, 16), limbSuitMat);
+            hood.scale.set(0.95, 1.08, 1.02);
+            headGroup.add(hood);
+
+            // Peaked top hood seam ridge (matching reference collar/hood folds)
+            const hoodCrest = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.12, 6), limbSuitMat);
+            hoodCrest.position.set(0, 0.23, 0.02);
+            headGroup.add(hoodCrest);
+
+            // Curved dark face visor + rubber gasket rim
+            const visorFrame = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.175, 0.2, 16, 1, false, Math.PI * 0.65, Math.PI * 0.7), rubberMat);
+            visorFrame.position.set(0, 0.01, -0.065);
+            headGroup.add(visorFrame);
+
+            const visorGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.188, 0.178, 0.165, 16, 1, false, Math.PI * 0.68, Math.PI * 0.64), visorMat);
+            visorGlass.position.set(0, 0.01, -0.068);
+            headGroup.add(visorGlass);
+
+            // Twin side respirator filter cartridges
+            [-1, 1].forEach((side) => {
+                const filter = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.052, 0.05, 12), rubberMat);
+                filter.rotation.x = Math.PI / 2 - 0.25;
+                filter.rotation.z = side * 0.35;
+                filter.position.set(side * 0.095, -0.1, -0.19);
+                headGroup.add(filter);
+            });
+
+            // Articulated Arms with Wrinkled Sleeves & Black Cuffed Rubber Gloves
+            const buildArm = (side) => {
+                const shoulderPivot = new THREE.Group();
+                shoulderPivot.position.set(side * 0.28, 1.48, 0);
+                group.add(shoulderPivot);
+
+                const shoulderCap = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 12), limbSuitMat);
+                shoulderPivot.add(shoulderCap);
+
+                const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.082, 0.34, 12), limbSuitMat);
+                upperArm.position.set(side * 0.03, -0.17, 0);
+                upperArm.rotation.z = side * 0.14;
+                shoulderPivot.add(upperArm);
+
+                const elbowPivot = new THREE.Group();
+                elbowPivot.position.set(side * 0.05, -0.34, 0);
+                shoulderPivot.add(elbowPivot);
+
+                const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.065, 0.3, 12), limbSuitMat);
+                forearm.position.set(0, -0.15, 0);
+                elbowPivot.add(forearm);
+
+                // Flared Black Rubber Glove Cuff
+                const gloveCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.062, 0.09, 12), rubberMat);
+                gloveCuff.position.set(0, -0.31, 0);
+                elbowPivot.add(gloveCuff);
+
+                // Sculpted Black Rubber Glove Hand + Thumb
+                const gloveHand = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.13, 0.055), rubberMat);
+                gloveHand.position.set(0, -0.4, -0.01);
+                elbowPivot.add(gloveHand);
+
+                const gloveThumb = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.075, 8), rubberMat);
+                gloveThumb.position.set(-side * 0.045, -0.38, -0.025);
+                gloveThumb.rotation.z = -side * 0.45;
+                elbowPivot.add(gloveThumb);
+
+                return { shoulderPivot, elbowPivot };
+            };
+
+            const armL = buildArm(-1);
+            const armR = buildArm(1);
+
+            // Attach an Almond Water bottle to Right Hand (shown when player drinks!)
+            const handBottle = createAlmondWaterMesh();
+            handBottle.scale.setScalar(0.68);
+            handBottle.position.set(0, -0.42, -0.09);
+            handBottle.rotation.x = Math.PI / 2;
+            handBottle.visible = false;
+            armR.elbowPivot.add(handBottle);
+
+            // Articulated Legs with Wrinkled Pant Legs & Black Cuffed Rubber Boots
+            const buildLeg = (side) => {
+                const hipPivot = new THREE.Group();
+                hipPivot.position.set(side * 0.135, 0.74, 0);
+                group.add(hipPivot);
+
+                const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.098, 0.38, 12), limbSuitMat);
+                thigh.position.set(0, -0.19, 0);
+                hipPivot.add(thigh);
+
+                const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.096, 0.088, 0.24, 12), limbSuitMat);
+                shin.position.set(0, -0.48, 0);
+                hipPivot.add(shin);
+
+                // Flared Black Rubber Boot Cuff
+                const bootCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.106, 0.092, 0.1, 14), rubberMat);
+                bootCuff.position.set(0, -0.58, 0);
+                hipPivot.add(bootCuff);
+
+                // Black Rubber Boot Shaft, Rounded Toe Box & Thick Sole
+                const bootShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.088, 0.14, 14), rubberMat);
+                bootShaft.position.set(0, -0.66, 0);
+                hipPivot.add(bootShaft);
+
+                const bootFoot = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.085, 0.26), rubberMat);
+                bootFoot.position.set(0, -0.70, -0.055);
+                hipPivot.add(bootFoot);
+
+                const bootToe = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), rubberMat);
+                bootToe.scale.set(1.0, 0.65, 1.15);
+                bootToe.position.set(0, -0.705, -0.165);
+                hipPivot.add(bootToe);
+
+                return hipPivot;
+            };
+
+            const legL = buildLeg(-1);
+            const legR = buildLeg(1);
 
             const coneGeo = new THREE.ConeGeometry(1.1, 4.5, 12, 1, true);
             coneGeo.translate(0, -2.25, 0);
@@ -1178,14 +1762,14 @@
                 color: 0xfff5cc, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false
             });
             const cone = new THREE.Mesh(coneGeo, coneMat);
-            cone.position.set(0.22, 1.25, -0.2);
+            cone.position.set(0.24, 1.25, -0.22);
             group.add(cone);
 
             const tag = ProceduralTextures.createNametagSprite(name);
-            tag.position.set(0, 2.25, 0);
+            tag.position.set(0, 2.28, 0);
             group.add(tag);
 
-            group.userData = { legL, legR, cone, walkPhase: 0 };
+            group.userData = { legL, legR, armL, armR, handBottle, cone, walkPhase: 0 };
             return group;
         }
 
@@ -1477,6 +2061,8 @@
                 this.bobPhase = 0;
                 this.lastStepSign = 1;
                 this.reviveHoldTime = 0;
+                this.drinkingTimer = 0;
+                this.drinkingDuration = 1.65;
 
                 // Reusable vectors to avoid per-frame GC allocations
                 this._vecForward = new THREE.Vector3();
@@ -1646,6 +2232,32 @@
                 this.jumpscareLight.position.set(0, 0.05, -0.18);
                 this.camera.add(this.jumpscareLight);
 
+                // First-Person Hazmat Right Arm + Almond Water Drinking Viewmodel
+                this.fpArmGroup = new THREE.Group();
+                this.fpArmGroup.visible = false;
+                const fpSuitMat = new THREE.MeshStandardMaterial({ color: 0xe2b21c, roughness: 0.62, metalness: 0.06 });
+                const fpRubberMat = new THREE.MeshStandardMaterial({ color: 0x111113, roughness: 0.28, metalness: 0.16 });
+
+                const fpSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.085, 0.42, 12), fpSuitMat);
+                fpSleeve.rotation.x = Math.PI / 2.3;
+                fpSleeve.position.set(0.05, -0.16, 0.18);
+                this.fpArmGroup.add(fpSleeve);
+
+                const fpCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.06, 0.08, 12), fpRubberMat);
+                fpCuff.rotation.x = Math.PI / 2.3;
+                fpCuff.position.set(0.02, -0.05, 0.04);
+                this.fpArmGroup.add(fpCuff);
+
+                const fpGlove = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.095, 0.075), fpRubberMat);
+                fpGlove.position.set(0.01, -0.01, -0.02);
+                this.fpArmGroup.add(fpGlove);
+
+                this.fpBottle = createAlmondWaterMesh();
+                this.fpBottle.scale.setScalar(0.62);
+                this.fpBottle.position.set(0, 0.06, -0.03);
+                this.fpArmGroup.add(this.fpBottle);
+                this.camera.add(this.fpArmGroup);
+
                 // Dynamic Light Pool (max 6 reusable PointLights)
                 for (let i = 0; i < 6; i++) {
                     const pt = new THREE.PointLight(0xede2a4, 0, 14, 1.8);
@@ -1767,17 +2379,9 @@
                         const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 8, 16), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
                         group.add(core, ring);
                     } else if (item.type === 'battery') {
-                        const bat = new THREE.Mesh(
-                            new THREE.CylinderGeometry(0.1, 0.1, 0.3, 10),
-                            new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490 })
-                        );
-                        group.add(bat);
+                        group.add(createBatteryMesh());
                     } else {
-                        const bottle = new THREE.Mesh(
-                            new THREE.CylinderGeometry(0.09, 0.11, 0.36, 10),
-                            new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x065f46 })
-                        );
-                        group.add(bottle);
+                        group.add(createAlmondWaterMesh());
                     }
 
                     this.worldGroup.add(group);
@@ -1823,6 +2427,8 @@
                 this.flashlightOn = true;
                 this.status = 'alive';
                 this.gameOver = false;
+                this.drinkingTimer = 0;
+                if (this.fpArmGroup) this.fpArmGroup.visible = false;
             }
 
             // -----------------------------------------------------------------
@@ -2098,6 +2704,7 @@
                             p.x = data.x; p.y = data.y; p.z = data.z;
                             p.yaw = data.yaw; p.pitch = data.pitch;
                             p.flashlight = data.flashlight; p.sprinting = data.sprinting;
+                            p.drinking = !!data.drinking;
                             if (data.escaped && this.exitOpen) p.status = 'escaped';
                         }
                     } else if (data.type === 'pickup') {
@@ -2368,6 +2975,9 @@
                 document.getElementById('crosshair').style.display = 'none';
                 document.getElementById('dread-glitch').style.opacity = '0';
                 document.getElementById('danger-overlay').style.opacity = '0';
+                document.getElementById('drink-overlay').style.opacity = '0';
+                this.drinkingTimer = 0;
+                if (this.fpArmGroup) this.fpArmGroup.visible = false;
 
                 document.getElementById('lobby-screen').classList.remove('hidden');
                 document.getElementById('lobby-menu-view').classList.remove('hidden');
@@ -2437,12 +3047,16 @@
                 }
 
                 if (collectorId === this.myId) {
-                    this.sound.playPickup(item.type === 'fuse');
                     if (item.type === 'battery') {
+                        this.sound.playPickup(false);
                         this.battery = Math.min(100, this.battery + 45);
                     } else if (item.type === 'water') {
+                        this.drinkingTimer = this.drinkingDuration;
+                        this.sound.playDrinkAlmondWater();
                         this.sanity = Math.min(100, this.sanity + 40);
                         this.stamina = Math.min(100, this.stamina + 35);
+                    } else {
+                        this.sound.playPickup(true);
                     }
                 }
 
@@ -2552,6 +3166,56 @@
                 const bobOffset = isMoving ? Math.sin(this.bobPhase) * (isDowned ? 0.025 : 0.055) : 0;
                 this.pos.y = baseEyeY + bobOffset;
                 this.camera.position.copy(this.pos);
+
+                // First-Person Almond Water Drinking Animation
+                const drinkOverlay = document.getElementById('drink-overlay');
+                if (this.drinkingTimer > 0 && !isDowned) {
+                    this.drinkingTimer = Math.max(0, this.drinkingTimer - dt);
+                    const p = 1 - (this.drinkingTimer / this.drinkingDuration);
+                    this.fpArmGroup.visible = true;
+
+                    const { liquidMesh, capMesh } = this.fpBottle.userData;
+                    if (p < 0.2) {
+                        // Stage 1: Raise bottle & uncap
+                        const k = p / 0.2;
+                        this.fpArmGroup.position.set(0.32 - k * 0.16, -0.52 + k * 0.30, -0.34 - k * 0.08);
+                        this.fpArmGroup.rotation.set(k * 0.25, -0.2, k * 0.15);
+                        capMesh.visible = k < 0.75;
+                        liquidMesh.scale.y = 1.0;
+                        liquidMesh.position.y = 0.0;
+                        drinkOverlay.style.opacity = '0';
+                    } else if (p < 0.82) {
+                        // Stage 2: Tilt toward visor & gulp liquid down
+                        const k = (p - 0.2) / 0.62;
+                        const gulpNod = Math.sin(k * Math.PI * 6) * 0.028;
+                        this.fpArmGroup.position.set(0.11, -0.12 + gulpNod * 0.3, -0.34);
+                        this.fpArmGroup.rotation.set(1.18 + gulpNod, -0.15, 0.36);
+                        this.camera.rotation.x = Math.min(1.45, this.pitch + 0.07 + gulpNod * 0.6);
+
+                        capMesh.visible = false;
+                        const fill = Math.max(0.08, 1.0 - k * 0.92);
+                        liquidMesh.scale.y = fill;
+                        liquidMesh.position.y = -(1 - fill) * 0.13;
+                        drinkOverlay.style.opacity = (Math.sin(k * Math.PI) * 0.65).toFixed(2);
+                    } else {
+                        // Stage 3: Lower empty bottle & finish
+                        const k = (p - 0.82) / 0.18;
+                        this.fpArmGroup.position.set(0.11 + k * 0.22, -0.12 - k * 0.44, -0.34);
+                        this.fpArmGroup.rotation.set(1.18 * (1 - k), -0.15, 0.36 * (1 - k));
+                        drinkOverlay.style.opacity = ((1 - k) * 0.35).toFixed(2);
+                    }
+
+                    if (this.drinkingTimer <= 0) {
+                        this.fpArmGroup.visible = false;
+                        capMesh.visible = true;
+                        liquidMesh.scale.y = 1.0;
+                        liquidMesh.position.y = 0.0;
+                        drinkOverlay.style.opacity = '0';
+                    }
+                } else {
+                    this.fpArmGroup.visible = false;
+                    drinkOverlay.style.opacity = '0';
+                }
 
                 // Flashlight Battery & Low-Battery Flicker
                 if (this.flashlightOn && this.battery > 0 && !isDowned) {
@@ -2677,6 +3341,7 @@
                     me.pitch = this.pitch;
                     me.flashlight = this.flashlightOn;
                     me.sprinting = sprinting;
+                    me.drinking = this.drinkingTimer > 0;
                     me.status = this.status;
                 }
             }
@@ -2899,10 +3564,26 @@
                         av.userData.walkPhase += dt * (p.sprinting ? 14 : 9);
                         av.userData.legL.rotation.x = Math.sin(av.userData.walkPhase) * 0.5;
                         av.userData.legR.rotation.x = -Math.sin(av.userData.walkPhase) * 0.5;
+                        if (av.userData.armL) av.userData.armL.shoulderPivot.rotation.x = -Math.sin(av.userData.walkPhase) * 0.42;
                     } else {
                         av.userData.legL.rotation.x = 0;
                         av.userData.legR.rotation.x = 0;
+                        if (av.userData.armL) av.userData.armL.shoulderPivot.rotation.x = 0;
                     }
+
+                    // Third-person Almond Water drinking arm pose
+                    if (av.userData.armR) {
+                        if (p.drinking && p.status === 'alive') {
+                            av.userData.armR.shoulderPivot.rotation.set(-1.35, 0, -0.25);
+                            av.userData.armR.elbowPivot.rotation.set(-1.15, 0, 0);
+                            if (av.userData.handBottle) av.userData.handBottle.visible = true;
+                        } else {
+                            av.userData.armR.shoulderPivot.rotation.set(speed > 0.2 ? Math.sin(av.userData.walkPhase) * 0.42 : 0, 0, 0);
+                            av.userData.armR.elbowPivot.rotation.set(0, 0, 0);
+                            if (av.userData.handBottle) av.userData.handBottle.visible = false;
+                        }
+                    }
+
                     if (av.userData.cone) {
                         av.userData.cone.visible = !!p.flashlight && p.status === 'alive';
                     }
@@ -2913,7 +3594,7 @@
                 if (this.mode !== 'HOST') return;
                 const players = Array.from(this.playersState.entries()).map(([id, p]) => ({
                     id, name: p.name, x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch,
-                    flashlight: p.flashlight, sprinting: p.sprinting, status: p.status
+                    flashlight: p.flashlight, sprinting: p.sprinting, drinking: !!p.drinking, status: p.status
                 }));
                 this.broadcast({
                     type: 'state',
@@ -3319,6 +4000,7 @@
                                 pitch: this.pitch,
                                 flashlight: this.flashlightOn,
                                 sprinting: me ? me.sprinting : false,
+                                drinking: this.drinkingTimer > 0,
                                 escaped: this.status === 'escaped'
                             });
                         }
