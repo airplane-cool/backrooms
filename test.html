@@ -1,1 +1,1873 @@
 <p>testing only</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE BACKROOMS — Enhanced Lore & Co-Op Chaos Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #040302;
+            color: #e8dca8;
+            font-family: 'Courier New', monospace;
+        }
+
+        #game-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            z-index: 1;
+            transition: filter 0.04s linear;
+        }
+
+        #vhs-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+            background:
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%),
+                radial-gradient(circle at center, transparent 52%, rgba(0, 0, 0, 0.85) 100%);
+            background-size: 100% 4px, 100% 100%;
+        }
+
+        #vhs-overlay.vhs-reduced {
+            background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.72) 100%);
+        }
+
+        #vhs-overlay.vhs-off {
+            display: none;
+        }
+
+        body.cam-nightvision #game-canvas {
+            filter: sepia(100%) hue-rotate(75deg) saturate(260%) brightness(1.25) contrast(1.25);
+        }
+        body.cam-sepia #game-canvas {
+            filter: sepia(85%) contrast(1.18) brightness(0.95);
+        }
+        body.cam-noir #game-canvas {
+            filter: grayscale(100%) contrast(1.35) brightness(0.95);
+        }
+
+        #dread-glitch {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 11;
+            opacity: 0;
+            box-shadow: inset 16px 0 38px rgba(255, 0, 40, 0.45), inset -16px 0 38px rgba(0, 255, 255, 0.4);
+            transition: opacity 0.1s ease;
+        }
+
+        #danger-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 12;
+            opacity: 0;
+            background: radial-gradient(circle at center, transparent 28%, rgba(165, 8, 8, 0.88) 100%);
+            transition: opacity 0.12s ease;
+        }
+
+        #drink-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 13;
+            opacity: 0;
+            background: radial-gradient(circle at center, transparent 35%, rgba(52, 211, 153, 0.42) 100%);
+            transition: opacity 0.15s ease;
+        }
+
+        #jumpscare-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            display: none;
+            overflow: hidden;
+            background: rgba(15, 0, 0, 0.85);
+        }
+
+        #jumpscare-vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 15%, rgba(130, 0, 0, 0.78) 55%, rgba(0, 0, 0, 0.98) 100%);
+            animation: slamVignette 0.09s infinite alternate;
+        }
+
+        @keyframes slamVignette {
+            0% { transform: scale(1.12); opacity: 0.75; }
+            100% { transform: scale(0.94); opacity: 1; }
+        }
+
+        #jumpscare-hud {
+            position: absolute;
+            inset: 0;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #ff2a2a;
+            font-weight: bold;
+            text-shadow: 4px 0 rgba(0, 255, 255, 0.85), -4px 0 rgba(255, 0, 0, 0.9);
+            animation: hudShake 0.05s infinite;
+        }
+
+        @keyframes hudShake {
+            0% { transform: translate(0, 0) skewX(0deg); }
+            25% { transform: translate(-8px, 5px) skewX(-7deg); }
+            50% { transform: translate(9px, -6px) skewX(9deg); }
+            75% { transform: translate(-5px, -4px) skewX(-5deg); }
+            100% { transform: translate(6px, 7px) skewX(4deg); }
+        }
+
+        .vhs-text {
+            text-shadow: 2px 0 rgba(255, 0, 0, 0.45), -2px 0 rgba(0, 255, 255, 0.45), 0 0 8px rgba(230, 220, 160, 0.45);
+        }
+
+        .rec-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            box-shadow: 0 0 10px #ef4444;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.15; }
+        }
+
+        .vhs-btn {
+            background: linear-gradient(180deg, #2b271c 0%, #1a1710 100%);
+            border: 1px solid #8a7f56;
+            color: #f3ecc8;
+            padding: 8px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .vhs-btn:hover:not(:disabled) {
+            background: linear-gradient(180deg, #3f3825 0%, #262216 100%);
+            border-color: #d8c882;
+            box-shadow: 0 0 12px rgba(216, 200, 130, 0.35);
+        }
+
+        .vhs-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .vhs-btn-primary {
+            background: linear-gradient(180deg, #6b5c23 0%, #443a14 100%);
+            border-color: #e2ce79;
+        }
+
+        .vhs-btn-danger {
+            background: linear-gradient(180deg, #4a1515 0%, #290a0a 100%);
+            border-color: #b91c1c;
+            color: #fecaca;
+        }
+
+        .vhs-tab {
+            background: #14120c;
+            border: 1px solid #4a432c;
+            color: #a89f79;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .vhs-tab.active {
+            background: #332d1b;
+            border-color: #e2ce79;
+            color: #f7efc8;
+        }
+
+        .vhs-input {
+            background: rgba(15, 14, 10, 0.9);
+            border: 1px solid #6e6544;
+            color: #f5f0d6;
+            padding: 8px 12px;
+            border-radius: 4px;
+            outline: none;
+            font-family: 'Courier New', monospace;
+        }
+
+        input[type="range"].vhs-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: #2b271c;
+            border: 1px solid #6e6544;
+            border-radius: 3px;
+        }
+
+        input[type="range"].vhs-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 2px;
+            background: #e2ce79;
+            cursor: pointer;
+        }
+
+        #crosshair {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            margin: -3px 0 0 -3px;
+            border-radius: 50%;
+            background: rgba(255, 250, 220, 0.7);
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+            pointer-events: none;
+            z-index: 15;
+            display: none;
+        }
+
+        .level-card {
+            border: 1px solid #4a432c;
+            background: rgba(14, 13, 9, 0.9);
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+        .level-card:hover {
+            border-color: #b5a66e;
+            background: rgba(32, 29, 19, 0.95);
+        }
+        .level-card.selected {
+            border-color: #e2ce79;
+            background: rgba(54, 47, 25, 0.95);
+            box-shadow: 0 0 12px rgba(226, 206, 121, 0.25);
+        }
+
+        .voice-pulse {
+            animation: voiceRing 0.6s infinite alternate;
+        }
+        @keyframes voiceRing {
+            0% { box-shadow: 0 0 4px #34d399; }
+            100% { box-shadow: 0 0 16px #34d399; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- VHS & Dread Overlays -->
+    <div id="vhs-overlay"></div>
+    <div id="dread-glitch"></div>
+    <div id="danger-overlay"></div>
+    <div id="drink-overlay"></div>
+    <div id="crosshair"></div>
+
+    <!-- Live FPS & Peers Counter -->
+    <div id="fps-counter" class="fixed top-2 right-2 z-30 bg-black/70 border border-[#5e5536] px-2.5 py-1 rounded text-[11px] text-[#e8dca8] pointer-events-none hidden">
+        FPS: -- | PEERS: 0
+    </div>
+
+    <!-- Jumpscare Overlay -->
+    <div id="jumpscare-overlay">
+        <div id="jumpscare-vignette"></div>
+        <div id="jumpscare-hud">
+            <div class="flex justify-between items-start text-xl sm:text-3xl tracking-widest">
+                <div><span class="rec-dot"></span> REC ● // SIGNAL LOST</div>
+                <div id="js-err-code">ERR_ENTITY_0x66</div>
+            </div>
+            <div class="text-center text-3xl sm:text-5xl tracking-[0.22em]" id="js-center-text">IT HEARD YOU ON V</div>
+            <div class="flex justify-between text-base sm:text-xl tracking-widest">
+                <div>TRACKING: CORRUPT</div>
+                <div>TAPE DAMAGE // 99%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- LOBBY / START SCREEN OVERLAY                              -->
+    <!-- ========================================================= -->
+    <div id="lobby-screen" class="fixed inset-0 z-30 flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 overflow-y-auto">
+        <div class="w-full max-w-3xl bg-[#14120c]/95 border border-[#756b47] rounded-lg p-5 sm:p-6 shadow-2xl my-auto">
+            <!-- Header -->
+            <div class="flex flex-wrap items-center justify-between border-b border-[#4a432c] pb-3 mb-4 gap-2">
+                <div>
+                    <div class="flex items-center gap-2 text-xs text-red-400 tracking-widest mb-1">
+                        <span class="rec-dot"></span> M.E.G. ARCHIVE // <span id="lobby-selected-lvl-badge">LEVEL 0</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-bold vhs-text text-[#f2e7b1] tracking-wider">THE BACKROOMS</h1>
+                    <p class="text-[11px] text-[#a89f79] mt-0.5">DARK ATMOSPHERE • V-KEY PROXIMITY VOICE • CO-OP CHAOS</p>
+                </div>
+                <div class="text-right text-[11px] text-[#8f8663] bg-[#0e0d09] border border-[#3b3523] px-3 py-2 rounded">
+                    <div>ESCAPES: <span id="stat-escapes" class="text-[#e2ce79] font-bold">0</span></div>
+                    <div>LEVELS: <span id="stat-unlocked" class="text-[#e2ce79] font-bold">12 / 12</span></div>
+                    <div>RELICS FOUND: <span id="stat-almond" class="text-purple-400 font-bold">0</span></div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="grid grid-cols-3 gap-2 mb-4">
+                <button class="vhs-tab active" data-tab="tab-expedition">1. Expedition & Voice</button>
+                <button class="vhs-tab" data-tab="tab-levels">2. Lore Levels (12)</button>
+                <button class="vhs-tab" data-tab="tab-customize">3. Hazmat & Chaos Gear</button>
+            </div>
+
+            <!-- TAB 1: EXPEDITION -->
+            <div id="tab-expedition" class="tab-content space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-[#b8ae85] mb-1">Explorer Callsign</label>
+                        <input id="player-name-input" type="text" maxlength="16" value="Explorer" class="vhs-input w-full text-sm" placeholder="Enter your name...">
+                    </div>
+                    <div class="bg-[#0e0d09] border border-[#4a432c] rounded p-2.5 flex flex-col justify-center">
+                        <div class="text-[10px] text-[#9c926d] uppercase">Selected Destination</div>
+                        <div id="exp-level-summary" class="text-xs font-bold text-[#f2e7b1] mt-0.5">Level 0: "The Lobby" (Class 1)</div>
+                        <div id="exp-perk-summary" class="text-[10px] text-emerald-400 mt-0.5">Voice: Hold [V] for Proximity Mic</div>
+                    </div>
+                </div>
+
+                <!-- Mic Permission Test -->
+                <div class="bg-[#0e0d09] border border-[#4a432c] rounded p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                        <span class="text-[#e2ce79] font-bold">PROXIMITY VOICE CHAT ([V] KEY):</span>
+                        <span id="mic-status-text" class="text-[#a89f79]">Click "Enable Mic" for 3D spatial voice</span>
+                    </div>
+                    <button id="btn-enable-mic" class="vhs-btn text-[11px] py-1 px-3">Enable Mic</button>
+                </div>
+
+                <!-- Mode Selection -->
+                <div id="lobby-menu-view" class="space-y-3 pt-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button id="btn-solo-mode" class="vhs-btn vhs-btn-primary py-3 text-xs font-bold">Play Solo</button>
+                        <button id="btn-host-mode" class="vhs-btn py-3 text-xs font-bold">Host Co-Op</button>
+                        <button id="btn-join-mode" class="vhs-btn py-3 text-xs font-bold">Join Co-Op</button>
+                    </div>
+
+                    <div id="join-panel" class="hidden pt-2.5 border-t border-[#3b3523] space-y-2">
+                        <label class="block text-[11px] uppercase tracking-wider text-[#b8ae85]">Enter Host Room Code</label>
+                        <div class="flex gap-2">
+                            <input id="join-code-input" type="text" maxlength="24" class="vhs-input flex-1 uppercase text-sm" placeholder="BACKROOMS-XXXX">
+                            <button id="btn-connect-room" class="vhs-btn vhs-btn-primary text-xs">Connect</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Lobby Room View -->
+                <div id="lobby-room-view" class="hidden space-y-3">
+                    <div class="bg-[#0e0d09] border border-[#4a432c] rounded p-3 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="text-[10px] text-[#9c926d] uppercase">Room Code</div>
+                            <div id="room-code-display" class="text-lg font-bold vhs-text text-[#f5e79e] tracking-widest">GENERATING...</div>
+                        </div>
+                        <button id="btn-copy-code" class="vhs-btn text-[11px] py-1.5 px-3">Copy Code</button>
+                    </div>
+
+                    <div class="bg-[#0e0d09] border border-[#4a432c] rounded p-3">
+                        <div class="text-[11px] text-[#9c926d] uppercase mb-1.5 flex justify-between">
+                            <span>Connected Explorers</span>
+                            <span id="lobby-player-count">1</span>
+                        </div>
+                        <ul id="lobby-player-list" class="space-y-1 text-xs text-[#e8dfba]"></ul>
+                    </div>
+
+                    <div class="flex gap-2 pt-1">
+                        <button id="btn-start-match" class="vhs-btn vhs-btn-primary flex-1 py-2.5 text-xs font-bold">Start Expedition</button>
+                        <button id="btn-leave-lobby" class="vhs-btn py-2.5 px-4 text-xs">Back</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: 12 LORE LEVELS -->
+            <div id="tab-levels" class="tab-content hidden space-y-3">
+                <div class="text-xs text-[#b8ae85]">
+                    All 12 Backrooms levels unlocked! Darker atmosphere, thicker fog, and cursed *Isaac*-style relics hidden in every floor.
+                </div>
+                <div id="levels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- TAB 3: CUSTOMIZE -->
+            <div id="tab-customize" class="tab-content hidden space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-[#b8ae85] mb-1.5">Hazmat Suit Color</label>
+                        <div id="suit-color-options" class="grid grid-cols-3 gap-1.5"></div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-[#b8ae85] mb-1.5">Camcorder Filter</label>
+                        <div class="grid grid-cols-2 gap-1.5" id="cam-filter-options">
+                            <button type="button" data-filter="normal" class="vhs-btn text-[10px] py-1.5 filter-btn border-[#e2ce79]">Standard VHS</button>
+                            <button type="button" data-filter="nightvision" class="vhs-btn text-[10px] py-1.5 filter-btn">Night Vision</button>
+                            <button type="button" data-filter="sepia" class="vhs-btn text-[10px] py-1.5 filter-btn">1989 Found Tape</button>
+                            <button type="button" data-filter="noir" class="vhs-btn text-[10px] py-1.5 filter-btn">B&W CCTV</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-[#0e0d09] border border-[#4a432c] rounded p-3 space-y-1">
+                    <div class="text-[#e2ce79] font-bold uppercase">Co-Op Chaos & Cursed Relics Guide:</div>
+                    <div class="text-[11px] text-[#b8ae85]">• <span class="text-white font-bold">[V] Hold:</span> Spatial Proximity Voice Chat (louder monsters hear you!)</div>
+                    <div class="text-[11px] text-[#b8ae85]">• <span class="text-white font-bold">[G] Press:</span> Shove nearby friend (sends them flying into dark rooms)</div>
+                    <div class="text-[11px] text-[#b8ae85]">• <span class="text-white font-bold">[Q] Press:</span> Activate equipped Cursed Relic (Tether, Position Swap, Screaming Cushion, Sugar Rush)</div>
+                </div>
+            </div>
+
+            <!-- Volume & Test Jumpscare -->
+            <div class="mt-4 pt-3 border-t border-[#332e1e] flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 flex-1 min-w-[160px]">
+                    <span class="text-[11px] text-[#a89f79] uppercase">Volume</span>
+                    <input id="lobby-volume-slider" type="range" min="0" max="100" value="80" class="vhs-slider flex-1">
+                    <span id="lobby-volume-val" class="text-[11px] text-[#e2d6a3] w-8 text-right">80%</span>
+                </div>
+                <button id="btn-lobby-test-scare" class="vhs-btn vhs-btn-danger text-[11px] py-1.5 px-3">
+                    Test Jumpscare
+                </button>
+            </div>
+
+            <div id="lobby-status" class="mt-2 text-xs text-center text-[#d1c58e] min-h-[16px]"></div>
+
+            <!-- Controls Hint -->
+            <div class="mt-2 pt-2 border-t border-[#332e1e] grid grid-cols-3 sm:grid-cols-6 gap-2 text-[10px] text-[#8f8663] text-center">
+                <div><span class="text-[#e2d6a3]">WASD</span> Move</div>
+                <div><span class="text-[#e2d6a3]">MOUSE/ARROWS</span> Look</div>
+                <div><span class="text-[#e2d6a3]">V (HOLD)</span> Voice Chat</div>
+                <div><span class="text-[#e2d6a3]">G</span> Shove Friend</div>
+                <div><span class="text-[#e2d6a3]">Q</span> Cursed Relic</div>
+                <div><span class="text-[#e2d6a3]">F / E</span> Light / Grab</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- IN-GAME VHS HUD                                           -->
+    <!-- ========================================================= -->
+    <div id="hud" class="fixed inset-0 z-20 pointer-events-none hidden p-4 sm:p-6 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-4">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2 text-base sm:text-lg font-bold vhs-text tracking-widest">
+                    <span class="rec-dot"></span> REC
+                    <span id="hud-level-tag" class="text-[#e2ce79]">[LVL 0]</span>
+                    <span id="hud-timestamp" class="ml-1 text-[#d6cca0] text-sm">1998-07-14 03:14:00</span>
+                </div>
+                <div id="hud-level-subtitle" class="text-xs text-[#b8ae85] tracking-wider">"THE LOBBY" // CLASS 1</div>
+                <div class="text-sm font-bold vhs-text text-[#f2e28c] tracking-wider">
+                    FUSES: <span id="hud-fuses">0 / 4</span>
+                    <span id="hud-exit-status" class="ml-2 text-xs text-red-400">[EXIT LOCKED]</span>
+                </div>
+                <div id="hud-relic-display" class="text-xs font-bold text-purple-300 tracking-wider">
+                    RELIC [Q]: NONE (Explore dark rooms for pedestals)
+                </div>
+            </div>
+
+            <div class="space-y-2 text-right">
+                <div id="hud-players" class="bg-black/60 border border-[#5e5536]/60 rounded px-3 py-2 text-xs space-y-1 min-w-[160px] text-left"></div>
+                <div id="hud-voice-indicator" class="inline-block bg-black/75 border border-[#5e5536] px-3 py-1 rounded text-xs text-[#a89f79]">
+                    MIC: MUTED (Hold [V] to Talk)
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col items-center justify-center gap-2">
+            <div id="hud-downed-banner" class="hidden bg-red-950/85 border border-red-500 px-5 py-2 rounded text-center">
+                <div class="text-lg font-bold vhs-text text-red-200 tracking-widest">YOU ARE DOWNED (GHOST VOICE ACTIVE)</div>
+                <div class="text-xs text-red-300">Crawl to safety — Wait for a teammate to hold [E] to revive you</div>
+            </div>
+            <div id="hud-prompt" class="hidden bg-black/80 border border-[#b5a66e] px-4 py-1.5 rounded text-xs sm:text-sm text-[#f7efc8]">
+                Press [E] to Pick Up
+            </div>
+        </div>
+
+        <div class="flex items-end justify-between gap-4">
+            <div class="w-64 sm:w-80 pointer-events-auto">
+                <div id="chat-messages" class="space-y-1 text-xs mb-2 max-h-32 overflow-hidden flex flex-col justify-end"></div>
+                <div id="chat-input-wrap" class="hidden">
+                    <input id="chat-input" type="text" maxlength="100" class="vhs-input w-full text-xs py-1.5" placeholder="Type message and press Enter...">
+                </div>
+            </div>
+
+            <div class="w-48 sm:w-60 bg-black/65 border border-[#5e5536]/60 rounded p-2.5 space-y-2 text-[11px]">
+                <div>
+                    <div class="flex justify-between text-[#d9cfa3] mb-0.5"><span>STAMINA</span><span id="val-stamina">100%</span></div>
+                    <div class="w-full h-1.5 bg-stone-800 rounded overflow-hidden">
+                        <div id="bar-stamina" class="h-full bg-amber-300" style="width:100%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-[#d9cfa3] mb-0.5"><span>FLASHLIGHT [F]</span><span id="val-battery">100%</span></div>
+                    <div class="w-full h-1.5 bg-stone-800 rounded overflow-hidden">
+                        <div id="bar-battery" class="h-full bg-cyan-300" style="width:100%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-[#d9cfa3] mb-0.5"><span>SANITY</span><span id="val-sanity">100%</span></div>
+                    <div class="w-full h-1.5 bg-stone-800 rounded overflow-hidden">
+                        <div id="bar-sanity" class="h-full bg-emerald-400" style="width:100%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PAUSE MENU OVERLAY (ESC)                                  -->
+    <!-- ========================================================= -->
+    <div id="pause-menu" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md bg-[#14120c] border border-[#756b47] rounded-lg p-6 space-y-4 text-center">
+            <h2 class="text-2xl font-bold vhs-text text-[#f2e7b1]">EXPEDITION PAUSED</h2>
+            <p class="text-xs text-[#a89f79]">Click canvas to lock mouse look. Hold [V] for Proximity Voice Chat.</p>
+            <div class="space-y-2">
+                <button id="btn-resume" class="vhs-btn vhs-btn-primary w-full py-2.5 text-xs font-bold">Resume Expedition</button>
+                <button id="btn-quit-lobby" class="vhs-btn vhs-btn-danger w-full py-2.5 text-xs font-bold">Return to Lobby</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- GAME ENGINE SCRIPT                                        -->
+    <!-- ========================================================= -->
+    <script>
+    (() => {
+        // ==========================================
+        // 1. 12 DARK & ATMOSPHERIC LORE LEVELS
+        // ==========================================
+        const LORE_LEVELS = [
+            { id: 0, name: 'Level 0: "The Lobby"', class: 'Class 1', wallColor: 0x8f8246, floorColor: 0x4a4223, ceilColor: 0x2b281a, fogColor: 0x090804, fogDensity: 0.085, lightColor: 0xfff0b5, entities: 1, fuses: 4 },
+            { id: 1, name: 'Level 1: "Habitable Zone"', class: 'Class 1', wallColor: 0x4e5257, floorColor: 0x2c2f33, ceilColor: 0x1a1c1f, fogColor: 0x060708, fogDensity: 0.09, lightColor: 0xdbeafe, entities: 2, fuses: 4 },
+            { id: 2, name: 'Level 2: "Pipe Dreams"', class: 'Class 2', wallColor: 0x3b3532, floorColor: 0x211d1b, ceilColor: 0x141110, fogColor: 0x070403, fogDensity: 0.105, lightColor: 0xffedd5, entities: 2, fuses: 5 },
+            { id: 3, name: 'Level 3: "Electrical Station"', class: 'Class 4', wallColor: 0x4a3b2c, floorColor: 0x241d16, ceilColor: 0x120e0b, fogColor: 0x080502, fogDensity: 0.11, lightColor: 0xfef08a, entities: 3, fuses: 5 },
+            { id: 4, name: 'Level 4: "Abandoned Office"', class: 'Class 0', wallColor: 0x6b7280, floorColor: 0x374151, ceilColor: 0x1f2937, fogColor: 0x05070a, fogDensity: 0.085, lightColor: 0xe0f2fe, entities: 2, fuses: 4 },
+            { id: 5, name: 'Level 5: "Terror Hotel"', class: 'Class 5', wallColor: 0x5c1d24, floorColor: 0x2e0d11, ceilColor: 0x1a0608, fogColor: 0x0a0203, fogDensity: 0.115, lightColor: 0xfecdd3, entities: 3, fuses: 5 },
+            { id: 6, name: 'Level 6: "Lights Out"', class: 'Class 5 (PITCH BLACK)', wallColor: 0x141414, floorColor: 0x0a0a0a, ceilColor: 0x050505, fogColor: 0x010101, fogDensity: 0.15, lightColor: 0x333333, entities: 3, fuses: 5 },
+            { id: 7, name: 'Level 7: "Thalassophobia"', class: 'Class 4', wallColor: 0x1e3a5f, floorColor: 0x0f2537, ceilColor: 0x081420, fogColor: 0x020810, fogDensity: 0.105, lightColor: 0x7dd3fc, entities: 3, fuses: 5 },
+            { id: 37, name: 'Level 37: "The Poolrooms"', class: 'Class 1', wallColor: 0x5eead4, floorColor: 0x0d9488, ceilColor: 0x115e59, fogColor: 0x031716, fogDensity: 0.08, lightColor: 0xccfbf1, entities: 2, fuses: 4 },
+            { id: 94, name: 'Level 94: "Motion"', class: 'Class 4', wallColor: 0x4d7c0f, floorColor: 0x365314, ceilColor: 0x1a2e05, fogColor: 0x050a02, fogDensity: 0.095, lightColor: 0xecfccb, entities: 3, fuses: 5 },
+            { id: 99, name: 'Level Fun: "=)"', class: 'Class 5 (PARTYGOERS)', wallColor: 0xb45309, floorColor: 0x7e22ce, ceilColor: 0xbe123c, fogColor: 0x0f0314, fogDensity: 0.10, lightColor: 0xfef08a, entities: 4, fuses: 6 },
+            { id: 999, name: 'The End: "Library"', class: 'Class 5 (FINALE)', wallColor: 0x451a03, floorColor: 0x290f02, ceilColor: 0x140701, fogColor: 0x050200, fogDensity: 0.12, lightColor: 0xfde68a, entities: 4, fuses: 6 }
+        ];
+
+        const SUIT_COLORS = [
+            { name: 'Hazmat Yellow', hex: 0xd9b310, css: '#d9b310' },
+            { name: 'Bio Orange', hex: 0xea580c, css: '#ea580c' },
+            { name: 'M.E.G. Olive', hex: 0x4d7c0f, css: '#4d7c0f' },
+            { name: 'Void Black', hex: 0x27272a, css: '#27272a' },
+            { name: 'Crimson Red', hex: 0xb91c1c, css: '#b91c1c' },
+            { name: 'Cyan Recon', hex: 0x0284c7, css: '#0284c7' }
+        ];
+
+        // Cursed Isaac-style Co-op Relics
+        const CURSED_RELICS = [
+            { id: 'tether', name: 'Binding Tether', desc: 'Tethers you to the nearest friend for 12s! Drag them around!' },
+            { id: 'swapper', name: 'Chaos Swapper', desc: 'Instantly swaps your position with a random friend!' },
+            { id: 'cushion', name: 'Screaming Cushion', desc: 'Drops a loud cursed horn that lures all monsters to that spot!' },
+            { id: 'sugar', name: 'Almond Sugar Rush', desc: '2x Speed + infinite stamina for 10s (and chaotic screen shake)!' }
+        ];
+
+        // ==========================================
+        // 2. STATE & PERSISTENCE
+        // ==========================================
+        const state = {
+            selectedLevel: LORE_LEVELS[0],
+            suitColor: SUIT_COLORS[0],
+            camFilter: 'normal',
+            volume: 0.8,
+            inGame: false,
+            paused: false,
+            isHost: true,
+            roomCode: '',
+            playerName: 'Explorer',
+            stats: { escapes: 0, relics: 0 },
+            // Player stats
+            pos: new THREE.Vector3(0, 1.65, 0),
+            vel: new THREE.Vector3(0, 0, 0),
+            yaw: 0,
+            pitch: 0,
+            stamina: 100,
+            battery: 100,
+            sanity: 100,
+            flashlightOn: true,
+            downed: false,
+            fusesCollected: 0,
+            equippedRelic: null,
+            tetherTargetId: null,
+            tetherTimer: 0,
+            sugarTimer: 0,
+            // Voice chat
+            micStream: null,
+            micEnabled: false,
+            isTalking: false
+        };
+
+        try {
+            const saved = JSON.parse(localStorage.getItem('backrooms_chaos_save') || '{}');
+            if (saved.escapes) state.stats.escapes = saved.escapes;
+            if (saved.relics) state.stats.relics = saved.relics;
+        } catch (e) {}
+
+        function saveProgress() {
+            try {
+                localStorage.setItem('backrooms_chaos_save', JSON.stringify(state.stats));
+            } catch (e) {}
+            document.getElementById('stat-escapes').textContent = state.stats.escapes;
+            document.getElementById('stat-almond').textContent = state.stats.relics;
+        }
+        saveProgress();
+
+        // ==========================================
+        // 3. PROCEDURAL WEB AUDIO (HORROR + PROXIMITY)
+        // ==========================================
+        let audioCtx = null;
+        let humGain = null;
+
+        function initAudio() {
+            if (audioCtx) {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                return;
+            }
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+            // Eerie fluorescent + sub-bass drone
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            humGain = audioCtx.createGain();
+            osc1.type = 'sawtooth';
+            osc1.frequency.value = 58; // 60Hz hum
+            osc2.type = 'sine';
+            osc2.frequency.value = 42; // Sub-bass dread
+            humGain.gain.value = 0.025 * state.volume;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 140;
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(humGain);
+            humGain.connect(audioCtx.destination);
+            osc1.start();
+            osc2.start();
+        }
+
+        function playSFX(type) {
+            if (!audioCtx) initAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'pickup') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(420, now);
+                osc.frequency.exponentialRampToValueAtTime(840, now + 0.14);
+                gain.gain.setValueAtTime(0.15 * state.volume, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.start(now);
+                osc.stop(now + 0.16);
+            } else if (type === 'shove') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(45, now + 0.18);
+                gain.gain.setValueAtTime(0.35 * state.volume, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                osc.start(now);
+                osc.stop(now + 0.21);
+            } else if (type === 'cushion') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.linearRampToValueAtTime(95, now + 0.45);
+                osc.frequency.linearRampToValueAtTime(140, now + 0.7);
+                gain.gain.setValueAtTime(0.35 * state.volume, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+                osc.start(now);
+                osc.stop(now + 0.76);
+            } else if (type === 'jumpscare') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(110, now);
+                osc.frequency.linearRampToValueAtTime(680, now + 0.12);
+                osc.frequency.linearRampToValueAtTime(75, now + 0.7);
+                gain.gain.setValueAtTime(0.5 * state.volume, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+                osc.start(now);
+                osc.stop(now + 0.76);
+            }
+        }
+
+        // ==========================================
+        // 4. V-KEY SPATIAL PROXIMITY VOICE CHAT
+        // ==========================================
+        const remoteVoiceNodes = {}; // peerId -> { panner, filter, gain, audioEl }
+
+        async function enableMicrophone() {
+            initAudio();
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                state.micStream = stream;
+                // Mute mic track by default until V is held
+                stream.getAudioTracks().forEach(t => t.enabled = false);
+                state.micEnabled = true;
+                document.getElementById('mic-status-text').textContent = 'READY! Hold [V] in-game to transmit';
+                document.getElementById('mic-status-text').className = 'text-emerald-400 font-bold';
+                document.getElementById('btn-enable-mic').textContent = 'Mic Ready';
+
+                // Call any already connected peers
+                Object.keys(peers).forEach(pid => {
+                    if (peer && state.micStream) {
+                        const call = peer.call(pid, state.micStream);
+                        setupIncomingCall(call);
+                    }
+                });
+            } catch (err) {
+                document.getElementById('mic-status-text').textContent = 'Mic blocked or unavailable (Text chat still works!)';
+                document.getElementById('mic-status-text').className = 'text-red-400';
+            }
+        }
+
+        function setTalking(active) {
+            if (state.isTalking === active) return;
+            state.isTalking = active;
+            if (state.micStream) {
+                state.micStream.getAudioTracks().forEach(t => t.enabled = active);
+            }
+            const ind = document.getElementById('hud-voice-indicator');
+            if (active) {
+                ind.textContent = state.micEnabled ? '🎙️ TRANSMITTING [V] (PROXIMITY)' : '🎙️ [V] PRESSED (Enable Mic in Lobby)';
+                ind.className = 'inline-block bg-emerald-950/90 border border-emerald-400 px-3 py-1 rounded text-xs text-emerald-200 font-bold voice-pulse';
+            } else {
+                ind.textContent = 'MIC: MUTED (Hold [V] to Talk)';
+                ind.className = 'inline-block bg-black/75 border border-[#5e5536] px-3 py-1 rounded text-xs text-[#a89f79]';
+            }
+        }
+
+        function setupIncomingCall(call) {
+            call.on('stream', remoteStream => {
+                initAudio();
+                // Create hidden audio element to trigger Chrome WebRTC playback
+                const audioEl = new Audio();
+                audioEl.srcObject = remoteStream;
+                audioEl.muted = true;
+                audioEl.play().catch(() => {});
+
+                const source = audioCtx.createMediaStreamSource(remoteStream);
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 18000;
+
+                const panner = audioCtx.createPanner();
+                panner.panningModel = 'HRTF';
+                panner.distanceModel = 'inverse';
+                panner.refDistance = 2.5;
+                panner.maxDistance = 32;
+                panner.rolloffFactor = 1.6;
+
+                const gain = audioCtx.createGain();
+                gain.gain.value = 1.2 * state.volume;
+
+                source.connect(filter);
+                filter.connect(panner);
+                panner.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                remoteVoiceNodes[call.peer] = { panner, filter, gain, audioEl };
+            });
+        }
+
+        function updateSpatialVoice() {
+            if (!audioCtx) return;
+            const listener = audioCtx.listener;
+            const forwardX = -Math.sin(state.yaw);
+            const forwardZ = -Math.cos(state.yaw);
+
+            if (listener.positionX) {
+                listener.positionX.value = state.pos.x;
+                listener.positionY.value = state.pos.y;
+                listener.positionZ.value = state.pos.z;
+                listener.forwardX.value = forwardX;
+                listener.forwardY.value = 0;
+                listener.forwardZ.value = forwardZ;
+                listener.upX.value = 0;
+                listener.upY.value = 1;
+                listener.upZ.value = 0;
+            }
+
+            Object.keys(remoteVoiceNodes).forEach(pid => {
+                const pData = remotePlayers[pid];
+                const node = remoteVoiceNodes[pid];
+                if (!pData || !node) return;
+
+                if (node.panner.positionX) {
+                    node.panner.positionX.value = pData.x;
+                    node.panner.positionY.value = 1.6;
+                    node.panner.positionZ.value = pData.z;
+                }
+
+                // Wall occlusion muffling & ghost distortion if downed
+                const occluded = isLineBlockedByWall(state.pos.x, state.pos.z, pData.x, pData.z);
+                if (pData.downed) {
+                    node.filter.frequency.value = 480; // Spooky muffled ghost voice
+                } else if (occluded) {
+                    node.filter.frequency.value = 650; // Muffled through Backrooms walls
+                } else {
+                    node.filter.frequency.value = 18000;
+                }
+            });
+        }
+
+        // ==========================================
+        // 5. PEERJS MULTIPLAYER & CO-OP CHAOS
+        // ==========================================
+        let peer = null;
+        const connections = {}; // peerId -> DataConnection
+        const peers = {};       // peerId -> { name, color }
+        const remotePlayers = {}; // peerId -> { x, z, yaw, downed, talking, mesh, nameTag }
+
+        function addChatMessage(sender, text, color = '#e8dca8') {
+            const box = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'chat-msg';
+            div.innerHTML = `<span style="color:${color};font-weight:bold;">[${sender}]:</span> ${text}`;
+            box.appendChild(div);
+            if (box.children.length > 7) box.removeChild(box.firstChild);
+        }
+
+        function broadcastData(payload) {
+            Object.values(connections).forEach(conn => {
+                if (conn.open) conn.send(payload);
+            });
+        }
+
+        function handlePeerData(peerId, data) {
+            if (data.type === 'hello') {
+                peers[peerId] = { name: data.name, color: data.color };
+                updateLobbyPlayerList();
+                if (state.isHost) {
+                    broadcastData({ type: 'sync_lobby', levelId: state.selectedLevel.id, peers });
+                }
+            } else if (data.type === 'sync_lobby') {
+                const lvl = LORE_LEVELS.find(l => l.id === data.levelId);
+                if (lvl) selectLevel(lvl);
+            } else if (data.type === 'start_game') {
+                if (!state.inGame) startExpedition(data.seed);
+            } else if (data.type === 'state') {
+                if (!remotePlayers[peerId]) spawnRemotePlayerMesh(peerId, data.name, data.color);
+                const rp = remotePlayers[peerId];
+                rp.x = data.x;
+                rp.z = data.z;
+                rp.yaw = data.yaw;
+                rp.downed = data.downed;
+                rp.talking = data.talking;
+                rp.mesh.position.set(data.x, data.downed ? 0.4 : 0, data.z);
+                rp.mesh.rotation.y = data.yaw;
+                rp.mesh.rotation.z = data.downed ? Math.PI / 2 : 0;
+            } else if (data.type === 'chat') {
+                addChatMessage(data.name, data.text, '#93c5fd');
+            } else if (data.type === 'shoved') {
+                // You got shoved by a friend!
+                state.vel.x += data.vx;
+                state.vel.z += data.vz;
+                playSFX('shove');
+                addChatMessage('CHAOS', `${data.by} shoved you into the dark!`, '#f87171');
+            } else if (data.type === 'swap_pos') {
+                const oldX = state.pos.x, oldZ = state.pos.z;
+                state.pos.x = data.x;
+                state.pos.z = data.z;
+                if (connections[peerId]) {
+                    connections[peerId].send({ type: 'swap_confirm', x: oldX, z: oldZ });
+                }
+                playSFX('pickup');
+                addChatMessage('RELIC', `${data.by} swapped positions with you!`, '#c084fc');
+            } else if (data.type === 'swap_confirm') {
+                state.pos.x = data.x;
+                state.pos.z = data.z;
+            } else if (data.type === 'lure_entities') {
+                playSFX('cushion');
+                entities.forEach(ent => {
+                    ent.targetX = data.x;
+                    ent.targetZ = data.z;
+                    ent.alertTimer = 10;
+                });
+                addChatMessage('CHAOS', `${data.by} dropped a Screaming Cushion! Monsters are coming!`, '#fbbf24');
+            } else if (data.type === 'fuse_grabbed') {
+                const f = pickups.find(p => p.id === data.id);
+                if (f && !f.collected) {
+                    f.collected = true;
+                    scene.remove(f.mesh);
+                    state.fusesCollected++;
+                    updateHUD();
+                }
+            } else if (data.type === 'revive') {
+                if (state.downed) {
+                    state.downed = false;
+                    state.sanity = 65;
+                    document.getElementById('hud-downed-banner').classList.add('hidden');
+                    addChatMessage('M.E.G.', `${data.by} revived you!`, '#34d399');
+                }
+            }
+        }
+
+        function setupConnection(conn) {
+            connections[conn.peer] = conn;
+            conn.on('open', () => {
+                conn.send({ type: 'hello', name: state.playerName, color: state.suitColor.hex });
+                if (state.micStream && peer) {
+                    const call = peer.call(conn.peer, state.micStream);
+                    setupIncomingCall(call);
+                }
+            });
+            conn.on('data', data => handlePeerData(conn.peer, data));
+            conn.on('close', () => {
+                delete connections[conn.peer];
+                delete peers[conn.peer];
+                if (remotePlayers[conn.peer]) {
+                    scene.remove(remotePlayers[conn.peer].mesh);
+                    delete remotePlayers[conn.peer];
+                }
+                updateLobbyPlayerList();
+            });
+        }
+
+        function initPeer(customId = null) {
+            if (peer) peer.destroy();
+            peer = customId ? new Peer(customId) : new Peer();
+            peer.on('open', id => {
+                state.roomCode = id;
+                document.getElementById('room-code-display').textContent = id;
+                document.getElementById('lobby-status').textContent = 'Connected to M.E.G. Relay.';
+                updateLobbyPlayerList();
+            });
+            peer.on('connection', conn => setupConnection(conn));
+            peer.on('call', call => {
+                call.answer(state.micStream || undefined);
+                setupIncomingCall(call);
+            });
+            peer.on('error', err => {
+                document.getElementById('lobby-status').textContent = 'Relay notice: ' + err.type;
+            });
+        }
+
+        function updateLobbyPlayerList() {
+            const list = document.getElementById('lobby-player-list');
+            list.innerHTML = '';
+            const selfLi = document.createElement('li');
+            selfLi.textContent = `• ${state.playerName} (YOU)`;
+            list.appendChild(selfLi);
+
+            const peerEntries = Object.values(peers);
+            peerEntries.forEach(p => {
+                const li = document.createElement('li');
+                li.textContent = `• ${p.name}`;
+                list.appendChild(li);
+            });
+            document.getElementById('lobby-player-count').textContent = 1 + peerEntries.length;
+        }
+
+        // ==========================================
+        // 6. THREE.JS DARK ENGINE & PROCEDURAL MAZE
+        // ==========================================
+        const canvas = document.getElementById('game-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 45);
+
+        // Flashlight attached to camera
+        const flashlight = new THREE.SpotLight(0xfff5d6, 2.4, 24, Math.PI / 4.2, 0.45, 1.2);
+        flashlight.position.set(0, 0, 0);
+        flashlight.target.position.set(0, 0, -1);
+        camera.add(flashlight);
+        camera.add(flashlight.target);
+        scene.add(camera);
+
+        // Dim creepy ambient light so darkness feels thick
+        const ambientLight = new THREE.AmbientLight(0x181610, 0.45);
+        scene.add(ambientLight);
+
+        const CELL_SIZE = 4;
+        const GRID_SIZE = 21; // Odd number for maze generation
+        let mazeGrid = [];
+        let worldGroup = new THREE.Group();
+        scene.add(worldGroup);
+
+        let flickeringLights = [];
+        let pickups = [];
+        let entities = [];
+        let exitDoorMesh = null;
+
+        function seededRandom(seed) {
+            let s = seed % 2147483647;
+            if (s <= 0) s += 2147483646;
+            return () => (s = (s * 16807) % 2147483647) / 2147483647;
+        }
+
+        function generateDungeon(seed) {
+            // Clear old world
+            while (worldGroup.children.length > 0) worldGroup.remove(worldGroup.children[0]);
+            flickeringLights = [];
+            pickups = [];
+            entities = [];
+
+            const lvl = state.selectedLevel;
+            scene.background = new THREE.Color(lvl.fogColor);
+            scene.fog = new THREE.FogExp2(lvl.fogColor, lvl.fogDensity);
+
+            const rand = seededRandom(seed);
+            mazeGrid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(1));
+
+            // Recursive backtracker + Isaac-style open rooms
+            function carve(cx, cy) {
+                mazeGrid[cy][cx] = 0;
+                const dirs = [[0, -2], [2, 0], [0, 2], [-2, 0]].sort(() => rand() - 0.5);
+                for (const [dx, dy] of dirs) {
+                    const nx = cx + dx, ny = cy + dy;
+                    if (nx > 0 && nx < GRID_SIZE - 1 && ny > 0 && ny < GRID_SIZE - 1 && mazeGrid[ny][nx] === 1) {
+                        mazeGrid[cy + dy / 2][cx + dx / 2] = 0;
+                        carve(nx, ny);
+                    }
+                }
+            }
+            carve(1, 1);
+
+            // Carve 4 larger Isaac-style chambers for chaotic group encounters
+            for (let r = 0; r < 4; r++) {
+                const rx = 3 + Math.floor(rand() * (GRID_SIZE - 7));
+                const ry = 3 + Math.floor(rand() * (GRID_SIZE - 7));
+                for (let y = ry; y < ry + 3; y++) {
+                    for (let x = rx; x < rx + 3; x++) {
+                        mazeGrid[y][x] = 0;
+                    }
+                }
+            }
+
+            const wallMat = new THREE.MeshStandardMaterial({ color: lvl.wallColor, roughness: 0.9 });
+            const floorMat = new THREE.MeshStandardMaterial({ color: lvl.floorColor, roughness: 0.95 });
+            const ceilMat = new THREE.MeshStandardMaterial({ color: lvl.ceilColor, roughness: 0.9 });
+
+            const totalSize = GRID_SIZE * CELL_SIZE;
+            const floor = new THREE.Mesh(new THREE.PlaneGeometry(totalSize, totalSize), floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            worldGroup.add(floor);
+
+            const ceil = new THREE.Mesh(new THREE.PlaneGeometry(totalSize, totalSize), ceilMat);
+            ceil.rotation.x = Math.PI / 2;
+            ceil.position.y = 3.6;
+            worldGroup.add(ceil);
+
+            const wallGeo = new THREE.BoxGeometry(CELL_SIZE, 3.6, CELL_SIZE);
+            const openCells = [];
+
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const wx = (x - Math.floor(GRID_SIZE / 2)) * CELL_SIZE;
+                    const wz = (y - Math.floor(GRID_SIZE / 2)) * CELL_SIZE;
+                    if (mazeGrid[y][x] === 1) {
+                        const wall = new THREE.Mesh(wallGeo, wallMat);
+                        wall.position.set(wx, 1.8, wz);
+                        worldGroup.add(wall);
+                    } else {
+                        openCells.push({ x: wx, z: wz, gx: x, gy: y });
+                        // Sparse flickering fluorescent tubes
+                        if ((x + y) % 5 === 0 && lvl.id !== 6) {
+                            const panel = new THREE.Mesh(
+                                new THREE.BoxGeometry(1.4, 0.08, 0.7),
+                                new THREE.MeshBasicMaterial({ color: lvl.lightColor })
+                            );
+                            panel.position.set(wx, 3.55, wz);
+                            worldGroup.add(panel);
+
+                            if (flickeringLights.length < 10) {
+                                const pLight = new THREE.PointLight(lvl.lightColor, 0.75, 11);
+                                pLight.position.set(wx, 3.2, wz);
+                                worldGroup.add(pLight);
+                                flickeringLights.push({ light: pLight, panel, phase: rand() * 10 });
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Spawn player at first open cell
+            const startCell = openCells[0];
+            state.pos.set(startCell.x, 1.65, startCell.z);
+
+            // Exit Door at farthest cell
+            const exitCell = openCells[openCells.length - 1];
+            exitDoorMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(2.2, 3.0, 0.3),
+                new THREE.MeshStandardMaterial({ color: 0x991b1b, emissive: 0x3f0808 })
+            );
+            exitDoorMesh.position.set(exitCell.x, 1.5, exitCell.z);
+            worldGroup.add(exitDoorMesh);
+
+            // Spawn Fuses, Batteries, Almond Water, and Cursed Isaac Relics
+            const shuffled = openCells.slice(2, -2).sort(() => rand() - 0.5);
+            let idx = 0;
+
+            // Fuses
+            for (let i = 0; i < lvl.fuses; i++) {
+                const c = shuffled[idx++];
+                const mesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.15, 0.15, 0.5, 8),
+                    new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+                );
+                mesh.position.set(c.x, 0.6, c.z);
+                worldGroup.add(mesh);
+                pickups.push({ id: 'fuse_' + i, type: 'fuse', x: c.x, z: c.z, mesh, collected: false });
+            }
+
+            // Batteries & Almond Water
+            for (let i = 0; i < 6; i++) {
+                const c = shuffled[idx++];
+                const isBattery = i % 2 === 0;
+                const mesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.28, 0.35, 0.28),
+                    new THREE.MeshBasicMaterial({ color: isBattery ? 0x38bdf8 : 0x34d399 })
+                );
+                mesh.position.set(c.x, 0.5, c.z);
+                worldGroup.add(mesh);
+                pickups.push({ id: 'sup_' + i, type: isBattery ? 'battery' : 'almond', x: c.x, z: c.z, mesh, collected: false });
+            }
+
+            // Cursed Relics on Pedestals
+            for (let i = 0; i < 4; i++) {
+                const c = shuffled[idx++];
+                const relic = CURSED_RELICS[i % CURSED_RELICS.length];
+                const ped = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.4, 0.5, 0.9, 10),
+                    new THREE.MeshStandardMaterial({ color: 0x27272a })
+                );
+                ped.position.set(c.x, 0.45, c.z);
+                worldGroup.add(ped);
+
+                const orb = new THREE.Mesh(
+                    new THREE.OctahedronGeometry(0.28),
+                    new THREE.MeshBasicMaterial({ color: 0xc084fc })
+                );
+                orb.position.set(c.x, 1.25, c.z);
+                worldGroup.add(orb);
+                pickups.push({ id: 'rel_' + i, type: 'relic', relic, x: c.x, z: c.z, mesh: orb, collected: false });
+            }
+
+            // Spawn Stalker / Mimic Entities
+            for (let i = 0; i < lvl.entities; i++) {
+                const c = shuffled[shuffled.length - 1 - i];
+                const entGroup = new THREE.Group();
+                const body = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.32, 0.22, 2.7, 8),
+                    new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.4 })
+                );
+                body.position.y = 1.35;
+                entGroup.add(body);
+
+                // Glowing eerie eyes
+                const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff1e1e });
+                const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.06), eyeMat);
+                eyeL.position.set(-0.11, 2.35, 0.26);
+                const eyeR = eyeL.clone();
+                eyeR.position.x = 0.11;
+                entGroup.add(eyeL, eyeR);
+
+                entGroup.position.set(c.x, 0, c.z);
+                worldGroup.add(entGroup);
+
+                entities.push({
+                    mesh: entGroup,
+                    x: c.x,
+                    z: c.z,
+                    targetX: c.x,
+                    targetZ: c.z,
+                    alertTimer: 0,
+                    speed: 2.8 + (lvl.id > 5 ? 0.8 : 0)
+                });
+            }
+        }
+
+        function spawnRemotePlayerMesh(peerId, name, colorHex) {
+            const group = new THREE.Group();
+            const body = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.35, 0.35, 1.6, 10),
+                new THREE.MeshStandardMaterial({ color: colorHex || 0xd9b310 })
+            );
+            body.position.y = 0.8;
+            const visor = new THREE.Mesh(
+                new THREE.BoxGeometry(0.45, 0.28, 0.35),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+            );
+            visor.position.set(0, 1.35, -0.2);
+            group.add(body, visor);
+            scene.add(group);
+            remotePlayers[peerId] = { x: 0, z: 0, yaw: 0, downed: false, talking: false, mesh: group };
+        }
+
+        // ==========================================
+        // 7. COLLISION & LINE-OF-SIGHT HELPERS
+        // ==========================================
+        function isWallAt(wx, wz, radius = 0.45) {
+            const offsets = [[0, 0], [radius, 0], [-radius, 0], [0, radius], [0, -radius]];
+            for (const [ox, oz] of offsets) {
+                const gx = Math.round((wx + ox) / CELL_SIZE + Math.floor(GRID_SIZE / 2));
+                const gy = Math.round((wz + oz) / CELL_SIZE + Math.floor(GRID_SIZE / 2));
+                if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return true;
+                if (mazeGrid[gy] && mazeGrid[gy][gx] === 1) return true;
+            }
+            return false;
+        }
+
+        function isLineBlockedByWall(x1, z1, x2, z2) {
+            const steps = 8;
+            for (let i = 1; i < steps; i++) {
+                const t = i / steps;
+                if (isWallAt(x1 + (x2 - x1) * t, z1 + (z2 - z1) * t, 0.1)) return true;
+            }
+            return false;
+        }
+
+        // ==========================================
+        // 8. INPUT & CHAOS ACTIONS (V, G, Q, E, F)
+        // ==========================================
+        const keys = {};
+
+        window.addEventListener('keydown', e => {
+            if (document.activeElement === document.getElementById('chat-input')) {
+                if (e.key === 'Enter') {
+                    const txt = document.getElementById('chat-input').value.trim();
+                    if (txt) {
+                        addChatMessage(state.playerName, txt, '#facc15');
+                        broadcastData({ type: 'chat', name: state.playerName, text: txt });
+                    }
+                    document.getElementById('chat-input').value = '';
+                    document.getElementById('chat-input-wrap').classList.add('hidden');
+                }
+                return;
+            }
+
+            keys[e.code] = true;
+
+            if (!state.inGame) return;
+
+            // V-Key Proximity Voice Chat
+            if (e.code === 'KeyV') {
+                setTalking(true);
+            }
+
+            // F-Key Flashlight
+            if (e.code === 'KeyF' && state.battery > 0) {
+                state.flashlightOn = !state.flashlightOn;
+                flashlight.visible = state.flashlightOn;
+                playSFX('pickup');
+            }
+
+            // G-Key Shove Nearby Friend
+            if (e.code === 'KeyG' && !state.downed) {
+                let shovedAny = false;
+                Object.entries(remotePlayers).forEach(([pid, rp]) => {
+                    const dist = Math.hypot(rp.x - state.pos.x, rp.z - state.pos.z);
+                    if (dist < 3.2 && connections[pid]) {
+                        const pushX = -Math.sin(state.yaw) * 14;
+                        const pushZ = -Math.cos(state.yaw) * 14;
+                        connections[pid].send({ type: 'shoved', vx: pushX, vz: pushZ, by: state.playerName });
+                        shovedAny = true;
+                    }
+                });
+                if (shovedAny) {
+                    playSFX('shove');
+                    addChatMessage('CHAOS', 'You shoved your teammate!', '#fbbf24');
+                }
+            }
+
+            // Q-Key Activate Cursed Isaac Relic
+            if (e.code === 'KeyQ' && state.equippedRelic && !state.downed) {
+                const r = state.equippedRelic;
+                state.equippedRelic = null;
+                document.getElementById('hud-relic-display').textContent = 'RELIC [Q]: NONE';
+
+                if (r.id === 'tether') {
+                    const pids = Object.keys(remotePlayers);
+                    if (pids.length > 0) {
+                        state.tetherTargetId = pids[0];
+                        state.tetherTimer = 12;
+                        addChatMessage('RELIC', 'BINDING TETHER ACTIVE! You are tethered to your friend for 12s!', '#c084fc');
+                    } else {
+                        state.sugarTimer = 8;
+                        addChatMessage('RELIC', 'No friends nearby — converted into Sugar Rush!', '#c084fc');
+                    }
+                } else if (r.id === 'swapper') {
+                    const pids = Object.keys(remotePlayers);
+                    if (pids.length > 0) {
+                        const targetId = pids[Math.floor(Math.random() * pids.length)];
+                        const rp = remotePlayers[targetId];
+                        connections[targetId].send({ type: 'swap_pos', x: state.pos.x, z: state.pos.z, by: state.playerName });
+                        state.pos.x = rp.x;
+                        state.pos.z = rp.z;
+                        addChatMessage('RELIC', 'CHAOS SWAPPER! You swapped spots with a teammate!', '#c084fc');
+                    }
+                } else if (r.id === 'cushion') {
+                    playSFX('cushion');
+                    entities.forEach(ent => {
+                        ent.targetX = state.pos.x;
+                        ent.targetZ = state.pos.z;
+                        ent.alertTimer = 12;
+                    });
+                    broadcastData({ type: 'lure_entities', x: state.pos.x, z: state.pos.z, by: state.playerName });
+                    addChatMessage('RELIC', 'SCREAMING CUSHION! Run before the entities arrive!', '#fbbf24');
+                } else if (r.id === 'sugar') {
+                    state.sugarTimer = 10;
+                    state.stamina = 100;
+                    addChatMessage('RELIC', 'ALMOND SUGAR RUSH! 2X SPEED CHAOS!', '#34d399');
+                }
+                playSFX('pickup');
+            }
+
+            // E-Key Interact / Pick Up / Revive
+            if (e.code === 'KeyE' && !state.downed) {
+                interactAction();
+            }
+
+            // Enter-Key Text Chat
+            if (e.code === 'Enter') {
+                const wrap = document.getElementById('chat-input-wrap');
+                wrap.classList.remove('hidden');
+                document.getElementById('chat-input').focus();
+            }
+
+            // ESC Pause
+            if (e.code === 'Escape') {
+                state.paused = !state.paused;
+                document.getElementById('pause-menu').style.display = state.paused ? 'flex' : 'none';
+                if (state.paused && document.pointerLockElement) document.exitPointerLock();
+            }
+        });
+
+        window.addEventListener('keyup', e => {
+            keys[e.code] = false;
+            if (e.code === 'KeyV') setTalking(false);
+        });
+
+        // Mouse Look when Pointer Locked
+        canvas.addEventListener('click', () => {
+            if (state.inGame && !state.paused && document.pointerLockElement !== canvas) {
+                canvas.requestPointerLock();
+            }
+        });
+
+        window.addEventListener('mousemove', e => {
+            if (document.pointerLockElement === canvas && state.inGame && !state.paused) {
+                state.yaw -= e.movementX * 0.0024;
+                state.pitch = Math.max(-1.1, Math.min(1.1, state.pitch - e.movementY * 0.0024));
+            }
+        });
+
+        function interactAction() {
+            // Check Pickups
+            for (const p of pickups) {
+                if (p.collected) continue;
+                const d = Math.hypot(p.x - state.pos.x, p.z - state.pos.z);
+                if (d < 2.2) {
+                    p.collected = true;
+                    scene.remove(p.mesh);
+                    playSFX('pickup');
+
+                    if (p.type === 'fuse') {
+                        state.fusesCollected++;
+                        broadcastData({ type: 'fuse_grabbed', id: p.id });
+                        addChatMessage('M.E.G.', `Fuse recovered! (${state.fusesCollected}/${state.selectedLevel.fuses})`, '#facc15');
+                        if (state.fusesCollected >= state.selectedLevel.fuses && exitDoorMesh) {
+                            exitDoorMesh.material.color.setHex(0x10b981);
+                            exitDoorMesh.material.emissive.setHex(0x065f46);
+                            addChatMessage('EXIT', 'EXIT DOOR UNLOCKED! Find the green door!', '#34d399');
+                        }
+                    } else if (p.type === 'battery') {
+                        state.battery = Math.min(100, state.battery + 60);
+                        state.flashlightOn = true;
+                        flashlight.visible = true;
+                        addChatMessage('GEAR', '+60% Flashlight Battery', '#38bdf8');
+                    } else if (p.type === 'almond') {
+                        state.sanity = Math.min(100, state.sanity + 50);
+                        state.stamina = 100;
+                        const ov = document.getElementById('drink-overlay');
+                        ov.style.opacity = '1';
+                        setTimeout(() => ov.style.opacity = '0', 400);
+                        addChatMessage('ITEM', 'Drank Almond Water (+50 Sanity)', '#34d399');
+                    } else if (p.type === 'relic') {
+                        state.equippedRelic = p.relic;
+                        state.stats.relics++;
+                        saveProgress();
+                        document.getElementById('hud-relic-display').textContent = `RELIC [Q]: ${p.relic.name.toUpperCase()} — ${p.relic.desc}`;
+                        addChatMessage('RELIC', `Picked up ${p.relic.name}! Press [Q] to use!`, '#c084fc');
+                    }
+                    updateHUD();
+                    return;
+                }
+            }
+
+            // Check Downed Teammates to Revive
+            Object.entries(remotePlayers).forEach(([pid, rp]) => {
+                if (rp.downed && Math.hypot(rp.x - state.pos.x, rp.z - state.pos.z) < 2.6) {
+                    rp.downed = false;
+                    if (connections[pid]) connections[pid].send({ type: 'revive', by: state.playerName });
+                    playSFX('pickup');
+                    addChatMessage('M.E.G.', 'You revived your teammate!', '#34d399');
+                }
+            });
+
+            // Check Exit Door
+            if (exitDoorMesh && state.fusesCollected >= state.selectedLevel.fuses) {
+                const d = Math.hypot(exitDoorMesh.position.x - state.pos.x, exitDoorMesh.position.z - state.pos.z);
+                if (d < 3.0) {
+                    state.stats.escapes++;
+                    saveProgress();
+                    addChatMessage('VICTORY', `ESCAPED ${state.selectedLevel.name}! Advancing to next level...`, '#34d399');
+                    const nextIdx = (LORE_LEVELS.findIndex(l => l.id === state.selectedLevel.id) + 1) % LORE_LEVELS.length;
+                    selectLevel(LORE_LEVELS[nextIdx]);
+                    state.fusesCollected = 0;
+                    generateDungeon(Date.now());
+                    updateHUD();
+                }
+            }
+        }
+
+        // ==========================================
+        // 9. MAIN GAME LOOP
+        // ==========================================
+        let lastTime = performance.now();
+        let syncTimer = 0;
+
+        function updateHUD() {
+            document.getElementById('hud-fuses').textContent = `${state.fusesCollected} / ${state.selectedLevel.fuses}`;
+            const exitEl = document.getElementById('hud-exit-status');
+            if (state.fusesCollected >= state.selectedLevel.fuses) {
+                exitEl.textContent = '[EXIT UNLOCKED - FIND GREEN DOOR]';
+                exitEl.className = 'ml-2 text-xs text-emerald-400 font-bold';
+            } else {
+                exitEl.textContent = '[EXIT LOCKED]';
+                exitEl.className = 'ml-2 text-xs text-red-400';
+            }
+
+            document.getElementById('val-stamina').textContent = Math.round(state.stamina) + '%';
+            document.getElementById('bar-stamina').style.width = state.stamina + '%';
+            document.getElementById('val-battery').textContent = Math.round(state.battery) + '%';
+            document.getElementById('bar-battery').style.width = state.battery + '%';
+            document.getElementById('val-sanity').textContent = Math.round(state.sanity) + '%';
+            document.getElementById('bar-sanity').style.width = state.sanity + '%';
+
+            // Update connected players list on HUD
+            const pBox = document.getElementById('hud-players');
+            pBox.innerHTML = `<div class="font-bold text-[#e2ce79]">${state.playerName} ${state.isTalking ? '🎙️' : ''}</div>`;
+            Object.entries(peers).forEach(([pid, info]) => {
+                const rp = remotePlayers[pid];
+                const talkingIcon = rp && rp.talking ? '🎙️' : '';
+                const statusTag = rp && rp.downed ? '<span class="text-red-400">[DOWN]</span>' : '';
+                pBox.innerHTML += `<div>${info.name} ${talkingIcon} ${statusTag}</div>`;
+            });
+        }
+
+        function triggerJumpscare() {
+            playSFX('jumpscare');
+            const js = document.getElementById('jumpscare-overlay');
+            js.style.display = 'block';
+            state.downed = true;
+            document.getElementById('hud-downed-banner').classList.remove('hidden');
+
+            setTimeout(() => {
+                js.style.display = 'none';
+                // Solo players auto-recover after 4 seconds so they aren't softlocked
+                if (Object.keys(peers).length === 0) {
+                    setTimeout(() => {
+                        state.downed = false;
+                        state.sanity = 60;
+                        document.getElementById('hud-downed-banner').classList.add('hidden');
+                        addChatMessage('M.E.G.', 'Emergency adrenaline shot revived you!', '#34d399');
+                    }, 3500);
+                }
+            }, 1300);
+        }
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (!state.inGame || state.paused) {
+                renderer.render(scene, camera);
+                return;
+            }
+
+            // Arrow key look fallback
+            if (keys['ArrowLeft']) state.yaw += 2.2 * dt;
+            if (keys['ArrowRight']) state.yaw -= 2.2 * dt;
+            if (keys['ArrowUp']) state.pitch = Math.min(1.0, state.pitch + 1.5 * dt);
+            if (keys['ArrowDown']) state.pitch = Math.max(-1.0, state.pitch - 1.5 * dt);
+
+            // Movement
+            const sprinting = (keys['ShiftLeft'] || keys['ShiftRight']) && state.stamina > 5 && !state.downed;
+            let moveSpeed = state.downed ? 1.4 : (sprinting ? 6.4 : 3.7);
+            if (state.sugarTimer > 0) {
+                state.sugarTimer -= dt;
+                moveSpeed *= 1.75;
+            }
+
+            let forward = 0, strafe = 0;
+            if (keys['KeyW']) forward += 1;
+            if (keys['KeyS']) forward -= 1;
+            if (keys['KeyA']) strafe -= 1;
+            if (keys['KeyD']) strafe += 1;
+
+            const sinY = Math.sin(state.yaw);
+            const cosY = Math.cos(state.yaw);
+            const wishX = (-sinY * forward + cosY * strafe) * moveSpeed;
+            const wishZ = (-cosY * forward - sinY * strafe) * moveSpeed;
+
+            state.vel.x += (wishX - state.vel.x) * 10 * dt;
+            state.vel.z += (wishZ - state.vel.z) * 10 * dt;
+
+            // Binding Tether Relic Pull
+            if (state.tetherTimer > 0 && state.tetherTargetId && remotePlayers[state.tetherTargetId]) {
+                state.tetherTimer -= dt;
+                const rp = remotePlayers[state.tetherTargetId];
+                const dx = rp.x - state.pos.x;
+                const dz = rp.z - state.pos.z;
+                const dist = Math.hypot(dx, dz);
+                if (dist > 3.5) {
+                    state.vel.x += dx * 2.5 * dt;
+                    state.vel.z += dz * 2.5 * dt;
+                }
+            }
+
+            const nextX = state.pos.x + state.vel.x * dt;
+            const nextZ = state.pos.z + state.vel.z * dt;
+            if (!isWallAt(nextX, state.pos.z)) state.pos.x = nextX;
+            if (!isWallAt(state.pos.x, nextZ)) state.pos.z = nextZ;
+
+            // Camera height & headbob
+            const bob = (Math.abs(forward) + Math.abs(strafe)) > 0 ? Math.sin(now * 0.012) * 0.06 : 0;
+            const sugarShake = state.sugarTimer > 0 ? (Math.random() - 0.5) * 0.08 : 0;
+            camera.position.set(state.pos.x + sugarShake, (state.downed ? 0.65 : 1.65) + bob, state.pos.z);
+            camera.rotation.order = 'YXZ';
+            camera.rotation.y = state.yaw;
+            camera.rotation.x = state.pitch;
+
+            // Stamina & Battery drain
+            if (sprinting && (forward !== 0 || strafe !== 0)) {
+                state.stamina = Math.max(0, state.stamina - 22 * dt);
+            } else {
+                state.stamina = Math.min(100, state.stamina + 16 * dt);
+            }
+
+            if (state.flashlightOn && state.battery > 0) {
+                state.battery = Math.max(0, state.battery - 1.3 * dt);
+                if (state.battery === 0) {
+                    state.flashlightOn = false;
+                    flashlight.visible = false;
+                }
+            }
+
+            // Flickering Lights
+            flickeringLights.forEach(fl => {
+                fl.phase += dt * 14;
+                const flick = Math.sin(fl.phase) * Math.sin(fl.phase * 2.7) > 0.85;
+                fl.light.intensity = flick ? 0.08 : 0.75;
+            });
+
+            // Rotate Pickups & Check Proximity Prompt
+            let nearPrompt = null;
+            pickups.forEach(p => {
+                if (p.collected) return;
+                p.mesh.rotation.y += 2 * dt;
+                if (Math.hypot(p.x - state.pos.x, p.z - state.pos.z) < 2.2) {
+                    nearPrompt = p.type === 'relic'
+                        ? `Press [E] to Claim Cursed Relic: ${p.relic.name}`
+                        : `Press [E] to Pick Up ${p.type.toUpperCase()}`;
+                }
+            });
+
+            if (exitDoorMesh && Math.hypot(exitDoorMesh.position.x - state.pos.x, exitDoorMesh.position.z - state.pos.z) < 3.0) {
+                nearPrompt = state.fusesCollected >= state.selectedLevel.fuses
+                    ? 'Press [E] to ESCAPE THIS LEVEL!'
+                    : `Exit Locked — Collect ${state.selectedLevel.fuses - state.fusesCollected} more fuses`;
+            }
+
+            const promptEl = document.getElementById('hud-prompt');
+            if (nearPrompt) {
+                promptEl.textContent = nearPrompt;
+                promptEl.classList.remove('hidden');
+            } else {
+                promptEl.classList.add('hidden');
+            }
+
+            // Entities AI (attracted to flashlight + V-key voice chat!)
+            let closestEntityDist = 999;
+            entities.forEach(ent => {
+                const distToPlayer = Math.hypot(state.pos.x - ent.x, state.pos.z - ent.z);
+                if (distToPlayer < closestEntityDist) closestEntityDist = distToPlayer;
+
+                // Entities hear you if you talk on V within 16m or shine light within 12m!
+                const canSense = !state.downed && (
+                    (state.isTalking && distToPlayer < 16) ||
+                    (state.flashlightOn && distToPlayer < 11) ||
+                    distToPlayer < 5.5
+                );
+
+                if (canSense) {
+                    ent.targetX = state.pos.x;
+                    ent.targetZ = state.pos.z;
+                    ent.alertTimer = 4;
+                } else if (ent.alertTimer > 0) {
+                    ent.alertTimer -= dt;
+                } else if (Math.hypot(ent.targetX - ent.x, ent.targetZ - ent.z) < 1.0) {
+                    ent.targetX = ent.x + (Math.random() - 0.5) * 16;
+                    ent.targetZ = ent.z + (Math.random() - 0.5) * 16;
+                }
+
+                const angle = Math.atan2(ent.targetX - ent.x, ent.targetZ - ent.z);
+                const spd = ent.alertTimer > 0 ? ent.speed * 1.35 : ent.speed * 0.65;
+                const ex = ent.x + Math.sin(angle) * spd * dt;
+                const ez = ent.z + Math.cos(angle) * spd * dt;
+
+                if (!isWallAt(ex, ent.z, 0.35)) ent.x = ex;
+                if (!isWallAt(ent.x, ez, 0.35)) ent.z = ez;
+
+                ent.mesh.position.set(ent.x, 0, ent.z);
+                ent.mesh.rotation.y = angle;
+
+                if (distToPlayer < 1.25 && !state.downed) {
+                    triggerJumpscare();
+                }
+            });
+
+            // Dread & Danger Vignettes
+            const dangerEl = document.getElementById('danger-overlay');
+            const glitchEl = document.getElementById('dread-glitch');
+            if (closestEntityDist < 10) {
+                const intensity = Math.max(0, 1 - closestEntityDist / 10);
+                dangerEl.style.opacity = (intensity * 0.85).toFixed(2);
+                glitchEl.style.opacity = (intensity * 0.9).toFixed(2);
+                state.sanity = Math.max(0, state.sanity - 6 * intensity * dt);
+            } else {
+                dangerEl.style.opacity = '0';
+                glitchEl.style.opacity = '0';
+            }
+
+            // Spatial Voice & Network Sync
+            updateSpatialVoice();
+            syncTimer += dt;
+            if (syncTimer > 0.06) {
+                syncTimer = 0;
+                broadcastData({
+                    type: 'state',
+                    name: state.playerName,
+                    color: state.suitColor.hex,
+                    x: state.pos.x,
+                    z: state.pos.z,
+                    yaw: state.yaw,
+                    downed: state.downed,
+                    talking: state.isTalking
+                });
+                updateHUD();
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // ==========================================
+        // 10. UI WIRING & LOBBY INITIALIZATION
+        // ==========================================
+        function selectLevel(lvl) {
+            state.selectedLevel = lvl;
+            document.getElementById('lobby-selected-lvl-badge').textContent = `LEVEL ${lvl.id}`;
+            document.getElementById('exp-level-summary').textContent = `${lvl.name} (${lvl.class})`;
+            document.getElementById('hud-level-tag').textContent = `[LVL ${lvl.id}]`;
+            document.getElementById('hud-level-subtitle').textContent = `${lvl.name.toUpperCase()} // ${lvl.class.toUpperCase()}`;
+            renderLevelsGrid();
+            if (state.isHost) {
+                broadcastData({ type: 'sync_lobby', levelId: lvl.id, peers });
+            }
+        }
+
+        function renderLevelsGrid() {
+            const grid = document.getElementById('levels-grid');
+            grid.innerHTML = '';
+            LORE_LEVELS.forEach(lvl => {
+                const card = document.createElement('div');
+                card.className = `level-card p-3 rounded ${state.selectedLevel.id === lvl.id ? 'selected' : ''}`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-xs text-[#f2e7b1]">${lvl.name}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/60 text-red-300">${lvl.class}</span>
+                    </div>
+                    <div class="text-[10px] text-[#a89f79] mt-1">Entities: ${lvl.entities} | Fuses Required: ${lvl.fuses}</div>
+                `;
+                card.onclick = () => selectLevel(lvl);
+                grid.appendChild(card);
+            });
+        }
+        renderLevelsGrid();
+
+        // Suit Color Buttons
+        const suitBox = document.getElementById('suit-color-options');
+        SUIT_COLORS.forEach(c => {
+            const btn = document.createElement('button');
+            btn.className = 'vhs-btn text-[10px] py-1.5 flex items-center gap-1.5 justify-center';
+            btn.innerHTML = `<span style="background:${c.css};width:10px;height:10px;display:inline-block;border-radius:2px;"></span>${c.name.split(' ')[1]}`;
+            btn.onclick = () => { state.suitColor = c; };
+            suitBox.appendChild(btn);
+        });
+
+        // Camcorder Filters
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.body.className = '';
+                const f = btn.dataset.filter;
+                if (f !== 'normal') document.body.classList.add('cam-' + f);
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('border-[#e2ce79]'));
+                btn.classList.add('border-[#e2ce79]');
+            };
+        });
+
+        // Lobby Tabs
+        document.querySelectorAll('.vhs-tab').forEach(tab => {
+            tab.onclick = () => {
+                document.querySelectorAll('.vhs-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.remove('hidden');
+            };
+        });
+
+        function startExpedition(seed = Date.now()) {
+            state.playerName = document.getElementById('player-name-input').value.trim() || 'Explorer';
+            state.inGame = true;
+            state.fusesCollected = 0;
+            state.downed = false;
+            state.sanity = 100;
+            state.battery = 100;
+            state.stamina = 100;
+
+            document.getElementById('lobby-screen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('crosshair').style.display = 'block';
+
+            initAudio();
+            generateDungeon(seed);
+            updateHUD();
+            addChatMessage('M.E.G.', 'Hold [V] to talk on proximity voice. Press [G] to shove friends. Press [Q] for relics!', '#e2ce79');
+            canvas.requestPointerLock();
+        }
+
+        // Buttons
+        document.getElementById('btn-enable-mic').onclick = enableMicrophone;
+
+        document.getElementById('btn-solo-mode').onclick = () => {
+            state.isHost = true;
+            startExpedition(Date.now());
+        };
+
+        document.getElementById('btn-host-mode').onclick = () => {
+            state.isHost = true;
+            state.playerName = document.getElementById('player-name-input').value.trim() || 'Explorer';
+            const code = 'BACKROOMS-' + Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('lobby-menu-view').classList.add('hidden');
+            document.getElementById('lobby-room-view').classList.remove('hidden');
+            initPeer(code);
+        };
+
+        document.getElementById('btn-join-mode').onclick = () => {
+            document.getElementById('join-panel').classList.toggle('hidden');
+        };
+
+        document.getElementById('btn-connect-room').onclick = () => {
+            const code = document.getElementById('join-code-input').value.trim().toUpperCase();
+            if (!code) return;
+            state.isHost = false;
+            state.playerName = document.getElementById('player-name-input').value.trim() || 'Explorer';
+            document.getElementById('lobby-menu-view').classList.add('hidden');
+            document.getElementById('lobby-room-view').classList.remove('hidden');
+            document.getElementById('room-code-display').textContent = code;
+            initPeer();
+            setTimeout(() => {
+                const conn = peer.connect(code);
+                setupConnection(conn);
+            }, 900);
+        };
+
+        document.getElementById('btn-copy-code').onclick = () => {
+            navigator.clipboard.writeText(state.roomCode);
+            document.getElementById('lobby-status').textContent = 'Room code copied to clipboard!';
+        };
+
+        document.getElementById('btn-start-match').onclick = () => {
+            const seed = Date.now();
+            broadcastData({ type: 'start_game', seed });
+            startExpedition(seed);
+        };
+
+        document.getElementById('btn-leave-lobby').onclick = () => {
+            if (peer) peer.destroy();
+            document.getElementById('lobby-room-view').classList.add('hidden');
+            document.getElementById('lobby-menu-view').classList.remove('hidden');
+        };
+
+        document.getElementById('lobby-volume-slider').oninput = e => {
+            state.volume = e.target.value / 100;
+            document.getElementById('lobby-volume-val').textContent = e.target.value + '%';
+            if (humGain) humGain.gain.value = 0.025 * state.volume;
+        };
+
+        document.getElementById('btn-lobby-test-scare').onclick = () => {
+            initAudio();
+            playSFX('jumpscare');
+            const js = document.getElementById('jumpscare-overlay');
+            js.style.display = 'block';
+            setTimeout(() => js.style.display = 'none', 1100);
+        };
+
+        document.getElementById('btn-resume').onclick = () => {
+            state.paused = false;
+            document.getElementById('pause-menu').style.display = 'none';
+            canvas.requestPointerLock();
+        };
+
+        document.getElementById('btn-quit-lobby').onclick = () => {
+            state.inGame = false;
+            state.paused = false;
+            document.getElementById('pause-menu').style.display = 'none';
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('crosshair').style.display = 'none';
+            document.getElementById('lobby-screen').classList.remove('hidden');
+        };
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        requestAnimationFrame(animate);
+    })();
+    </script>
+</body>
+</html>
