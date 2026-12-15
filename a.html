@@ -3326,7 +3326,7 @@
                 }
             });
 
-            const distToMonster = localPlayer.pos.distanceTo(GAME.monster.pos);
+            const distToMonster = Math.hypot(localPlayer.pos.x - GAME.monster.pos.x, localPlayer.pos.z - GAME.monster.pos.z);
             sound.updateRespiratorBreathing(dt, wantsSprint ? 0.85 : 0.15, distToMonster);
 
             if (!GAME.flashlightOn) GAME.sanity = Math.max(0, GAME.sanity - 0.9 * dt);
