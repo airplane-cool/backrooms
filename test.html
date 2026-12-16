@@ -3545,8 +3545,8 @@
                 const offset = (idx + 1) * 0.85 * (idx % 2 === 0 ? 1 : -1);
                 entry.mesh.position.set(GAME.spawnPos.x + offset, 0, GAME.spawnPos.z);
                 entry.targetPos.copy(entry.mesh.position);
-                entry.targetYaw = Math.PI;
-                entry.mesh.rotation.y = 0;
+                entry.targetYaw = Math.PI * 2;
+                entry.mesh.rotation.y = Math.PI * 2;
                 entry.isDead = false;
                 entry.isSpectator = false;
                 entry.mesh.visible = true;
@@ -4722,6 +4722,71 @@
             }
         });
 
+        function applySafeKnockback(currentPos, kx, kz, feetHeight = 0) {
+            const safeRadius = 0.48;
+            const totalDx = kx * 0.25;
+            const totalDz = kz * 0.25;
+            const steps = 6;
+            let sx = currentPos.x;
+            let sz = currentPos.z;
+
+            for (let i = 1; i <= steps; i++) {
+                const tryX = currentPos.x + (totalDx * i) / steps;
+                if (canStandAt(tryX, sz, safeRadius, feetHeight)) {
+                    sx = tryX;
+                } else {
+                    break;
+                }
+            }
+            for (let i = 1; i <= steps; i++) {
+                const tryZ = currentPos.z + (totalDz * i) / steps;
+                if (canStandAt(sx, tryZ, safeRadius, feetHeight)) {
+                    sz = tryZ;
+                } else {
+                    break;
+                }
+            }
+            return { x: sx, z: sz };
+        }
+
+        function popPartyBalloon(balloon, broadcast = true) {
+            if (!balloon || balloon.popped) return;
+            balloon.popped = true;
+            if (balloon.mesh) balloon.mesh.visible = false;
+            sound.playBalloonPop();
+            GAME.sanity = Math.max(0, GAME.sanity - 12);
+            pushEventFeed('🎈 You popped a red balloon =)! Nearby entities were alerted!', 'text-red-400 font-bold');
+
+            GAME.entities.forEach(ent => {
+                if (Math.hypot(ent.pos.x - balloon.pos.x, ent.pos.z - balloon.pos.z) < 22) {
+                    ent.lastKnownPos.set(balloon.pos.x, 0, balloon.pos.z);
+                    ent.state = 'chase';
+                    ent.chaseMemoryTimer = Math.max(ent.chaseMemoryTimer, 6.0);
+                }
+            });
+
+            if (broadcast && !GAME.isSolo) {
+                broadcastMessage({ type: 'pop_balloon', balloonId: balloon.id });
+            }
+        }
+
+        function updatePartyBalloons(dt, elapsedSec) {
+            if (!GAME.partyBalloons || GAME.partyBalloons.length === 0) return;
+            for (const b of GAME.partyBalloons) {
+                if (b.popped || !b.mesh) continue;
+                b.mesh.position.y = Math.sin(elapsedSec * 2.4 + b.pos.x + b.pos.z) * 0.08;
+                b.mesh.rotation.y += dt * 0.6;
+
+                if (!GAME.isDead && !GAME.isSpectator && !GAME.isHiding) {
+                    const dx = localPlayer.pos.x - b.pos.x;
+                    const dz = localPlayer.pos.z - b.pos.z;
+                    if (Math.hypot(dx, dz) < 1.15) {
+                        popPartyBalloon(b, true);
+                    }
+                }
+            }
+        }
+
         function performShove() {
             if (GAME.shoveCooldown > 0 || GAME.isHiding || GAME.isDead || GAME.isSpectator) return;
             GAME.shoveCooldown = 0.85;
@@ -4742,8 +4807,9 @@
                         hitSomething = true;
                         const kx = toOther.x * 9.5;
                         const kz = toOther.z * 9.5;
-                        entry.targetPos.x += kx * 0.25;
-                        entry.targetPos.z += kz * 0.25;
+                        const safeDest = applySafeKnockback(entry.targetPos, kx, kz, 0);
+                        entry.targetPos.x = safeDest.x;
+                        entry.targetPos.z = safeDest.z;
                         if (!GAME.isSolo) broadcastMessage({ type: 'shove', targetId: pid, kx, kz });
                     }
                 }
@@ -5675,7 +5741,7 @@
                 if (pid === GAME.myId) return;
                 const entry = ensureRemotePlayerMesh(pid, data.name, data.suit);
                 entry.targetPos.set(data.x, data.y ?? 0, data.z);
-                entry.targetYaw = data.rotY ?? Math.PI;
+                entry.targetYaw = (data.rotY ?? Math.PI) + Math.PI;
                 entry.targetPitch = data.pitch ?? 0;
                 entry.hiding = Boolean(data.hiding);
                 if (data.emote) { entry.emote = data.emote; entry.emoteTimer = 1.4; }
@@ -5735,11 +5801,18 @@
                 if (GAME.isHost) broadcastMessage(data, senderId);
             } else if (data.type === 'shove') {
                 if (data.targetId === GAME.myId && !GAME.isHiding && !GAME.isDead && !GAME.isSpectator) {
-                    localPlayer.knockback.x += data.kx || 0;
-                    localPlayer.knockback.z += data.kz || 0;
+                    const feetY = localPlayer.pos.y - 1.65;
+                    const safeDest = applySafeKnockback(localPlayer.pos, data.kx || 0, data.kz || 0, feetY);
+                    localPlayer.pos.x = safeDest.x;
+                    localPlayer.pos.z = safeDest.z;
+                    localPlayer.knockback.set(0, 0, 0);
                     sound.playShove();
                     pushEventFeed('Shoved by a squadmate!', 'text-amber-300');
                 }
+                if (GAME.isHost) broadcastMessage(data, senderId);
+            } else if (data.type === 'pop_balloon') {
+                const targetBalloon = (GAME.partyBalloons || []).find(b => b.id === data.balloonId);
+                if (targetBalloon) popPartyBalloon(targetBalloon, false);
                 if (GAME.isHost) broadcastMessage(data, senderId);
             } else if (data.type === 'glowstick') {
                 const stickMesh = new THREE.Mesh(
@@ -6161,6 +6234,7 @@
                     });
                 }
 
+                updatePartyBalloons(dt, elapsedSec);
                 animateEntities(elapsedSec, dt);
 
                 if (!GAME.isSolo) {
