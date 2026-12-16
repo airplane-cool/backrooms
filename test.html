@@ -6,7 +6,8 @@
     <title>THE BACKROOMS // Lore & Co-op Chaos Edition</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
+            onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';document.head.appendChild(s);"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -1841,7 +1842,10 @@
             hostConn: null,
             connections: {},
             lobbyPlayers: {},
-            remoteMeshes: {}
+            remoteMeshes: {},
+            bc: null,
+            webrtcReady: false,
+            connectTimeout: null
         };
 
         const SPECTATOR = {
@@ -4890,15 +4894,113 @@
         // =====================================================================
         // 16. PEERJS CO-OP NETWORKING & SOLO AI COMPANION ("AGENT MILLER")
         // =====================================================================
+        const PEER_CONFIG = {
+            host: '0.peerjs.com',
+            port: 443,
+            path: '/',
+            secure: true,
+            pingInterval: 5000,
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' },
+                    { urls: 'stun:stun3.l.google.com:19302' },
+                    { urls: 'stun:stun.cloudflare.com:3478' },
+                    { urls: 'stun:global.stun.twilio.com:3478' }
+                ],
+                iceCandidatePoolSize: 10
+            }
+        };
+
+        function ensurePeerLibraryLoaded() {
+            return new Promise((resolve) => {
+                if (typeof window.Peer !== 'undefined') {
+                    resolve(true);
+                    return;
+                }
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';
+                script.onload = () => resolve(typeof window.Peer !== 'undefined');
+                script.onerror = () => resolve(false);
+                document.head.appendChild(script);
+                setTimeout(() => resolve(typeof window.Peer !== 'undefined'), 4500);
+            });
+        }
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let suffix = '';
+            for (let i = 0; i < 4; i++) {
+                suffix += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return `BACKROOMS-${suffix}`;
+        }
+
         function resetNetwork() {
-            Object.values(GAME.connections).forEach(c => { try { c.close(); } catch (e) {} });
+            if (GAME.connectTimeout) {
+                clearTimeout(GAME.connectTimeout);
+                GAME.connectTimeout = null;
+            }
+            if (GAME.bc) {
+                try { GAME.bc.close(); } catch (e) {}
+                GAME.bc = null;
+            }
+            GAME.webrtcReady = false;
+            Object.values(GAME.connections).forEach(c => { try { if (c && c.close) c.close(); } catch (e) {} });
             GAME.connections = {};
-            if (GAME.hostConn) { try { GAME.hostConn.close(); } catch (e) {} GAME.hostConn = null; }
+            if (GAME.hostConn) { try { if (GAME.hostConn.close) GAME.hostConn.close(); } catch (e) {} GAME.hostConn = null; }
             if (GAME.peer) { try { GAME.peer.destroy(); } catch (e) {} GAME.peer = null; }
             Object.values(GAME.remoteMeshes).forEach(m => scene.remove(m.mesh));
             GAME.remoteMeshes = {};
             Object.keys(GAME.downedBodies).forEach(id => removeDownedBodyVisual(id));
             GAME.lobbyPlayers = {};
+        }
+
+        function setupBroadcastChannelRelay(roomCode) {
+            if (typeof window.BroadcastChannel === 'undefined') return;
+            try {
+                GAME.bc = new BroadcastChannel(`backrooms_coop_${roomCode}`);
+                GAME.bc.onmessage = (ev) => {
+                    const env = ev.data;
+                    if (!env || env.from === GAME.myId) return;
+                    if (env.to && env.to !== GAME.myId) return;
+
+                    if (GAME.isHost) {
+                        if (!GAME.connections[env.from]) {
+                            GAME.connections[env.from] = {
+                                open: true,
+                                isBC: true,
+                                send(msg) {
+                                    if (GAME.bc) GAME.bc.postMessage({ from: GAME.myId, to: env.from, payload: msg });
+                                }
+                            };
+                        }
+                        if (GAME.connections[env.from].isBC) {
+                            handleIncomingData(env.from, env.payload, GAME.connections[env.from]);
+                        }
+                    } else {
+                        if (!GAME.webrtcReady && (!GAME.hostConn || GAME.hostConn.isBC)) {
+                            if (!GAME.hostConn) {
+                                GAME.hostConn = {
+                                    open: true,
+                                    isBC: true,
+                                    send(msg) {
+                                        if (GAME.bc) GAME.bc.postMessage({ from: GAME.myId, to: env.from, payload: msg });
+                                    }
+                                };
+                                document.getElementById('lobby-menu-view').classList.add('hidden');
+                                document.getElementById('lobby-room-view').classList.remove('hidden');
+                                document.getElementById('btn-start-match').classList.add('hidden');
+                                document.getElementById('client-waiting-msg').classList.remove('hidden');
+                                document.getElementById('room-code-display').textContent = roomCode;
+                                document.getElementById('lobby-status').textContent = 'Connected to Host (Local Tab Relay)!';
+                            }
+                            handleIncomingData(env.from, env.payload, GAME.hostConn);
+                        }
+                    }
+                };
+            } catch (e) {}
         }
 
         function spawnRemoteAvatar(id, name, suit) {
@@ -4949,31 +5051,62 @@
             ).join('');
         }
 
-        function hostCoopRoom() {
+        async function hostCoopRoom(retryAttempt = 0) {
             resetNetwork();
             GAME.isSolo = false;
             GAME.isHost = true;
             GAME.myName = document.getElementById('player-name-input').value.trim() || 'Host';
-            const code = 'BACKROOMS-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+            const code = generateRoomCode();
             GAME.roomCode = code;
+            GAME.myId = code;
 
             document.getElementById('lobby-menu-view').classList.add('hidden');
             document.getElementById('lobby-room-view').classList.remove('hidden');
             document.getElementById('btn-start-match').classList.remove('hidden');
             document.getElementById('client-waiting-msg').classList.add('hidden');
             document.getElementById('room-code-display').textContent = code;
-            document.getElementById('lobby-status').textContent = 'Opening M.E.G. relay channel...';
+            document.getElementById('lobby-status').textContent = 'Opening M.E.G. PeerJS relay channel...';
 
-            GAME.peer = new Peer(code);
+            GAME.lobbyPlayers[code] = { id: code, name: GAME.myName, suit: GAME.mySuit, isHost: true };
+            updateLobbyUI();
+            setupBroadcastChannelRelay(code);
+
+            const libOk = await ensurePeerLibraryLoaded();
+            if (!libOk) {
+                document.getElementById('lobby-status').textContent = 'PeerJS CDN blocked — Local Browser Tab Co-op active!';
+                return;
+            }
+
+            try {
+                GAME.peer = new Peer(code, PEER_CONFIG);
+            } catch (e) {
+                document.getElementById('lobby-status').textContent = 'WebRTC init failed — Local Browser Tab Co-op active!';
+                return;
+            }
+
             GAME.peer.on('open', (id) => {
                 GAME.myId = id;
+                GAME.webrtcReady = true;
                 GAME.lobbyPlayers[id] = { id, name: GAME.myName, suit: GAME.mySuit, isHost: true };
                 updateLobbyUI();
                 document.getElementById('lobby-status').textContent = 'Room live! Share code with friends.';
             });
 
+            GAME.peer.on('disconnected', () => {
+                if (GAME.peer && !GAME.peer.destroyed) {
+                    try { GAME.peer.reconnect(); } catch (e) {}
+                }
+            });
+
             GAME.peer.on('connection', (conn) => {
-                conn.on('data', (data) => handleIncomingData(conn.peer, data, conn));
+                conn.on('open', () => {
+                    GAME.connections[conn.peer] = conn;
+                });
+                conn.on('data', (data) => {
+                    GAME.connections[conn.peer] = conn;
+                    handleIncomingData(conn.peer, data, conn);
+                });
+                conn.on('error', () => {});
                 conn.on('close', () => {
                     const leftName = GAME.lobbyPlayers[conn.peer]?.name || 'Explorer';
                     delete GAME.connections[conn.peer];
@@ -4990,45 +5123,103 @@
             });
 
             GAME.peer.on('error', (err) => {
-                document.getElementById('lobby-status').textContent = 'Network error: ' + err.type;
+                if (err.type === 'unavailable-id' && retryAttempt < 4) {
+                    hostCoopRoom(retryAttempt + 1);
+                    return;
+                }
+                document.getElementById('lobby-status').textContent = `PeerJS (${err.type}) — Local Tab Relay still active.`;
             });
         }
 
-        function joinCoopRoom() {
-            const rawCode = document.getElementById('join-code-input').value.trim().toUpperCase();
+        async function joinCoopRoom() {
+            let rawCode = document.getElementById('join-code-input').value.trim().toUpperCase();
             if (!rawCode) {
                 document.getElementById('lobby-status').textContent = 'Please enter a valid room code.';
                 return;
             }
+            if (!rawCode.startsWith('BACKROOMS-') && rawCode.length === 4) {
+                rawCode = `BACKROOMS-${rawCode}`;
+            }
+
             resetNetwork();
             GAME.isSolo = false;
             GAME.isHost = false;
             GAME.roomCode = rawCode;
+            GAME.myId = 'client_' + Math.random().toString(36).substring(2, 9);
             GAME.myName = document.getElementById('player-name-input').value.trim() || 'Explorer';
             document.getElementById('lobby-status').textContent = `Connecting to ${rawCode}...`;
 
-            GAME.peer = new Peer();
+            setupBroadcastChannelRelay(rawCode);
+            if (GAME.bc) {
+                setTimeout(() => {
+                    if (!GAME.webrtcReady && GAME.bc) {
+                        GAME.bc.postMessage({
+                            from: GAME.myId,
+                            payload: { type: 'join_hello', id: GAME.myId, name: GAME.myName, suit: GAME.mySuit }
+                        });
+                    }
+                }, 400);
+            }
+
+            const libOk = await ensurePeerLibraryLoaded();
+            if (!libOk) {
+                document.getElementById('lobby-status').textContent = 'PeerJS CDN unavailable — trying Local Tab Relay...';
+                return;
+            }
+
+            try {
+                GAME.peer = new Peer(PEER_CONFIG);
+            } catch (e) {
+                document.getElementById('lobby-status').textContent = 'WebRTC blocked — trying Local Tab Relay...';
+                return;
+            }
+
+            GAME.connectTimeout = setTimeout(() => {
+                if (!GAME.webrtcReady && (!GAME.hostConn || !GAME.hostConn.open)) {
+                    document.getElementById('lobby-status').textContent = `Timed out reaching ${rawCode}. Verify Host code & firewall.`;
+                }
+            }, 11000);
+
             GAME.peer.on('open', (id) => {
                 GAME.myId = id;
-                const conn = GAME.peer.connect(rawCode, { reliable: true });
+                document.getElementById('lobby-status').textContent = `Signaling active, dialing ${rawCode}...`;
+                const conn = GAME.peer.connect(rawCode, { reliable: true, serialization: 'json' });
                 GAME.hostConn = conn;
+
                 conn.on('open', () => {
+                    if (GAME.connectTimeout) {
+                        clearTimeout(GAME.connectTimeout);
+                        GAME.connectTimeout = null;
+                    }
+                    GAME.webrtcReady = true;
                     document.getElementById('lobby-menu-view').classList.add('hidden');
                     document.getElementById('lobby-room-view').classList.remove('hidden');
                     document.getElementById('btn-start-match').classList.add('hidden');
                     document.getElementById('client-waiting-msg').classList.remove('hidden');
                     document.getElementById('room-code-display').textContent = rawCode;
-                    document.getElementById('lobby-status').textContent = 'Connected to Host!';
+                    document.getElementById('lobby-status').textContent = 'Connected to Host via WebRTC!';
                     conn.send({ type: 'join_hello', id: GAME.myId, name: GAME.myName, suit: GAME.mySuit });
                 });
+
                 conn.on('data', (data) => handleIncomingData(rawCode, data, conn));
+                conn.on('error', (err) => {
+                    document.getElementById('lobby-status').textContent = 'Data channel error: ' + (err.type || err.message || 'failed');
+                });
                 conn.on('close', () => {
                     document.getElementById('lobby-status').textContent = 'Host disconnected.';
                 });
             });
 
             GAME.peer.on('error', (err) => {
-                document.getElementById('lobby-status').textContent = 'Connection failed: ' + err.type;
+                if (GAME.connectTimeout) {
+                    clearTimeout(GAME.connectTimeout);
+                    GAME.connectTimeout = null;
+                }
+                if (err.type === 'peer-unavailable') {
+                    document.getElementById('lobby-status').textContent = `Room "${rawCode}" not found — check Host code!`;
+                } else {
+                    document.getElementById('lobby-status').textContent = `PeerJS error (${err.type}) — Local Tab Relay active.`;
+                }
             });
         }
 
@@ -5036,12 +5227,13 @@
             if (!data || !data.type) return;
 
             if (data.type === 'join_hello' && GAME.isHost) {
-                GAME.connections[senderId] = conn;
-                GAME.lobbyPlayers[senderId] = { id: senderId, name: data.name, suit: data.suit, isHost: false };
+                const clientId = data.id || senderId;
+                GAME.connections[clientId] = conn;
+                GAME.lobbyPlayers[clientId] = { id: clientId, name: data.name, suit: data.suit, isHost: false };
                 updateLobbyUI();
                 broadcastMessage({ type: 'lobby_sync', players: GAME.lobbyPlayers });
                 if (GAME.mode === 'playing') {
-                    spawnRemoteAvatar(senderId, data.name, data.suit);
+                    spawnRemoteAvatar(clientId, data.name, data.suit);
                     conn.send({
                         type: 'start_game',
                         level: GAME.currentLevel,
