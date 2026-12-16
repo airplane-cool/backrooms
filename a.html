@@ -42,8 +42,8 @@
             pointer-events: none;
             z-index: 10;
             background:
-                repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.32) 0px, rgba(0, 0, 0, 0.32) 1px, transparent 1px, transparent 3px),
-                linear-gradient(90deg, rgba(255, 0, 40, 0.045), rgba(0, 255, 80, 0.02), rgba(0, 140, 255, 0.045));
+                repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0px, rgba(0, 0, 0, 0.28) 1px, transparent 1px, transparent 3px),
+                linear-gradient(90deg, rgba(255, 0, 40, 0.04), rgba(0, 255, 80, 0.015), rgba(0, 140, 255, 0.04));
             background-size: 100% 3px, 100% 100%;
             animation: vhsRoll 7s linear infinite;
         }
@@ -69,36 +69,13 @@
             inset: 0;
             pointer-events: none;
             z-index: 12;
-            background: radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.92) 100%);
-            box-shadow: inset 6px 0 18px rgba(255, 0, 40, 0.16), inset -6px 0 18px rgba(0, 220, 255, 0.16);
+            background: radial-gradient(circle at center, transparent 44%, rgba(0, 0, 0, 0.9) 100%);
+            box-shadow: inset 6px 0 18px rgba(255, 0, 40, 0.14), inset -6px 0 18px rgba(0, 220, 255, 0.14);
             transition: box-shadow 0.2s ease, background 0.2s ease;
         }
 
         .vhs-vignette.danger {
             box-shadow: inset 0 0 140px rgba(175, 10, 10, 0.85), inset 10px 0 24px rgba(255, 0, 0, 0.45), inset -10px 0 24px rgba(0, 255, 255, 0.35);
-        }
-
-        /* VHS Scanlines & Atmospheric Vignette */
-        .vhs-scanlines {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 10;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
-            background-size: 100% 4px;
-        }
-
-        .vhs-vignette {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 11;
-            background: radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.88) 100%);
-            transition: box-shadow 0.2s ease, background 0.2s ease;
-        }
-
-        .vhs-vignette.danger {
-            box-shadow: inset 0 0 140px rgba(175, 10, 10, 0.85);
         }
 
         .vhs-vignette.siren {
@@ -119,7 +96,7 @@
             position: fixed;
             inset: 0;
             pointer-events: none;
-            z-index: 12;
+            z-index: 13;
             opacity: 0;
             background: radial-gradient(circle at 50% 68%, rgba(235, 244, 248, 0.34) 0%, rgba(210, 226, 234, 0.16) 35%, transparent 72%);
             filter: blur(18px);
@@ -591,13 +568,13 @@
             const c = document.createElement('canvas');
             c.width = 256; c.height = 64;
             const ctx = c.getContext('2d');
-            ctx.fillStyle = 'rgba(12, 11, 8, 0.72)';
+            ctx.fillStyle = 'rgba(12, 11, 8, 0.76)';
             ctx.fillRect(10, 12, 236, 40);
             ctx.strokeStyle = '#d4c47d';
             ctx.lineWidth = 2;
             ctx.strokeRect(10, 12, 236, 40);
             ctx.fillStyle = '#f5ecc2';
-            ctx.font = 'bold 22px monospace';
+            ctx.font = 'bold 21px monospace';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText((name || 'Explorer').slice(0, 16), 128, 33);
@@ -605,6 +582,24 @@
             const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
             sprite.scale.set(1.6, 0.4, 1);
             return sprite;
+        }
+
+        // Soft volumetric flashlight cone texture
+        let sharedBeamConeTexture = null;
+        function getBeamConeTexture() {
+            if (sharedBeamConeTexture) return sharedBeamConeTexture;
+            const c = document.createElement('canvas');
+            c.width = 64; c.height = 128;
+            const ctx = c.getContext('2d');
+            const grad = ctx.createLinearGradient(0, 0, 0, 128);
+            grad.addColorStop(0.0, 'rgba(255, 246, 210, 0.42)');
+            grad.addColorStop(0.25, 'rgba(255, 242, 196, 0.22)');
+            grad.addColorStop(0.7, 'rgba(255, 238, 180, 0.06)');
+            grad.addColorStop(1.0, 'rgba(255, 238, 180, 0.0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 64, 128);
+            sharedBeamConeTexture = new THREE.CanvasTexture(c);
+            return sharedBeamConeTexture;
         }
 
         function createLevelTextures(cfg) {
@@ -672,8 +667,15 @@
                     rctx.fillStyle = '#484848';
                     rctx.fillRect(0, 0, 256, 256);
                 } else {
+                    // Hospital Run corridor stripes & hazard trim
+                    ctx.fillStyle = '#450a0a';
+                    ctx.fillRect(0, 175, 256, 81);
                     ctx.fillStyle = cfg.wallPalette.trim;
-                    ctx.fillRect(0, 118, 256, 16);
+                    ctx.fillRect(0, 166, 256, 10);
+                    for (let sx = 0; sx < 256; sx += 32) {
+                        ctx.fillStyle = sx % 64 === 0 ? '#ef4444' : '#18181b';
+                        ctx.fillRect(sx, 236, 32, 20);
+                    }
                 }
 
                 for (let i = 0; i < 1400; i++) {
@@ -698,6 +700,12 @@
                 ctx.fillRect(0, 0, 256, 256);
                 bctx.fillStyle = '#808080';
                 bctx.fillRect(0, 0, 256, 256);
+
+                if (cfg.isChaseCorridor) {
+                    ctx.strokeStyle = 'rgba(239, 68, 68, 0.25)';
+                    ctx.lineWidth = 4;
+                    ctx.strokeRect(4, 4, 248, 248);
+                }
 
                 for (let i = 0; i < 1800; i++) {
                     const gx = (i * 199) % 256, gy = (i * 311) % 256;
@@ -741,114 +749,265 @@
             return { ...makeWall(), ...makeFloor(), ...makeCeil() };
         }
 
+        // =====================================================================
+        // 2. UPGRADED 3D PROP, INTERACTABLE & ARCHITECTURE MODELS
+        // =====================================================================
         const CustomModels = {
             createAlmondWaterModel() {
                 const g = new THREE.Group();
-                const bottle = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.1, 0.11, 0.34, 12),
-                    new THREE.MeshStandardMaterial({ color: 0xe2d29b, roughness: 0.25, transparent: true, opacity: 0.88 })
-                );
-                const cap = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.045, 0.045, 0.05, 10),
-                    new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4 })
-                );
-                cap.position.y = 0.2;
+                const bottleMat = new THREE.MeshStandardMaterial({
+                    color: 0xe6d6a3, roughness: 0.22, metalness: 0.12, transparent: true, opacity: 0.92
+                });
+                const liquidMat = new THREE.MeshStandardMaterial({
+                    color: 0x38bdf8, emissive: 0x0369a1, emissiveIntensity: 0.35, roughness: 0.15
+                });
+                const metalCapMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.35, metalness: 0.55 });
+
+                const base = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.115, 0.26, 14), bottleMat);
+                const innerLiquid = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.098, 0.21, 12), liquidMat);
+                innerLiquid.position.y = -0.015;
+
+                // Ribbed grip rings
+                for (const ry of [-0.07, 0.07]) {
+                    const rib = new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.008, 6, 16), bottleMat);
+                    rib.rotation.x = Math.PI / 2;
+                    rib.position.y = ry;
+                    g.add(rib);
+                }
+
+                // Tapered shoulder & neck
+                const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.105, 0.08, 14), bottleMat);
+                shoulder.position.y = 0.17;
+                const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.048, 0.05, 12), bottleMat);
+                neck.position.y = 0.225;
+                const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.045, 12), metalCapMat);
+                cap.position.y = 0.26;
+                const pullRing = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.005, 6, 12), metalCapMat);
+                pullRing.position.set(0, 0.295, 0);
+
+                // M.E.G. Label & Gold Trim
                 const label = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.106, 0.106, 0.14, 12),
-                    new THREE.MeshBasicMaterial({ color: 0x115e59 })
+                    new THREE.CylinderGeometry(0.112, 0.112, 0.12, 14),
+                    new THREE.MeshStandardMaterial({ color: 0x115e59, roughness: 0.45 })
                 );
-                g.add(bottle, cap, label);
+                const labelStripe = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.114, 0.114, 0.022, 14),
+                    new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+                );
+                labelStripe.position.y = 0.045;
+
+                g.add(base, innerLiquid, shoulder, neck, cap, pullRing, label, labelStripe);
                 return g;
             },
+
             createBatteryModel() {
                 const g = new THREE.Group();
-                const body = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.09, 0.09, 0.32, 12),
-                    new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.35, metalness: 0.4 })
-                );
-                const top = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.092, 0.092, 0.09, 12),
-                    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.6 })
-                );
-                top.position.y = 0.12;
-                const nub = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.035, 0.035, 0.04, 10),
-                    new THREE.MeshStandardMaterial({ color: 0xe4e4e7, metalness: 0.85 })
-                );
+                const casingMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.35, metalness: 0.45 });
+                const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.25, metalness: 0.72 });
+                const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe4e4e7, roughness: 0.2, metalness: 0.9 });
+                const ledMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+
+                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.30, 14), casingMat);
+                const topBand = new THREE.Mesh(new THREE.CylinderGeometry(0.097, 0.097, 0.095, 14), copperMat);
+                topBand.position.y = 0.10;
+                const bottomRim = new THREE.Mesh(new THREE.CylinderGeometry(0.097, 0.097, 0.025, 14), chromeMat);
+                bottomRim.position.y = -0.145;
+                const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.095, 0.02, 14), chromeMat);
+                topCap.position.y = 0.155;
+                const nub = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.042, 12), chromeMat);
                 nub.position.y = 0.18;
-                g.add(body, top, nub);
+
+                // Charge indicator strip
+                const chargeStrip = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.13, 0.015), ledMat);
+                chargeStrip.position.set(0, -0.02, 0.092);
+
+                g.add(body, topBand, bottomRim, topCap, nub, chargeStrip);
                 return g;
             },
+
             createFuseModel(levelIndex) {
                 const g = new THREE.Group();
                 const colors = [0x38bdf8, 0xfacc15, 0xf97316, 0x2dd4bf, 0xef4444];
                 const col = colors[levelIndex % colors.length];
-                const core = new THREE.Mesh(
-                    new THREE.OctahedronGeometry(0.24, 0),
-                    new THREE.MeshBasicMaterial({ color: col })
-                );
-                const ring = new THREE.Mesh(
-                    new THREE.TorusGeometry(0.32, 0.035, 8, 16),
-                    new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.8, roughness: 0.25 })
-                );
-                g.add(core, ring);
+                const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.82, roughness: 0.24 });
+                const glassMat = new THREE.MeshStandardMaterial({
+                    color: 0xe2e8f0, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.38
+                });
+                const coreMat = new THREE.MeshBasicMaterial({ color: col });
+
+                // Top & bottom brass end-caps
+                const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.09, 14), brassMat);
+                capTop.position.y = 0.22;
+                const capBot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.09, 14), brassMat);
+                capBot.position.y = -0.22;
+
+                // Glass cylinder & glowing plasma core
+                const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.36, 14), glassMat);
+                const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), coreMat);
+                const filament = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.36, 8), coreMat);
+
+                // Protective brass cage rods & gimbal ring
+                for (let i = 0; i < 4; i++) {
+                    const ang = (i / 4) * Math.PI * 2;
+                    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.44, 6), brassMat);
+                    rod.position.set(Math.cos(ang) * 0.155, 0, Math.sin(ang) * 0.155);
+                    g.add(rod);
+                }
+
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.025, 8, 18), brassMat);
+                ring.rotation.x = Math.PI / 3;
+
+                g.add(capTop, capBot, glass, core, filament, ring);
                 return g;
             },
+
             createSupplyCrateModel() {
                 const g = new THREE.Group();
-                const box = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.95, 0.72, 0.95),
-                    new THREE.MeshStandardMaterial({ color: 0x5c4328, roughness: 0.85 })
-                );
-                box.position.y = 0.36;
-                const trim = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.98, 0.12, 0.98),
-                    new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.4, roughness: 0.4 })
-                );
-                trim.position.y = 0.66;
-                g.add(box, trim);
+                const bodyMat = new THREE.MeshStandardMaterial({ color: 0x4b3824, roughness: 0.78, metalness: 0.1 });
+                const trimMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.45, metalness: 0.65 });
+                const stripeMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.35, metalness: 0.4 });
+                const latchMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3, metalness: 0.8 });
+
+                const box = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.56, 0.76), bodyMat);
+                box.position.y = 0.28;
+                g.add(box);
+
+                // Corner reinforced bumpers
+                for (const sx of [-0.46, 0.46]) {
+                    for (const sz of [-0.36, 0.36]) {
+                        const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.58, 0.08), trimMat);
+                        post.position.set(sx, 0.29, sz);
+                        g.add(post);
+                    }
+                }
+
+                // Hazard stripe band
+                const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.08, 0.78), stripeMat);
+                stripe.position.y = 0.34;
+                g.add(stripe);
+
+                // Side carrying handles
+                for (const sx of [-0.50, 0.50]) {
+                    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 0.26), trimMat);
+                    handle.position.set(sx, 0.40, 0);
+                    g.add(handle);
+                }
+
+                // Hinged Lid Pivot (opens when searched!)
+                const lidPivot = new THREE.Group();
+                lidPivot.position.set(0, 0.56, -0.38);
+                const lid = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.14, 0.78), trimMat);
+                lid.position.set(0, 0.07, 0.38);
+                const lidTop = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.04, 0.64), bodyMat);
+                lidTop.position.set(0, 0.15, 0.38);
+                const latchL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.14, 0.05), latchMat);
+                latchL.position.set(-0.24, 0.01, 0.77);
+                const latchR = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.14, 0.05), latchMat);
+                latchR.position.set(0.24, 0.01, 0.77);
+                lidPivot.add(lid, lidTop, latchL, latchR);
+                g.add(lidPivot);
+
+                g.userData = { lidPivot };
                 return g;
             },
+
             createHidingLockerModel() {
                 const g = new THREE.Group();
-                const locker = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.95, 2.25, 0.9),
-                    new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.38 })
-                );
-                locker.position.y = 1.125;
-                const handle = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.06, 0.24, 0.08),
-                    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7 })
-                );
-                handle.position.set(0.32, 1.15, 0.46);
-                g.add(locker, handle);
+                const shellMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.68, roughness: 0.36 });
+                const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5, roughness: 0.6 });
+                const handleMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.75, roughness: 0.25 });
+
+                // Outer cabinet walls (back, left, right, top, bottom) so opening the door reveals interior!
+                const back = new THREE.Mesh(new THREE.BoxGeometry(0.98, 2.28, 0.08), shellMat);
+                back.position.set(0, 1.14, -0.42);
+                const leftSide = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.28, 0.90), shellMat);
+                leftSide.position.set(-0.45, 1.14, 0);
+                const rightSide = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.28, 0.90), shellMat);
+                rightSide.position.set(0.45, 1.14, 0);
+                const topCap = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.08, 0.92), shellMat);
+                topCap.position.set(0, 2.26, 0);
+                const botCap = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.10, 0.92), darkMat);
+                botCap.position.set(0, 0.05, 0);
+                const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.04, 0.80), darkMat);
+                shelf.position.set(0, 1.85, -0.02);
+                g.add(back, leftSide, rightSide, topCap, botCap, shelf);
+
+                // Hinged Door Pivot on left edge
+                const doorPivot = new THREE.Group();
+                doorPivot.position.set(-0.41, 1.14, 0.43);
+                const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(0.82, 2.12, 0.05), shellMat);
+                doorPanel.position.set(0.41, 0, 0);
+
+                // Ventilation louvers at top and bottom of door
+                for (let v = 0; v < 4; v++) {
+                    const topSlit = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.025, 0.065), darkMat);
+                    topSlit.position.set(0.41, 0.78 - v * 0.065, 0);
+                    const botSlit = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.025, 0.065), darkMat);
+                    botSlit.position.set(0.41, -0.62 - v * 0.065, 0);
+                    doorPivot.add(topSlit, botSlit);
+                }
+
+                const handlePlate = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.07), darkMat);
+                handlePlate.position.set(0.72, 0.02, 0.01);
+                const handle = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.18, 0.09), handleMat);
+                handle.position.set(0.72, 0.02, 0.03);
+                doorPivot.add(handlePlate, handle);
+                g.add(doorPivot);
+
+                g.userData = { doorPivot };
                 return g;
             },
+
             createExitDoorModel(unlocked) {
                 const g = new THREE.Group();
-                const frame = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.9, 2.9, 0.28),
-                    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.35 })
-                );
-                frame.position.y = 1.45;
-                const door = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.5, 2.6, 0.32),
-                    new THREE.MeshBasicMaterial({ color: unlocked ? 0x10b981 : 0x991b1b })
-                );
-                door.position.y = 1.35;
-                const sign = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.95, 0.26, 0.35),
-                    new THREE.MeshBasicMaterial({ color: unlocked ? 0x34d399 : 0xef4444 })
-                );
-                sign.position.y = 2.75;
-                g.add(frame, door, sign);
+                const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.32 });
+                const hazardMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.4, roughness: 0.45 });
+                const doorMat = new THREE.MeshStandardMaterial({
+                    color: unlocked ? 0x065f46 : 0x7f1d1d,
+                    emissive: unlocked ? 0x10b981 : 0x991b1b,
+                    emissiveIntensity: 0.45,
+                    metalness: 0.6,
+                    roughness: 0.35
+                });
+                const signMat = new THREE.MeshBasicMaterial({ color: unlocked ? 0x34d399 : 0xef4444 });
+
+                // Heavy Bulkhead Arch Frame
+                const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.0, 0.44), frameMat);
+                leftPillar.position.set(-0.92, 1.5, 0);
+                const rightPillar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.0, 0.44), frameMat);
+                rightPillar.position.set(0.92, 1.5, 0);
+                const header = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.36, 0.48), frameMat);
+                header.position.set(0, 2.92, 0);
+                const threshold = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.12, 0.52), hazardMat);
+                threshold.position.set(0, 0.06, 0);
+
+                // Reinforced Blast Door Panel
+                const door = new THREE.Mesh(new THREE.BoxGeometry(1.56, 2.68, 0.28), doorMat);
+                door.position.set(0, 1.40, 0);
+
+                // Horizontal armor ribs & center seam
+                const seam = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.68, 0.32), frameMat);
+                seam.position.set(0, 1.40, 0);
+                for (const ry of [0.65, 1.45, 2.25]) {
+                    const rib = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.10, 0.33), frameMat);
+                    rib.position.set(0, ry, 0);
+                    g.add(rib);
+                }
+
+                // Illuminated Overhead EXIT Sign Box
+                const signHousing = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.34, 0.52), frameMat);
+                signHousing.position.set(0, 2.92, 0);
+                const sign = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.22, 0.55), signMat);
+                sign.position.set(0, 2.92, 0);
+
+                g.add(leftPillar, rightPillar, header, threshold, door, seam, signHousing, sign);
                 g.userData = { door, sign };
                 return g;
             }
         };
 
         // =====================================================================
-        // 4. PROCEDURAL WEB AUDIO ENGINE
+        // 3. PROCEDURAL WEB AUDIO ENGINE
         // =====================================================================
         const sound = {
             ctx: null,
@@ -957,70 +1116,7 @@
         };
 
         // =====================================================================
-        // 5. COLLISION, LINE-OF-SIGHT & HUD HELPERS
-        // =====================================================================
-        function isWallAt(wx, wz) {
-            const cfg = LEVELS[GAME.currentLevel] || LEVELS[0];
-            if (cfg.isChaseCorridor) {
-                return Math.abs(wx) > 2.75 || wz > 5.4 || wz < -148;
-            }
-            if (!GAME.grid || GAME.grid.length === 0) return false;
-            const gx = Math.round(wx / GAME.cellSize + GAME.gridSize / 2);
-            const gz = Math.round(wz / GAME.cellSize + GAME.gridSize / 2);
-            if (gx < 0 || gx >= GAME.gridSize || gz < 0 || gz >= GAME.gridSize) return true;
-            return GAME.grid[gz][gx] === 1;
-        }
-
-        function canStandAt(wx, wz, r) {
-            return !(
-                isWallAt(wx - r, wz - r) ||
-                isWallAt(wx + r, wz - r) ||
-                isWallAt(wx - r, wz + r) ||
-                isWallAt(wx + r, wz + r) ||
-                isWallAt(wx, wz)
-            );
-        }
-
-        function hasLineOfSight(x1, z1, x2, z2) {
-            const dx = x2 - x1, dz = z2 - z1;
-            const dist = Math.hypot(dx, dz);
-            const steps = Math.ceil(dist / 0.5);
-            for (let i = 1; i < steps; i++) {
-                const t = i / steps;
-                if (isWallAt(x1 + dx * t, z1 + dz * t)) return false;
-            }
-            return true;
-        }
-
-        function updateObjectiveHUD() {
-            const cfg = LEVELS[GAME.currentLevel] || LEVELS[0];
-            document.getElementById('hud-level-badge').textContent = `${cfg.code} // ${cfg.name}`;
-            document.getElementById('hud-objective').textContent = cfg.requiredFuses > 0
-                ? `${GAME.fusesCollected} / ${cfg.requiredFuses} ${cfg.objectiveLabel}`
-                : 'SPRINT TO EXIT!';
-            const badge = document.getElementById('hud-exit-badge');
-            if (GAME.exitUnlocked) {
-                badge.textContent = '[EXIT UNLOCKED]';
-                badge.className = 'ml-2 text-emerald-400';
-            } else {
-                badge.textContent = '[EXIT LOCKED]';
-                badge.className = 'ml-2 text-red-400';
-            }
-        }
-
-        function pushEventFeed(text, colorClass = 'text-[#f3ecc8]') {
-            const feed = document.getElementById('event-feed');
-            if (!feed) return;
-            const div = document.createElement('div');
-            div.className = `bg-black/65 px-3 py-1 rounded ${colorClass}`;
-            div.textContent = text;
-            feed.appendChild(div);
-            while (feed.children.length > 4) feed.removeChild(feed.firstChild);
-            setTimeout(() => { if (div.parentNode === feed) feed.removeChild(div); }, 4200);
-        }
-
-        // =====================================================================
-        // 2. LORE-ACCURATE BACKROOMS LEVELS CONFIGURATION
+        // 4. LORE-ACCURATE BACKROOMS LEVELS CONFIGURATION
         // =====================================================================
         const LEVELS = [
             {
@@ -1081,22 +1177,22 @@
                 survivalClass: 'Class 5',
                 objectiveLabel: 'Escape',
                 requiredFuses: 0,
-                ambientIntensity: 0.45,
+                ambientIntensity: 0.48,
                 isChaseCorridor: true,
-                wallPalette: { style: 'hospital', base: '#7f1d1d', accent: '#450a0a', trim: '#ef4444' },
-                floorPalette: { base: '#3f1111', stain: 'rgba(127, 29, 29, 0.45)' },
+                wallPalette: { style: 'hospital', base: '#8f1d1d', accent: '#450a0a', trim: '#ef4444' },
+                floorPalette: { base: '#3b0d0d', stain: 'rgba(127, 29, 29, 0.45)' },
                 ceilingPalette: { base: '#5c1414', grid: '#2b0606' }
             }
         ];
 
         const QUALITY_PRESETS = {
-            low: { resScale: 0.65, far: 24, shadows: false },
-            med: { resScale: 0.85, far: 34, shadows: false },
-            high: { resScale: 1.0, far: 44, shadows: true }
+            low: { resScale: 0.65, far: 26, shadows: false },
+            med: { resScale: 0.85, far: 36, shadows: false },
+            high: { resScale: 1.0, far: 46, shadows: true }
         };
 
         // =====================================================================
-        // 3. GLOBAL GAME STATE
+        // 5. GLOBAL GAME STATE
         // =====================================================================
         const GAME = {
             mode: 'lobby', // 'lobby' | 'playing' | 'paused' | 'ended'
@@ -1132,6 +1228,8 @@
             supplyCrates: [],
             hidingLockers: [],
             steamVents: [],
+            runObstacles: [], // Level ! jumpable gurneys & tall supply carts
+            alarmLights: [],  // Level ! pulsing red corridor lights
             glowsticksList: [],
             lightFixtures: [],
 
@@ -1139,6 +1237,7 @@
             stamina: 100,
             battery: 100,
             sanity: 100,
+            adrenalineTimer: 0,
             flashlightOn: true,
             glowsticks: 3,
             shoveCooldown: 0,
@@ -1155,6 +1254,7 @@
                 state: 'patrol',
                 patrolTimer: 0,
                 screechCooldown: 0,
+                chaseStartDelay: 0,
                 difficulty: 1.0,
                 typeId: 0
             },
@@ -1168,7 +1268,82 @@
         };
 
         // =====================================================================
-        // 6. 3D HAZMAT CHARACTER & LORE-ACCURATE LEVEL ENTITIES
+        // 6. COLLISION, LINE-OF-SIGHT & HUD HELPERS
+        // =====================================================================
+        function isWallAt(wx, wz, feetHeight = 0) {
+            const cfg = LEVELS[GAME.currentLevel] || LEVELS[0];
+            if (cfg.isChaseCorridor) {
+                if (Math.abs(wx) > 2.85 || wz > 14.0 || wz < -180.5) return true;
+                // Check physical obstacles (gurneys you can jump over, tall carts you must dodge)
+                for (let i = 0; i < GAME.runObstacles.length; i++) {
+                    const ob = GAME.runObstacles[i];
+                    if (Math.abs(wx - ob.x) < ob.halfW && Math.abs(wz - ob.z) < ob.halfD) {
+                        if (feetHeight < ob.height) return true;
+                    }
+                }
+                return false;
+            }
+            if (!GAME.grid || GAME.grid.length === 0) return false;
+            const gx = Math.round(wx / GAME.cellSize + GAME.gridSize / 2);
+            const gz = Math.round(wz / GAME.cellSize + GAME.gridSize / 2);
+            if (gx < 0 || gx >= GAME.gridSize || gz < 0 || gz >= GAME.gridSize) return true;
+            return GAME.grid[gz][gx] === 1;
+        }
+
+        function canStandAt(wx, wz, r, feetHeight = 0) {
+            return !(
+                isWallAt(wx - r, wz - r, feetHeight) ||
+                isWallAt(wx + r, wz - r, feetHeight) ||
+                isWallAt(wx - r, wz + r, feetHeight) ||
+                isWallAt(wx + r, wz + r, feetHeight) ||
+                isWallAt(wx, wz, feetHeight)
+            );
+        }
+
+        function hasLineOfSight(x1, z1, x2, z2) {
+            const dx = x2 - x1, dz = z2 - z1;
+            const dist = Math.hypot(dx, dz);
+            const steps = Math.ceil(dist / 0.5);
+            for (let i = 1; i < steps; i++) {
+                const t = i / steps;
+                if (isWallAt(x1 + dx * t, z1 + dz * t)) return false;
+            }
+            return true;
+        }
+
+        function updateObjectiveHUD() {
+            const cfg = LEVELS[GAME.currentLevel] || LEVELS[0];
+            document.getElementById('hud-level-badge').textContent = `${cfg.code} // ${cfg.name}`;
+            if (cfg.isChaseCorridor) {
+                const remDist = Math.max(0, Math.round(localPlayer.pos.z - GAME.exitDoorPos.z));
+                document.getElementById('hud-objective').textContent = `SPRINT TO EXIT! (${remDist}m REMAINING)`;
+            } else {
+                document.getElementById('hud-objective').textContent = `${GAME.fusesCollected} / ${cfg.requiredFuses} ${cfg.objectiveLabel}`;
+            }
+            const badge = document.getElementById('hud-exit-badge');
+            if (GAME.exitUnlocked) {
+                badge.textContent = '[EXIT UNLOCKED]';
+                badge.className = 'ml-2 text-emerald-400';
+            } else {
+                badge.textContent = '[EXIT LOCKED]';
+                badge.className = 'ml-2 text-red-400';
+            }
+        }
+
+        function pushEventFeed(text, colorClass = 'text-[#f3ecc8]') {
+            const feed = document.getElementById('event-feed');
+            if (!feed) return;
+            const div = document.createElement('div');
+            div.className = `bg-black/65 px-3 py-1 rounded ${colorClass}`;
+            div.textContent = text;
+            feed.appendChild(div);
+            while (feed.children.length > 4) feed.removeChild(feed.firstChild);
+            setTimeout(() => { if (div.parentNode === feed) feed.removeChild(div); }, 4200);
+        }
+
+        // =====================================================================
+        // 7. UPGRADED 3D HAZMAT CHARACTER (WITH FLASHLIGHT & ARTICULATED JOINTS)
+        //    & LORE-ACCURATE LEVEL ENTITIES
         // =====================================================================
         function createLevelEntityMesh(levelId) {
             const group = new THREE.Group();
@@ -1180,46 +1355,45 @@
             // LEVEL 1: THE SMILER (Floating Pitch-Black Void with Glowing White Smile & Eyes)
             if (levelId === 1) {
                 const voidCore = new THREE.Mesh(
-                    new THREE.SphereGeometry(0.46, 16, 16),
+                    new THREE.SphereGeometry(0.48, 18, 18),
                     new THREE.MeshBasicMaterial({ color: 0x020203 })
                 );
-                voidCore.scale.set(0.85, 1.35, 0.75);
+                voidCore.scale.set(0.86, 1.38, 0.78);
                 voidCore.position.y = 1.65;
                 group.add(voidCore);
 
                 const wispGroup = new THREE.Group();
                 wispGroup.position.y = 1.65;
                 group.add(wispGroup);
-                for (let i = 0; i < 14; i++) {
-                    const ang = (i / 14) * Math.PI * 2;
-                    const wisp = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.85, 5), wireMat);
-                    wisp.position.set(Math.cos(ang) * 0.35, Math.sin(ang) * 0.45, -0.05);
+                for (let i = 0; i < 16; i++) {
+                    const ang = (i / 16) * Math.PI * 2;
+                    const wisp = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.92, 5), wireMat);
+                    wisp.position.set(Math.cos(ang) * 0.36, Math.sin(ang) * 0.48, -0.05);
                     wisp.rotation.z = ang - Math.PI / 2;
                     wispGroup.add(wisp);
                 }
 
                 const headGroup = new THREE.Group();
-                headGroup.position.set(0, 1.72, 0.34);
+                headGroup.position.set(0, 1.72, 0.35);
                 group.add(headGroup);
 
                 const eyeGlow = new THREE.MeshBasicMaterial({ color: 0xffffff });
-                const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), eyeGlow);
-                eyeL.scale.set(0.8, 1.4, 0.5);
-                eyeL.position.set(-0.14, 0.14, 0.04);
-                const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), eyeGlow);
-                eyeR.scale.set(0.8, 1.4, 0.5);
-                eyeR.position.set(0.14, 0.14, 0.04);
+                const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), eyeGlow);
+                eyeL.scale.set(0.8, 1.45, 0.5);
+                eyeL.position.set(-0.145, 0.14, 0.04);
+                const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), eyeGlow);
+                eyeR.scale.set(0.8, 1.45, 0.5);
+                eyeR.position.set(0.145, 0.14, 0.04);
                 headGroup.add(eyeL, eyeR);
 
-                // Iconic Crescent of Glowing Sharp Teeth
                 for (let i = -5; i <= 5; i++) {
                     const t = i / 5;
-                    const tx = t * 0.28;
-                    const ty = -0.14 + (t * t) * 0.16;
-                    const topTooth = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.095, 4), eyeGlow);
+                    const tx = t * 0.29;
+                    const ty = -0.14 + (t * t) * 0.17;
+                    const topTooth = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.10, 4), eyeGlow);
                     topTooth.rotation.x = Math.PI;
                     topTooth.position.set(tx, ty + 0.04, 0.06);
-                    const botTooth = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.085, 4), eyeGlow);
+                    const botTooth = new THREE.Mesh(new THREE.ConeGeometry(0.021, 0.09, 4), eyeGlow);
                     botTooth.position.set(tx, ty - 0.05, 0.06);
                     headGroup.add(topTooth, botTooth);
                 }
@@ -1234,47 +1408,49 @@
 
             // LEVEL 2: HOUND / PIPE CRAWLER (Quadrupedal Feral Beast with Glowing Amber Eyes & Long Claws)
             if (levelId === 2) {
-                const houndMat = new THREE.MeshStandardMaterial({ color: 0x1c1411, roughness: 0.75, metalness: 0.15 });
+                const houndMat = new THREE.MeshStandardMaterial({ color: 0x1c1411, roughness: 0.72, metalness: 0.18 });
+                const muscleMat = new THREE.MeshStandardMaterial({ color: 0x291a16, roughness: 0.65 });
                 const eyeAmber = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
 
                 const bodyPivot = new THREE.Group();
-                bodyPivot.position.set(0, 0.72, 0);
+                bodyPivot.position.set(0, 0.74, 0);
                 group.add(bodyPivot);
 
-                const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.15, 10), houndMat);
+                const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.24, 1.18, 12), houndMat);
                 torso.rotation.x = Math.PI / 2;
-                bodyPivot.add(torso);
+                const chestBulk = new THREE.Mesh(new THREE.DodecahedronGeometry(0.26, 1), muscleMat);
+                chestBulk.position.set(0, 0.02, 0.34);
+                bodyPivot.add(torso, chestBulk);
 
-                // Exposed Spine Ridges
                 for (let s = -2; s <= 2; s++) {
-                    const ridge = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.16, 4), wireMat);
-                    ridge.position.set(0, 0.22, s * 0.2);
+                    const ridge = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.18, 4), wireMat);
+                    ridge.position.set(0, 0.24, s * 0.2);
                     bodyPivot.add(ridge);
                 }
 
                 const headGroup = new THREE.Group();
-                headGroup.position.set(0, 0.14, 0.68);
+                headGroup.position.set(0, 0.15, 0.70);
                 bodyPivot.add(headGroup);
 
-                const skull = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 1), houndMat);
-                skull.scale.set(0.85, 0.85, 1.25);
+                const skull = new THREE.Mesh(new THREE.DodecahedronGeometry(0.23, 1), houndMat);
+                skull.scale.set(0.86, 0.85, 1.28);
                 headGroup.add(skull);
 
-                const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), eyeAmber);
-                eyeL.position.set(-0.09, 0.05, 0.22);
-                const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), eyeAmber);
-                eyeR.position.set(0.09, 0.05, 0.22);
+                const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), eyeAmber);
+                eyeL.position.set(-0.092, 0.055, 0.23);
+                const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), eyeAmber);
+                eyeR.position.set(0.092, 0.055, 0.23);
                 headGroup.add(eyeL, eyeR);
 
                 const jawPivot = new THREE.Group();
                 jawPivot.position.set(0, -0.06, 0.08);
-                const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.26), houndMat);
+                const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.27), houndMat);
                 jaw.position.set(0, -0.02, 0.12);
                 jawPivot.add(jaw);
                 for (let i = -3; i <= 3; i++) {
-                    const f = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.065, 4), toothMat);
+                    const f = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.07, 4), toothMat);
                     f.rotation.x = Math.PI;
-                    f.position.set(i * 0.024, -0.05, 0.24);
+                    f.position.set(i * 0.024, -0.05, 0.25);
                     headGroup.add(f);
                 }
                 headGroup.add(jawPivot);
@@ -1282,11 +1458,11 @@
                 const makeQuadLeg = (x, z) => {
                     const piv = new THREE.Group();
                     piv.position.set(x, -0.05, z);
-                    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.03, 0.68, 8), houndMat);
-                    leg.position.y = -0.34;
-                    const claw = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.14, 4), wireMat);
+                    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.032, 0.70, 8), houndMat);
+                    leg.position.y = -0.35;
+                    const claw = new THREE.Mesh(new THREE.ConeGeometry(0.044, 0.16, 4), wireMat);
                     claw.rotation.x = Math.PI / 2;
-                    claw.position.set(0, -0.66, 0.06);
+                    claw.position.set(0, -0.68, 0.07);
                     piv.add(leg, claw);
                     bodyPivot.add(piv);
                     return piv;
@@ -1309,7 +1485,7 @@
                 const hydroMat = new THREE.MeshStandardMaterial({ color: 0x082f49, roughness: 0.2, metalness: 0.5, transparent: true, opacity: 0.88 });
                 const bioGlow = new THREE.MeshBasicMaterial({ color: 0x2dd4bf });
 
-                const torso = new THREE.Mesh(new THREE.ConeGeometry(0.32, 2.2, 10), hydroMat);
+                const torso = new THREE.Mesh(new THREE.ConeGeometry(0.34, 2.25, 12), hydroMat);
                 torso.position.y = 1.25;
                 group.add(torso);
 
@@ -1317,29 +1493,28 @@
                 headGroup.position.set(0, 2.25, 0.08);
                 group.add(headGroup);
 
-                const dome = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), hydroMat);
-                dome.scale.set(0.9, 1.25, 1.0);
+                const dome = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 14), hydroMat);
+                dome.scale.set(0.92, 1.28, 1.0);
                 headGroup.add(dome);
 
-                // Bioluminescent Angler Lure Stalk
-                const lureStalk = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.45, 6), wireMat);
+                const lureStalk = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.48, 6), wireMat);
                 lureStalk.position.set(0, 0.28, 0.16);
                 lureStalk.rotation.x = 0.65;
-                const lureBulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), bioGlow);
-                lureBulb.position.set(0, 0.44, 0.34);
+                const lureBulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), bioGlow);
+                lureBulb.position.set(0, 0.46, 0.36);
                 headGroup.add(lureStalk, lureBulb);
 
-                const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), bioGlow);
-                eyeL.position.set(-0.08, 0.04, 0.21);
-                const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), bioGlow);
-                eyeR.position.set(0.08, 0.04, 0.21);
+                const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), bioGlow);
+                eyeL.position.set(-0.08, 0.04, 0.22);
+                const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), bioGlow);
+                eyeR.position.set(0.08, 0.04, 0.22);
                 headGroup.add(eyeL, eyeR);
 
                 const tentacles = [];
-                for (let t = 0; t < 8; t++) {
-                    const ang = (t / 8) * Math.PI * 2;
-                    const tent = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.008, 1.35, 6), hydroMat);
-                    tent.position.set(Math.cos(ang) * 0.24, 1.05, Math.sin(ang) * 0.24);
+                for (let t = 0; t < 10; t++) {
+                    const ang = (t / 10) * Math.PI * 2;
+                    const tent = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.008, 1.4, 6), hydroMat);
+                    tent.position.set(Math.cos(ang) * 0.25, 1.05, Math.sin(ang) * 0.25);
                     tent.rotation.z = Math.cos(ang) * 0.35;
                     tent.rotation.x = Math.sin(ang) * 0.35;
                     group.add(tent);
@@ -1356,51 +1531,55 @@
 
             // LEVEL ! (RUN FOR YOUR LIFE!): PARTYGOER / CRIMSON ENFORCER HORDE LEADER
             if (levelId === 4) {
-                const skinMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.72 });
+                const skinMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.68 });
+                const darkCoatMat = new THREE.MeshStandardMaterial({ color: 0xca8a04, roughness: 0.78 });
                 const bloodMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
 
-                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.24, 1.45, 12), skinMat);
-                body.position.y = 1.15;
-                group.add(body);
+                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.25, 1.52, 14), skinMat);
+                body.position.y = 1.18;
+                const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 8, 16), darkCoatMat);
+                collar.rotation.x = Math.PI / 2;
+                collar.position.y = 1.90;
+                group.add(body, collar);
 
                 const headGroup = new THREE.Group();
-                headGroup.position.set(0, 2.08, 0);
+                headGroup.position.set(0, 2.15, 0);
                 group.add(headGroup);
 
-                const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.40), skinMat);
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.48, 0.42), skinMat);
                 headGroup.add(head);
 
                 // Painted Red =) Smile & Hollow Eyes
-                const eyeL = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 8), bloodMat);
+                const eyeL = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.04, 8), bloodMat);
                 eyeL.rotation.x = Math.PI / 2;
-                eyeL.position.set(-0.09, 0.07, 0.205);
-                const eyeR = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 8), bloodMat);
+                eyeL.position.set(-0.095, 0.08, 0.215);
+                const eyeR = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.04, 8), bloodMat);
                 eyeR.rotation.x = Math.PI / 2;
-                eyeR.position.set(0.09, 0.07, 0.205);
+                eyeR.position.set(0.095, 0.08, 0.215);
                 headGroup.add(eyeL, eyeR);
 
                 for (let s = -3; s <= 3; s++) {
-                    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), bloodMat);
-                    dot.position.set(s * 0.042, -0.09 + (s * s) * 0.012, 0.205);
+                    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.028, 6, 6), bloodMat);
+                    dot.position.set(s * 0.046, -0.09 + (s * s) * 0.013, 0.215);
                     headGroup.add(dot);
                 }
 
                 // Red Party Balloon floating above shoulder
-                const balloon = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), bloodMat);
-                balloon.scale.set(0.9, 1.15, 0.9);
-                balloon.position.set(0.38, 2.65, 0);
+                const balloon = new THREE.Mesh(new THREE.SphereGeometry(0.20, 12, 12), bloodMat);
+                balloon.scale.set(0.9, 1.18, 0.9);
+                balloon.position.set(0.42, 2.75, 0);
                 group.add(balloon);
 
-                const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.95, 8), skinMat);
-                armL.position.set(-0.34, 1.45, 0.28);
+                const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.052, 1.05, 8), skinMat);
+                armL.position.set(-0.36, 1.48, 0.30);
                 armL.rotation.x = 1.25;
-                const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.95, 8), skinMat);
-                armR.position.set(0.34, 1.45, 0.28);
+                const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.052, 1.05, 8), skinMat);
+                armR.position.set(0.36, 1.48, 0.30);
                 armR.rotation.x = 1.25;
                 group.add(armL, armR);
 
-                const aura = new THREE.PointLight(0xff0000, 1.2, 7, 2);
-                aura.position.set(0, 1.9, 0.35);
+                const aura = new THREE.PointLight(0xff0000, 1.35, 8.5, 2);
+                aura.position.set(0, 1.95, 0.45);
                 group.add(aura);
 
                 group.userData = { entityKind: 'partygoer', body, headGroup, balloon, armL, armR };
@@ -1431,9 +1610,9 @@
             spineUpper.rotation.x = 0.22;
             spinePivot.add(spineUpper);
 
-            for (let r = 0; r < 5; r++) {
-                const ry = 0.44 + r * 0.11;
-                const rad = 0.12 + Math.sin((r / 4) * Math.PI) * 0.06;
+            for (let r = 0; r < 6; r++) {
+                const ry = 0.40 + r * 0.10;
+                const rad = 0.12 + Math.sin((r / 5) * Math.PI) * 0.065;
                 const rib = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.015, 5, 10, Math.PI * 1.45), wireMat);
                 rib.position.set(0, ry, 0.02 + r * 0.01);
                 rib.rotation.x = Math.PI / 2 - 0.18;
@@ -1447,11 +1626,11 @@
             spinePivot.add(clavicle);
 
             const tendrils = [];
-            const tendrilGeo = new THREE.CylinderGeometry(0.012, 0.004, 0.62, 5);
-            for (let i = 0; i < 10; i++) {
+            const tendrilGeo = new THREE.CylinderGeometry(0.012, 0.004, 0.65, 5);
+            for (let i = 0; i < 12; i++) {
                 const td = new THREE.Mesh(tendrilGeo, darkWireMat);
                 const side = i % 2 === 0 ? 1 : -1;
-                td.position.set(side * (0.09 + (i % 3) * 0.08), 0.46 + i * 0.065, -0.04 + (i % 2) * 0.06);
+                td.position.set(side * (0.09 + (i % 3) * 0.08), 0.44 + i * 0.058, -0.04 + (i % 2) * 0.06);
                 td.rotation.set(0.4 - (i % 3) * 0.35, 0, side * (0.45 + (i % 4) * 0.25));
                 td.userData.baseRotZ = td.rotation.z;
                 spinePivot.add(td);
@@ -1526,7 +1705,7 @@
                 elbowPivot.add(forearm);
 
                 for (let f = -1.5; f <= 1.5; f += 1) {
-                    const claw = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.26, 4), wireMat);
+                    const claw = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.28, 4), wireMat);
                     claw.position.set(f * 0.022, -0.94, 0.02);
                     claw.rotation.x = Math.PI + 0.18;
                     claw.rotation.z = -f * 0.18;
@@ -1576,7 +1755,7 @@
             return group;
         }
 
-        function createHazmatCharacter(name, suitConfig = {}) {
+        function createHazmatCharacter(name, suitConfig = {}, enableSpotLight = false) {
             const group = new THREE.Group();
             const cfg = {
                 color: suitConfig.color || '#e5c138',
@@ -1584,81 +1763,304 @@
                 stripe: suitConfig.stripe || '#f97316'
             };
 
-            const suitMat = new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.58, metalness: 0.06 });
-            const stripeMat = new THREE.MeshStandardMaterial({ color: cfg.stripe, roughness: 0.3, metalness: 0.5 });
-            const rubberMat = new THREE.MeshStandardMaterial({ color: 0x111114, roughness: 0.35, metalness: 0.18 });
-            const visorMat = new THREE.MeshStandardMaterial({ color: cfg.visor, roughness: 0.12, metalness: 0.85 });
+            const suitMat = new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.48, metalness: 0.08 });
+            const stripeMat = new THREE.MeshStandardMaterial({ color: cfg.stripe, roughness: 0.28, metalness: 0.55 });
+            const rubberMat = new THREE.MeshStandardMaterial({ color: 0x121316, roughness: 0.36, metalness: 0.22 });
+            const metalMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.25, metalness: 0.82 });
+            const visorMat = new THREE.MeshStandardMaterial({
+                color: cfg.visor, roughness: 0.08, metalness: 0.9, emissive: cfg.visor, emissiveIntensity: 0.14
+            });
 
+            // Root Hip / Pelvis Group (allows realistic vertical step bounce & landing squash)
+            const hipRoot = new THREE.Group();
+            hipRoot.position.y = 0.82;
+            group.add(hipRoot);
+
+            // Pelvis & Tactical Utility Belt
+            const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.19, 0.18, 16), suitMat);
+            const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.222, 0.222, 0.065, 16), rubberMat);
+            belt.position.y = 0.05;
+            const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.075, 0.04), metalMat);
+            buckle.position.set(0, 0.05, 0.215);
+
+            // Side utility pouches & glowing M.E.G. hip beacon
+            const pouchL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.13, 0.14), rubberMat);
+            pouchL.position.set(-0.23, 0.02, 0.02);
+            const pouchR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.13, 0.14), rubberMat);
+            pouchR.position.set(0.23, 0.02, 0.02);
+            const hipBeacon = new THREE.Mesh(
+                new THREE.BoxGeometry(0.045, 0.08, 0.045),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+            );
+            hipBeacon.position.set(-0.21, 0.06, 0.12);
+            hipRoot.add(pelvis, belt, buckle, pouchL, pouchR, hipBeacon);
+
+            // Articulated Torso Group
             const torsoGroup = new THREE.Group();
-            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.78, 14), suitMat);
-            torso.position.y = 1.12;
-            const chestStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.08, 14), stripeMat);
-            chestStripe.position.y = 1.24;
-            const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.44, 0.18), rubberMat);
-            backpack.position.set(0, 1.22, -0.24);
-            torsoGroup.add(torso, chestStripe, backpack);
-            group.add(torsoGroup);
+            torsoGroup.position.y = 0.08;
+            hipRoot.add(torsoGroup);
 
+            const lowerTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.215, 0.34, 16), suitMat);
+            lowerTorso.position.y = 0.17;
+            const upperTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.235, 0.38, 16), suitMat);
+            upperTorso.scale.set(1.06, 1, 0.86);
+            upperTorso.position.y = 0.50;
+
+            // High-Vis Hazard Stripes on Chest
+            const chestBand = new THREE.Mesh(new THREE.CylinderGeometry(0.268, 0.258, 0.065, 16), stripeMat);
+            chestBand.scale.set(1.06, 1, 0.86);
+            chestBand.position.y = 0.44;
+            const waistBand = new THREE.Mesh(new THREE.CylinderGeometry(0.232, 0.226, 0.05, 16), stripeMat);
+            waistBand.position.y = 0.22;
+
+            // Chest Harness Straps & M.E.G. Telemetry Box
+            for (const sx of [-0.11, 0.11]) {
+                const strap = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.64, 0.44), rubberMat);
+                strap.position.set(sx, 0.36, 0.0);
+                torsoGroup.add(strap);
+            }
+            const chestRig = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.13, 0.07), rubberMat);
+            chestRig.position.set(0, 0.48, 0.22);
+            const rigScreen = new THREE.Mesh(
+                new THREE.BoxGeometry(0.10, 0.06, 0.015),
+                new THREE.MeshBasicMaterial({ color: 0x34d399 })
+            );
+            rigScreen.position.set(0, 0.49, 0.255);
+
+            // Neck Locking Collar
+            const neckRing = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.032, 10, 18), rubberMat);
+            neckRing.rotation.x = Math.PI / 2;
+            neckRing.position.y = 0.69;
+            const neckLock = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.018, 8, 18), metalMat);
+            neckLock.rotation.x = Math.PI / 2;
+            neckLock.position.y = 0.72;
+
+            // Detailed M.E.G. Dual-Cylinder Oxygen Backpack
+            const packGroup = new THREE.Group();
+            packGroup.position.set(0, 0.40, -0.24);
+            const packFrame = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.48, 0.14), rubberMat);
+            const packStripe = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.06, 0.15), stripeMat);
+            packStripe.position.y = 0.06;
+            packGroup.add(packFrame, packStripe);
+
+            for (const tx of [-0.085, 0.085]) {
+                const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.44, 12), metalMat);
+                tank.position.set(tx, 0, -0.06);
+                const tankCap = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 8), metalMat);
+                tankCap.position.set(tx, 0.22, -0.06);
+                const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.06, 8), stripeMat);
+                valve.position.set(tx, 0.28, -0.06);
+                packGroup.add(tank, tankCap, valve);
+            }
+
+            torsoGroup.add(lowerTorso, upperTorso, chestBand, waistBand, chestRig, rigScreen, neckRing, neckLock, packGroup);
+
+            // Sculpted Hazmat Helmet, Curved Visor, Headlamp & Dual-Cartridge Respirator
             const headGroup = new THREE.Group();
-            headGroup.position.y = 1.72;
-            const hood = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), suitMat);
-            const visor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.14), visorMat);
-            visor.position.set(0, 0.02, 0.16);
-            const respirator = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 10), rubberMat);
-            respirator.rotation.x = Math.PI / 2;
-            respirator.position.set(0, -0.1, 0.20);
-            headGroup.add(hood, visor, respirator);
-            group.add(headGroup);
+            headGroup.position.y = 0.88;
+            torsoGroup.add(headGroup);
 
-            const makeLeg = (xOffset) => {
-                const pivot = new THREE.Group();
-                pivot.position.set(xOffset, 0.74, 0);
-                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.085, 0.56, 10), suitMat);
-                leg.position.y = -0.28;
-                const boot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.24), rubberMat);
-                boot.position.set(0, -0.65, 0.04);
-                pivot.add(leg, boot);
-                return pivot;
+            const hood = new THREE.Mesh(new THREE.SphereGeometry(0.225, 18, 18), suitMat);
+            hood.scale.set(0.96, 1.06, 1.02);
+
+            // Top helmet crest & side comms pods
+            const crest = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.28), stripeMat);
+            crest.position.set(0, 0.225, -0.02);
+            for (const side of [-1, 1]) {
+                const earPod = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 12), rubberMat);
+                earPod.rotation.z = Math.PI / 2;
+                earPod.position.set(side * 0.215, 0.02, 0);
+                headGroup.add(earPod);
+            }
+
+            // Helmet-mounted auxiliary headlamp
+            const headlampHousing = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.055, 0.07), rubberMat);
+            headlampHousing.position.set(0.14, 0.14, 0.17);
+            const headlampLens = new THREE.Mesh(
+                new THREE.CircleGeometry(0.024, 10),
+                new THREE.MeshBasicMaterial({ color: 0xfef3c7 })
+            );
+            headlampLens.position.set(0.14, 0.14, 0.207);
+
+            // Curved Panoramic Visor + Gasket Frame
+            const visorGasket = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.218, 0.212, 0.185, 18, 1, false, -Math.PI * 0.34, Math.PI * 0.68),
+                rubberMat
+            );
+            visorGasket.position.set(0, 0.02, 0.025);
+
+            const visor = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.223, 0.217, 0.155, 18, 1, false, -Math.PI * 0.31, Math.PI * 0.62),
+                visorMat
+            );
+            visor.position.set(0, 0.02, 0.028);
+
+            // Dual-Cartridge HEPA Respirator
+            const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.06, 0.09, 12), rubberMat);
+            snout.rotation.x = Math.PI / 2;
+            snout.position.set(0, -0.11, 0.21);
+
+            for (const side of [-1, 1]) {
+                const filter = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.065, 12), rubberMat);
+                filter.rotation.set(Math.PI / 2.2, 0, side * 0.45);
+                filter.position.set(side * 0.095, -0.12, 0.195);
+                const filterRing = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.050, 0.016, 12), stripeMat);
+                filterRing.rotation.set(Math.PI / 2.2, 0, side * 0.45);
+                filterRing.position.set(side * 0.105, -0.125, 0.215);
+                headGroup.add(filter, filterRing);
+            }
+
+            headGroup.add(hood, crest, headlampHousing, headlampLens, visorGasket, visor, snout);
+
+            // Articulated Arms (Shoulder -> Upper Arm -> Elbow -> Forearm -> Glove)
+            const makeArm = (side) => {
+                const shoulderPivot = new THREE.Group();
+                shoulderPivot.position.set(side * 0.32, 0.60, 0);
+
+                // Sculpted shoulder pauldron
+                const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 12), suitMat);
+                pauldron.scale.set(1.05, 1.15, 1.05);
+                const pauldronTrim = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.014, 6, 14), stripeMat);
+                pauldronTrim.rotation.x = Math.PI / 2;
+                pauldronTrim.position.y = -0.04;
+                shoulderPivot.add(pauldron, pauldronTrim);
+
+                const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.068, 0.28, 12), suitMat);
+                upperArm.position.y = -0.14;
+                shoulderPivot.add(upperArm);
+
+                const elbowPivot = new THREE.Group();
+                elbowPivot.position.y = -0.28;
+                shoulderPivot.add(elbowPivot);
+
+                const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), rubberMat);
+                const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.26, 12), suitMat);
+                forearm.position.y = -0.13;
+                const wristBand = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 0.045, 12), stripeMat);
+                wristBand.position.y = -0.21;
+                const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.060, 0.06, 12), rubberMat);
+                cuff.position.y = -0.26;
+                const glove = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.11, 0.095), rubberMat);
+                glove.position.set(0, -0.32, 0.01);
+
+                elbowPivot.add(elbowJoint, forearm, wristBand, cuff, glove);
+                torsoGroup.add(shoulderPivot);
+                return { shoulderPivot, elbowPivot };
             };
-            const legL = makeLeg(-0.13);
-            const legR = makeLeg(0.13);
+            const armL = makeArm(-1);
+            const armR = makeArm(1);
 
-            const makeArm = (xOffset) => {
-                const pivot = new THREE.Group();
-                pivot.position.set(xOffset, 1.36, 0);
-                const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.50, 10), suitMat);
-                arm.position.y = -0.25;
-                const band = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.074, 0.055, 10), stripeMat);
-                band.position.y = -0.32;
-                const glove = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 10), rubberMat);
-                glove.position.y = -0.53;
-                pivot.add(arm, band, glove);
-                return pivot;
-            };
-            const armL = makeArm(-0.33);
-            const armR = makeArm(0.33);
+            // Handheld Tactical Flashlight on Right Hand (visible to all teammates!)
+            const flashlightGroup = new THREE.Group();
+            flashlightGroup.position.set(0, -0.34, 0.06);
+            // Point flashlight along -Y of the hand so when arm points forward (+Z), beam points straight ahead (+Z)!
+            flashlightGroup.rotation.x = Math.PI / 2;
 
+            const torchBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.22, 10), rubberMat);
+            const torchBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.030, 0.065, 10), metalMat);
+            torchBezel.position.z = 0.12;
+            const torchLensMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+            const torchLens = new THREE.Mesh(new THREE.CircleGeometry(0.040, 12), torchLensMat);
+            torchLens.position.z = 0.154;
+            flashlightGroup.add(torchBarrel, torchBezel, torchLens);
+
+            // Volumetric Dust Beam Cone
+            const beamGeo = new THREE.ConeGeometry(1.35, 6.2, 16, 1, true);
+            beamGeo.translate(0, -3.1, 0);
+            beamGeo.rotateX(-Math.PI / 2);
+            const beamMat = new THREE.MeshBasicMaterial({
+                map: getBeamConeTexture(),
+                transparent: true,
+                opacity: 0.48,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                side: THREE.DoubleSide
+            });
+            const beamCone = new THREE.Mesh(beamGeo, beamMat);
+            beamCone.position.z = 0.16;
+            flashlightGroup.add(beamCone);
+
+            // Real Dynamic SpotLight for Teammates & AI Companion
+            let mateSpotLight = null;
+            if (enableSpotLight) {
+                mateSpotLight = new THREE.SpotLight(0xfff2cc, 2.1, 22, Math.PI / 4.8, 0.52, 1.35);
+                mateSpotLight.position.set(0, 0, 0.18);
+                const mateTarget = new THREE.Object3D();
+                mateTarget.position.set(0, 0, 6.0);
+                flashlightGroup.add(mateSpotLight, mateTarget);
+                mateSpotLight.target = mateTarget;
+            }
+            armR.elbowPivot.add(flashlightGroup);
+
+            // Held Almond Water Prop (shown during drink animation)
             const heldBottle = CustomModels.createAlmondWaterModel();
             heldBottle.scale.setScalar(0.65);
-            heldBottle.position.set(0, -0.56, 0.10);
+            heldBottle.position.set(0, -0.34, 0.10);
             heldBottle.rotation.x = Math.PI / 2;
             heldBottle.visible = false;
-            armR.add(heldBottle);
+            armR.elbowPivot.add(heldBottle);
 
-            group.add(legL, legR, armL, armR);
+            // Articulated Legs (Hip -> Thigh -> Knee -> Shin -> Boot)
+            const makeLeg = (side) => {
+                const hipPivot = new THREE.Group();
+                hipPivot.position.set(side * 0.13, -0.04, 0);
+
+                const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.102, 0.088, 0.34, 12), suitMat);
+                thigh.position.y = -0.17;
+                hipPivot.add(thigh);
+
+                const kneePivot = new THREE.Group();
+                kneePivot.position.y = -0.34;
+                hipPivot.add(kneePivot);
+
+                const kneePad = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.11, 0.07), rubberMat);
+                kneePad.position.set(0, 0, 0.075);
+                const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.076, 0.32, 12), suitMat);
+                shin.position.y = -0.16;
+                const ankleStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.04, 12), stripeMat);
+                ankleStripe.position.y = -0.27;
+                const bootUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.088, 0.12, 12), rubberMat);
+                bootUpper.position.y = -0.34;
+                const bootFoot = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.11, 0.25), rubberMat);
+                bootFoot.position.set(0, -0.39, 0.045);
+                const bootSole = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.035, 0.265), metalMat);
+                bootSole.position.set(0, -0.44, 0.045);
+
+                kneePivot.add(kneePad, shin, ankleStripe, bootUpper, bootFoot, bootSole);
+                hipRoot.add(hipPivot);
+                return { hipPivot, kneePivot };
+            };
+            const legL = makeLeg(-1);
+            const legR = makeLeg(1);
 
             if (name) {
                 const tag = createNametagSprite(name);
-                tag.position.y = 2.18;
+                tag.position.y = 2.24;
                 group.add(tag);
             }
 
-            group.userData = { legL, legR, armL, armR, heldBottle, torsoGroup, headGroup, suitMat, visorMat, stripeMat };
+            group.userData = {
+                hipRoot,
+                torsoGroup,
+                headGroup,
+                armL,
+                armR,
+                legL,
+                legR,
+                heldBottle,
+                flashlightGroup,
+                torchLensMat,
+                beamCone,
+                mateSpotLight,
+                suitMat,
+                visorMat,
+                stripeMat
+            };
             return group;
         }
 
         // =====================================================================
-        // 7. THREE.JS SCENE, LIGHTING & FIRST-PERSON VIEWMODELS
+        // 8. THREE.JS SCENE, LIGHTING & FIRST-PERSON VIEWMODELS
         // =====================================================================
         const canvas = document.getElementById('game-canvas');
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -1668,7 +2070,7 @@
         scene.background = new THREE.Color(0x16130a);
         scene.fog = new THREE.FogExp2(0x18150b, 0.088);
 
-        const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 36);
+        const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 42);
         camera.rotation.order = 'YXZ';
         scene.add(camera);
 
@@ -1795,7 +2197,7 @@
         });
 
         // =====================================================================
-        // 8. LIVE 3D SUIT CUSTOMIZER PREVIEW
+        // 9. LIVE 3D SUIT CUSTOMIZER PREVIEW (WITH IDLE BREATHING ANIMATION)
         // =====================================================================
         function initSuitCustomizer() {
             const pCanvas = document.getElementById('suit-preview-canvas');
@@ -1803,20 +2205,22 @@
             pRenderer.setSize(280, 208, false);
             const pScene = new THREE.Scene();
             const pCam = new THREE.PerspectiveCamera(42, 280 / 208, 0.1, 20);
-            pCam.position.set(0, 1.15, 2.85);
+            pCam.position.set(0, 1.15, 2.95);
             pCam.lookAt(0, 1.05, 0);
 
             pScene.add(new THREE.AmbientLight(0xffffff, 0.85));
-            const dir = new THREE.DirectionalLight(0xfff4cc, 1.1);
+            const dir = new THREE.DirectionalLight(0xfff4cc, 1.15);
             dir.position.set(2, 4, 3);
             pScene.add(dir);
 
             const previewAvatar = createHazmatCharacter('', GAME.mySuit, false);
+            previewAvatar.userData.beamCone.visible = false;
             pScene.add(previewAvatar);
 
             const updateSwatches = () => {
                 previewAvatar.userData.suitMat.color.set(GAME.mySuit.color);
                 previewAvatar.userData.visorMat.color.set(GAME.mySuit.visor);
+                previewAvatar.userData.visorMat.emissive.set(GAME.mySuit.visor);
                 previewAvatar.userData.stripeMat.color.set(GAME.mySuit.stripe);
                 syncFirstPersonSuitColors();
                 SAVED_PROFILE.suit = { ...GAME.mySuit };
@@ -1842,17 +2246,25 @@
             renderSwatchRow('visor-color-swatches', ['#1e293b', '#0ea5e9', '#eab308', '#ef4444', '#10b981'], 'visor');
             renderSwatchRow('stripe-color-swatches', ['#f97316', '#facc15', '#38bdf8', '#a855f7', '#ffffff'], 'stripe');
 
-            (function spinPreview() {
+            (function spinPreview(t) {
                 requestAnimationFrame(spinPreview);
                 if (!document.getElementById('lobby-screen').classList.contains('hidden')) {
-                    previewAvatar.rotation.y += 0.015;
+                    const sec = (t || 0) * 0.001;
+                    previewAvatar.rotation.y += 0.014;
+                    const u = previewAvatar.userData;
+                    u.torsoGroup.position.y = 0.08 + Math.sin(sec * 2.5) * 0.012;
+                    u.headGroup.rotation.y = Math.sin(sec * 1.4) * 0.22;
+                    u.armL.shoulderPivot.rotation.set(Math.sin(sec * 2.5) * 0.05, 0, -0.06);
+                    u.armL.elbowPivot.rotation.x = -0.18;
+                    u.armR.shoulderPivot.rotation.set(-1.15 + Math.cos(sec * 2.5) * 0.05, 0, 0.06);
+                    u.armR.elbowPivot.rotation.x = -0.35;
                     pRenderer.render(pScene, pCam);
                 }
-            })();
+            })(0);
         }
 
         // =====================================================================
-        // 9. PROCEDURAL LEVEL BUILDER (Levels 0, 1, 2, 37, and !)
+        // 10. PROCEDURAL LEVEL BUILDER (Levels 0, 1, 2, 37, and !)
         // =====================================================================
         let waterMesh = null;
 
@@ -1872,8 +2284,11 @@
             GAME.supplyCrates = [];
             GAME.hidingLockers = [];
             GAME.steamVents = [];
+            GAME.runObstacles = [];
+            GAME.alarmLights = [];
             GAME.glowsticksList = [];
             GAME.lightFixtures = [];
+            GAME.adrenalineTimer = 0;
             GAME.exitUnlocked = cfg.requiredFuses === 0;
             GAME.monster.difficulty = 1.0 + levelIndex * 0.14;
             GAME.monster.typeId = levelIndex;
@@ -1888,16 +2303,18 @@
 
             const { wallTex, wallBump, wallRough, floorTex, floorBump, ceilTex, ceilBump } = createLevelTextures(cfg);
 
-            // Special Level ! ("Run For Your Life!") Long Crimson Hospital Corridor
+            // =================================================================
+            // SPECIAL LEVEL ! ("RUN FOR YOUR LIFE!") — EXCITING, BEATABLE CHASE!
+            // =================================================================
             if (cfg.isChaseCorridor) {
-                const length = 155;
-                const width = 6.2;
+                const length = 194;
+                const width = 6.6;
                 const floor = new THREE.Mesh(
                     new THREE.PlaneGeometry(width, length),
                     new THREE.MeshStandardMaterial({ map: floorTex, bumpMap: floorBump, bumpScale: 0.025, roughness: 0.65 })
                 );
                 floor.rotation.x = -Math.PI / 2;
-                floor.position.z = -length / 2 + 6;
+                floor.position.z = -length / 2 + 14;
                 worldGroup.add(floor);
 
                 const ceil = new THREE.Mesh(
@@ -1905,7 +2322,7 @@
                     new THREE.MeshStandardMaterial({ map: ceilTex, bumpMap: ceilBump, bumpScale: 0.02, roughness: 0.8 })
                 );
                 ceil.rotation.x = Math.PI / 2;
-                ceil.position.set(0, GAME.wallHeight, -length / 2 + 6);
+                ceil.position.set(0, GAME.wallHeight, -length / 2 + 14);
                 worldGroup.add(ceil);
 
                 const wallMat = new THREE.MeshStandardMaterial({
@@ -1916,41 +2333,103 @@
                     roughness: 0.78
                 });
                 const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, GAME.wallHeight, length), wallMat);
-                leftWall.position.set(-width / 2, GAME.wallHeight / 2, -length / 2 + 6);
+                leftWall.position.set(-width / 2, GAME.wallHeight / 2, -length / 2 + 14);
                 const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, GAME.wallHeight, length), wallMat);
-                rightWall.position.set(width / 2, GAME.wallHeight / 2, -length / 2 + 6);
+                rightWall.position.set(width / 2, GAME.wallHeight / 2, -length / 2 + 14);
                 const backWall = new THREE.Mesh(new THREE.BoxGeometry(width, GAME.wallHeight, 0.6), wallMat);
-                backWall.position.set(0, GAME.wallHeight / 2, 6);
+                backWall.position.set(0, GAME.wallHeight / 2, 14.5);
                 worldGroup.add(leftWall, rightWall, backWall);
 
-                // Hospital Gurneys & Almond Water Speed Boosts along the run
-                for (let z = -10; z > -length + 14; z -= 14) {
-                    const side = rand() > 0.5 ? 1.85 : -1.85;
-                    const gurney = new THREE.Mesh(
-                        new THREE.BoxGeometry(1.1, 0.75, 2.1),
-                        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5, roughness: 0.4 })
+                // Overhead Red Emergency Alarm Beacons down the corridor
+                const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff2222 });
+                for (let z = -4; z > -176; z -= 18) {
+                    const housing = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.5, 0.14, 0.5),
+                        new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.7 })
                     );
-                    gurney.position.set(side, 0.38, z);
-                    worldGroup.add(gurney);
+                    housing.position.set(0, GAME.wallHeight - 0.07, z);
+                    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), beaconMat);
+                    bulb.position.set(0, GAME.wallHeight - 0.18, z);
+                    const alarmLight = new THREE.PointLight(0xff1e1e, 1.45, 13, 1.8);
+                    alarmLight.position.set(0, GAME.wallHeight - 0.35, z);
+                    worldGroup.add(housing, bulb, alarmLight);
+                    GAME.alarmLights.push({ light: alarmLight, z });
+                }
 
-                    const aw = CustomModels.createAlmondWaterModel();
-                    aw.position.set(-side * 0.4, 0.85, z - 5);
-                    worldGroup.add(aw);
-                    GAME.almondWaters.push({ id: `aw_${z}`, pos: aw.position.clone(), mesh: aw, collected: false });
+                // Jumpable Hospital Gurneys & Dodgeable Bio-Hazard Carts + Adrenaline Pickups
+                const gurneyMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.55, roughness: 0.38 });
+                const mattressMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 });
+                const cartMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.45, roughness: 0.4 });
+                const lanes = [-1.85, 0, 1.85];
 
-                    const bat = CustomModels.createBatteryModel();
-                    bat.position.set(side * 0.35, 0.85, z - 9);
-                    worldGroup.add(bat);
-                    GAME.batteries.push({ id: `bat_${z}`, pos: bat.position.clone(), mesh: bat, collected: false });
+                let stepIdx = 0;
+                for (let z = -14; z > -166; z -= 12) {
+                    stepIdx++;
+                    const lane = lanes[(stepIdx + Math.floor(rand() * 2)) % lanes.length];
+                    const isTallCart = stepIdx % 3 === 0;
+
+                    if (isTallCart) {
+                        // Tall Bio-Hazard Cart (must dodge left/right around it!)
+                        const cart = new THREE.Group();
+                        const body = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.75, 1.35), cartMat);
+                        body.position.y = 0.875;
+                        const stripe = new THREE.Mesh(
+                            new THREE.BoxGeometry(1.58, 0.18, 1.38),
+                            new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+                        );
+                        stripe.position.y = 1.25;
+                        cart.add(body, stripe);
+                        cart.position.set(lane, 0, z);
+                        worldGroup.add(cart);
+                        GAME.runObstacles.push({ x: lane, z, halfW: 0.92, halfD: 0.82, height: 1.85, jumpable: false });
+                    } else {
+                        // Low Hospital Gurney (can JUMP right over it with SPACE or dodge around it!)
+                        const gurney = new THREE.Group();
+                        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.58, 1.05), gurneyMat);
+                        frame.position.y = 0.29;
+                        const pad = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.14, 1.08), mattressMat);
+                        pad.position.y = 0.63;
+                        gurney.add(frame, pad);
+                        gurney.position.set(lane, 0, z);
+                        worldGroup.add(gurney);
+                        GAME.runObstacles.push({ x: lane, z, halfW: 1.05, halfD: 0.66, height: 0.70, jumpable: true });
+
+                        // Place an Adrenaline Almond Water boost right behind jumpable gurneys as a skill reward!
+                        if (stepIdx % 2 === 1) {
+                            const aw = CustomModels.createAlmondWaterModel();
+                            aw.position.set(lane, 0.95, z - 2.4);
+                            worldGroup.add(aw);
+                            GAME.almondWaters.push({ id: `aw_run_${z}`, pos: aw.position.clone(), mesh: aw, collected: false });
+                        }
+                    }
+
+                    // Extra Almond Water & Batteries in open lanes
+                    const openLane = lanes.find(l => l !== lane) || 0;
+                    if (stepIdx % 2 === 0) {
+                        const aw = CustomModels.createAlmondWaterModel();
+                        aw.position.set(openLane, 0.85, z - 5);
+                        worldGroup.add(aw);
+                        GAME.almondWaters.push({ id: `aw_${z}`, pos: aw.position.clone(), mesh: aw, collected: false });
+                    } else {
+                        const bat = CustomModels.createBatteryModel();
+                        bat.position.set(openLane, 0.85, z - 5);
+                        worldGroup.add(bat);
+                        GAME.batteries.push({ id: `bat_${z}`, pos: bat.position.clone(), mesh: bat, collected: false });
+                    }
                 }
 
                 GAME.grid = [];
                 GAME.spawnPos.set(0, 1.65, 2);
-                GAME.exitDoorPos.set(0, 0, -length + 8);
-                GAME.monster.pos.set(0, 0, 5.2);
+                GAME.exitDoorPos.set(0, 0, -176);
+                // Spawn entity 9.5m behind you with a 1.35s dramatic windup so you have a fair sprint start!
+                GAME.monster.pos.set(0, 0, 11.5);
+                GAME.monster.chaseStartDelay = 1.35;
                 GAME.monster.state = 'chase';
+                GAME.monster.rotY = Math.PI;
             } else {
-                // Maze Grid Generation (Levels 0, 1, 2, 37)
+                // =============================================================
+                // MAZE GRID GENERATION (Levels 0, 1, 2, 37)
+                // =============================================================
                 const N = GAME.gridSize;
                 const cs = GAME.cellSize;
                 const grid = Array.from({ length: N }, () => Array(N).fill(1));
@@ -2022,7 +2501,7 @@
                     worldGroup.add(waterMesh);
                 }
 
-                // Instanced AAA PBR Walls
+                // Instanced PBR Walls
                 let wallCount = 0;
                 for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) if (grid[z][x] === 1) wallCount++;
 
@@ -2091,7 +2570,7 @@
                 const exitCell = candidates[0] || openCells[openCells.length - 1];
                 GAME.exitDoorPos.copy(cellToWorld(exitCell.x, exitCell.z));
 
-                // Spawn Entity at a mid-range cell (6 to 9 cells away) so you encounter it early!
+                // Spawn Entity at a mid-range cell (6 to 10 cells away)
                 const midCandidates = candidates.filter(c => {
                     const d = Math.hypot(c.x - 2, c.z - 2);
                     return d >= 6 && d <= 10;
@@ -2137,7 +2616,7 @@
                     GAME.almondWaters.push({ id: `aw_${i}`, pos: p, mesh, collected: false });
                 }
 
-                // 14 Heavy-Duty Batteries (Much more frequent!)
+                // 14 Heavy-Duty Batteries
                 for (let i = 0; i < 14; i++) {
                     const p = popPos(0.75);
                     if (!p) break;
@@ -2154,7 +2633,7 @@
                     const mesh = CustomModels.createSupplyCrateModel();
                     mesh.position.copy(p);
                     worldGroup.add(mesh);
-                    GAME.supplyCrates.push({ id: `crate_${i}`, pos: p, mesh, searched: false });
+                    GAME.supplyCrates.push({ id: `crate_${i}`, pos: p, mesh, searched: false, lidAngle: 0 });
                 }
 
                 // 5 Hiding Steel Lockers
@@ -2164,7 +2643,7 @@
                     const mesh = CustomModels.createHidingLockerModel();
                     mesh.position.copy(p);
                     worldGroup.add(mesh);
-                    GAME.hidingLockers.push({ id: `locker_${i}`, pos: p, mesh });
+                    GAME.hidingLockers.push({ id: `locker_${i}`, pos: p, mesh, doorAngle: 0 });
                 }
 
                 // Level 2 Steam Vents
@@ -2187,11 +2666,11 @@
             const exitModel = CustomModels.createExitDoorModel(GAME.exitUnlocked);
             exitModel.position.copy(GAME.exitDoorPos);
             GAME.exitDoorMesh = exitModel;
-            GAME.exitLight = new THREE.PointLight(GAME.exitUnlocked ? 0x10b981 : 0xef4444, 1.8, 12);
+            GAME.exitLight = new THREE.PointLight(GAME.exitUnlocked ? 0x10b981 : 0xef4444, 1.8, 14);
             GAME.exitLight.position.set(GAME.exitDoorPos.x, 2.3, GAME.exitDoorPos.z);
             worldGroup.add(exitModel, GAME.exitLight);
 
-            // Reset Local Player Position
+            // Reset Local Player Position & Remote Players
             localPlayer.pos.copy(GAME.spawnPos);
             localPlayer.vel.set(0, 0, 0);
             localPlayer.knockback.set(0, 0, 0);
@@ -2202,11 +2681,23 @@
             flashlight.visible = true;
             torchBounceLight.visible = true;
 
+            Object.entries(GAME.remoteMeshes).forEach(([pid, entry], idx) => {
+                const offset = (idx + 1) * 0.85 * (idx % 2 === 0 ? 1 : -1);
+                entry.mesh.position.set(GAME.spawnPos.x + offset, 0, GAME.spawnPos.z);
+                entry.targetPos.copy(entry.mesh.position);
+                entry.mesh.visible = true;
+            });
+
+            if (cfg.isChaseCorridor) {
+                pushEventFeed('LEVEL ! — SIRENS BLARING! SPRINT & JUMP OVER GURNEYS TO THE EXIT!', 'text-red-400 font-bold');
+                sound.playMonsterScreech(0.35);
+            }
+
             updateObjectiveHUD();
         }
 
         // =====================================================================
-        // 10. LOCAL PLAYER MOVEMENT, JUMPING, SHOVING & INTERACTIONS
+        // 11. LOCAL PLAYER MOVEMENT, JUMPING, SHOVING & INTERACTIONS
         // =====================================================================
         const localPlayer = {
             pos: new THREE.Vector3(0, 1.65, 0),
@@ -2408,7 +2899,7 @@
             }
 
             // 6. Check Exit Airlock
-            if (GAME.exitUnlocked && localPlayer.pos.distanceTo(GAME.exitDoorPos) < 3.4) {
+            if (GAME.exitUnlocked && localPlayer.pos.distanceTo(GAME.exitDoorPos) < 3.6) {
                 triggerPlayerActionAnim('use', 0.45);
                 handleLevelExitReached(true);
             }
@@ -2420,6 +2911,9 @@
             fuse.collected = true;
             fuse.mesh.visible = false;
             GAME.fusesCollected++;
+
+            // Each objective collected increases the Entity's aggression & speed
+            GAME.monster.difficulty = Math.min(2.35, GAME.monster.difficulty + 0.16);
 
             SAVED_PROFILE.stats.fuses++;
             persistProfileToCookies();
@@ -2433,7 +2927,8 @@
             if (GAME.fusesCollected >= cfg.requiredFuses && !GAME.exitUnlocked) {
                 GAME.exitUnlocked = true;
                 if (GAME.exitDoorMesh && GAME.exitDoorMesh.userData.door) {
-                    GAME.exitDoorMesh.userData.door.material.color.setHex(0x10b981);
+                    GAME.exitDoorMesh.userData.door.material.color.setHex(0x065f46);
+                    GAME.exitDoorMesh.userData.door.material.emissive.setHex(0x10b981);
                     GAME.exitDoorMesh.userData.sign.material.color.setHex(0x34d399);
                 }
                 if (GAME.exitLight) {
@@ -2454,12 +2949,19 @@
             aw.collected = true;
             aw.mesh.visible = false;
             sound.playPickup('water');
-            if (broadcast) triggerPlayerActionAnim('drink', 1.15);
+            if (broadcast) triggerPlayerActionAnim('drink', 0.85);
             GAME.sanity = Math.min(100, GAME.sanity + 40);
-            GAME.stamina = Math.min(100, GAME.stamina + 60);
+            GAME.stamina = Math.min(100, GAME.stamina + 65);
             GAME.glowsticks += 1;
             document.getElementById('glowstick-count').textContent = GAME.glowsticks;
-            pushEventFeed('Drank Almond Water (+40% Sanity, +60% Stamina, +1 Glowstick)', 'text-sky-300');
+
+            const cfg = LEVELS[GAME.currentLevel];
+            if (cfg && cfg.isChaseCorridor) {
+                GAME.adrenalineTimer = 3.2;
+                pushEventFeed('ADRENALINE SURGE! +100% Stamina & Speed Boost!', 'text-amber-300 font-bold');
+            } else {
+                pushEventFeed('Drank Almond Water (+40% Sanity, +65% Stamina, +1 Glowstick)', 'text-sky-300');
+            }
 
             if (broadcast && !GAME.isSolo) {
                 broadcastMessage({ type: 'almond', awId });
@@ -2496,24 +2998,32 @@
         }
 
         // =====================================================================
-        // 11. ENTITY AI & REMOTE AVATAR MANAGEMENT
+        // 12. ENTITY AI & REMOTE AVATAR MANAGEMENT
         // =====================================================================
         function updateMonsterAI(dt, cfg) {
             if (GAME.monster.screechCooldown > 0) GAME.monster.screechCooldown -= dt;
+
+            // Level ! ("Run For Your Life!") — Balanced, thrilling pursuit
+            if (cfg.isChaseCorridor) {
+                GAME.monster.state = 'chase';
+                if (GAME.monster.chaseStartDelay > 0) {
+                    GAME.monster.chaseStartDelay -= dt;
+                    return;
+                }
+                const gap = GAME.monster.pos.z - localPlayer.pos.z;
+                // Fair 5.15 m/s base chase speed (beatable with 5.85 m/s sprint & adrenaline surges)
+                // Soft rubber-band if far behind (> 24m) so the horde stays visible and dramatic
+                const chaseSpeed = gap > 24 ? 5.65 : 5.15;
+                GAME.monster.pos.x += (localPlayer.pos.x - GAME.monster.pos.x) * Math.min(1, dt * 3.8);
+                GAME.monster.pos.z -= chaseSpeed * dt;
+                GAME.monster.rotY = Math.PI;
+                return;
+            }
 
             // Gradually escalate monster difficulty over time + per objective collected
             GAME.monster.difficulty = Math.min(2.35, GAME.monster.difficulty + dt * 0.0055);
             const diff = GAME.monster.difficulty;
 
-            if (cfg.isChaseCorridor) {
-                GAME.monster.state = 'chase';
-                GAME.monster.pos.x += (localPlayer.pos.x - GAME.monster.pos.x) * Math.min(1, dt * 4.5);
-                GAME.monster.pos.z -= (4.65 + (diff - 1) * 0.45) * dt;
-                GAME.monster.rotY = Math.PI;
-                return;
-            }
-
-            // Sight range expands as difficulty escalates (16m -> 26m)
             const sightRange = 16 + (diff - 1) * 8.5;
             const distToPlayer = localPlayer.pos.distanceTo(GAME.monster.pos);
             const canSee = !GAME.isHiding &&
@@ -2533,7 +3043,6 @@
                 if (GAME.monster.pos.distanceTo(GAME.monster.targetPos) < 1.3 || GAME.monster.patrolTimer <= 0) {
                     GAME.monster.patrolTimer = Math.max(2.8, 5.5 - (diff - 1) * 1.5);
                     const N = GAME.gridSize;
-                    // As difficulty climbs, patrol waypoints bias closer to the player's general sector
                     const biasTowardPlayer = Math.min(0.65, 0.22 + (diff - 1) * 0.35);
                     if (Math.random() < biasTowardPlayer && !GAME.isHiding) {
                         const pgx = Math.round(localPlayer.pos.x / GAME.cellSize + N / 2);
@@ -2559,7 +3068,6 @@
                 }
             }
 
-            // Base speed + progressive escalation per level & objective
             const baseChase = cfg.id === 2 ? 4.45 : (cfg.id === 1 ? 4.25 : 4.05);
             const basePatrol = cfg.id === 2 ? 2.55 : 2.25;
             const speed = (GAME.monster.state === 'chase' ? baseChase : basePatrol) * (0.92 + (diff - 1) * 0.32);
@@ -2580,7 +3088,6 @@
                     GAME.monster.pos.z += vz;
                     moved = true;
                 }
-                // Slide along perpendicular corridor axis if corner-blocked
                 if (!moved && GAME.monster.state === 'chase') {
                     const altX = Math.sign(dx || 1) * speed * 0.75 * dt;
                     const altZ = Math.sign(dz || 1) * speed * 0.75 * dt;
@@ -2593,7 +3100,8 @@
 
         function ensureRemotePlayerMesh(id, name, suitConfig) {
             if (GAME.remoteMeshes[id]) return GAME.remoteMeshes[id];
-            const mesh = createHazmatCharacter(name, suitConfig, false);
+            // Enable real SpotLight + volumetric beam cone on teammates & AI companion!
+            const mesh = createHazmatCharacter(name, suitConfig, true);
             scene.add(mesh);
             const entry = {
                 mesh,
@@ -2601,8 +3109,14 @@
                 suit: suitConfig,
                 targetPos: new THREE.Vector3(GAME.spawnPos.x, 0, GAME.spawnPos.z),
                 targetYaw: 0,
+                targetPitch: 0,
+                sprinting: false,
+                flashlightOn: true,
+                hiding: false,
                 knockback: new THREE.Vector3(),
                 walkCycle: 0,
+                smoothedSpeed: 0,
+                botJumpVel: 0,
                 actionType: null,
                 actionTimer: 0,
                 actionDuration: 0.4,
@@ -2619,7 +3133,7 @@
         }
 
         // =====================================================================
-        // 12. PEERJS MULTIPLAYER NETWORKING
+        // 13. PEERJS MULTIPLAYER NETWORKING
         // =====================================================================
         function broadcastMessage(payload) {
             Object.values(GAME.connections).forEach(conn => {
@@ -2754,8 +3268,12 @@
                     const pid = data.senderId || senderId;
                     const info = GAME.lobbyPlayers[pid] || { name: data.name || 'Explorer', suit: data.suit };
                     const entry = ensureRemotePlayerMesh(pid, info.name, info.suit);
-                    entry.targetPos.set(data.x, 0, data.z);
+                    entry.targetPos.set(data.x, data.y || 0, data.z);
                     entry.targetYaw = data.yaw + Math.PI;
+                    entry.targetPitch = data.pitch || 0;
+                    entry.sprinting = !!data.sprinting;
+                    entry.flashlightOn = data.flashlightOn !== false;
+                    entry.hiding = !!data.hiding;
                     break;
                 }
 
@@ -2824,7 +3342,7 @@
         }
 
         // =====================================================================
-        // 13. EXPEDITION LIFECYCLE (Start, End, Return to Lobby)
+        // 14. EXPEDITION LIFECYCLE (Start, End, Return to Lobby)
         // =====================================================================
         function startExpedition(levelIndex, seed, campaign) {
             sound.init();
@@ -2856,6 +3374,7 @@
             GAME.stamina = 100;
             GAME.battery = 100;
             GAME.sanity = 100;
+            GAME.adrenalineTimer = 0;
             GAME.flashlightOn = true;
             GAME.glowsticks = 3;
             GAME.shovesDealt = 0;
@@ -2935,7 +3454,7 @@
         }
 
         // =====================================================================
-        // 14. MAIN SIMULATION LOOP
+        // 15. MAIN SIMULATION LOOP (LOCOMOTION, ANIMATIONS, FLASHLIGHTS & AI)
         // =====================================================================
         const keys = {};
         let netSyncTimer = 0;
@@ -2950,6 +3469,11 @@
 
             const cfg = LEVELS[GAME.currentLevel] || LEVELS[0];
             if (GAME.shoveCooldown > 0) GAME.shoveCooldown -= dt;
+            if (GAME.adrenalineTimer > 0) GAME.adrenalineTimer = Math.max(0, GAME.adrenalineTimer - dt);
+            if (localPlayer.emoteTimer > 0) {
+                localPlayer.emoteTimer = Math.max(0, localPlayer.emoteTimer - dt);
+                if (localPlayer.emoteTimer === 0) localPlayer.emote = null;
+            }
 
             // 1. Look Controls (Arrow Key Fallback)
             const lookSpeed = 2.1;
@@ -2968,12 +3492,16 @@
             }
 
             const isMoving = fwd !== 0 || right !== 0;
-            const wantsSprint = !GAME.isHiding && (keys['ShiftLeft'] || keys['ShiftRight']) && isMoving && GAME.stamina > 2;
+            const wantsSprint = !GAME.isHiding && (keys['ShiftLeft'] || keys['ShiftRight']) && isMoving && (GAME.stamina > 2 || GAME.adrenalineTimer > 0);
 
             if (wantsSprint) {
-                GAME.stamina = Math.max(0, GAME.stamina - 22 * dt);
+                if (GAME.adrenalineTimer <= 0) {
+                    const drainRate = cfg.isChaseCorridor ? 13.5 : 22.0;
+                    GAME.stamina = Math.max(0, GAME.stamina - drainRate * dt);
+                }
             } else {
-                GAME.stamina = Math.min(100, GAME.stamina + (cfg.hasWater ? 18 : 14) * dt);
+                const regenRate = cfg.isChaseCorridor ? 24.0 : (cfg.hasWater ? 18.0 : 14.0);
+                GAME.stamina = Math.min(100, GAME.stamina + regenRate * dt);
             }
 
             // Coyote Time & Jump Buffer
@@ -2983,7 +3511,7 @@
             if (localPlayer.jumpBufferTimer > 0) localPlayer.jumpBufferTimer -= dt;
 
             if (localPlayer.jumpBufferTimer > 0 && localPlayer.coyoteTimer > 0 && !GAME.isHiding) {
-                localPlayer.vel.y = 5.4;
+                localPlayer.vel.y = cfg.isChaseCorridor ? 5.9 : 5.4;
                 localPlayer.onGround = false;
                 localPlayer.coyoteTimer = 0;
                 localPlayer.jumpBufferTimer = 0;
@@ -3004,9 +3532,17 @@
                 localPlayer.onGround = true;
             }
 
-            // Crisp Horizontal Movement (No Ice-Sliding)
-            let moveSpeed = wantsSprint ? 5.15 : 3.15;
+            // Crisp Horizontal Movement (with Adrenaline Boost & Jumpable Gurney Clearance!)
+            let moveSpeed = wantsSprint ? (cfg.isChaseCorridor ? 5.85 : 5.15) : (cfg.isChaseCorridor ? 3.65 : 3.15);
+            if (GAME.adrenalineTimer > 0) moveSpeed = 7.15;
             if (cfg.hasWater) moveSpeed *= 0.82;
+
+            // Dynamic FOV kick during sprint / adrenaline rush
+            const targetFov = GAME.adrenalineTimer > 0 ? 83 : (wantsSprint ? 77 : 72);
+            if (Math.abs(camera.fov - targetFov) > 0.1) {
+                camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
+                camera.updateProjectionMatrix();
+            }
 
             const vForward = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0, -Math.cos(localPlayer.yaw));
             const vRight = new THREE.Vector3(Math.cos(localPlayer.yaw), 0, -Math.sin(localPlayer.yaw));
@@ -3020,13 +3556,36 @@
             moveVec.addScaledVector(localPlayer.knockback, dt);
             localPlayer.knockback.multiplyScalar(Math.pow(0.015, dt));
 
+            const feetHeight = Math.max(0, localPlayer.pos.y - eyeHeight);
             if (!GAME.isHiding) {
-                if (canStandAt(localPlayer.pos.x + moveVec.x, localPlayer.pos.z, 0.35)) {
+                if (canStandAt(localPlayer.pos.x + moveVec.x, localPlayer.pos.z, 0.34, feetHeight)) {
                     localPlayer.pos.x += moveVec.x;
                 }
-                if (canStandAt(localPlayer.pos.x, localPlayer.pos.z + moveVec.z, 0.35)) {
+                if (canStandAt(localPlayer.pos.x, localPlayer.pos.z + moveVec.z, 0.34, feetHeight)) {
                     localPlayer.pos.z += moveVec.z;
                 }
+            }
+
+            // Auto-pickup items in Level ! ("Run For Your Life!") so you never break stride!
+            if (cfg.isChaseCorridor) {
+                for (const aw of GAME.almondWaters) {
+                    if (!aw.collected && localPlayer.pos.distanceTo(aw.pos) < 1.95) {
+                        collectAlmondWater(aw.id, true);
+                    }
+                }
+                for (const bat of GAME.batteries) {
+                    if (!bat.collected && localPlayer.pos.distanceTo(bat.pos) < 1.95) {
+                        bat.collected = true;
+                        bat.mesh.visible = false;
+                        sound.playPickup('battery');
+                        GAME.battery = Math.min(100, GAME.battery + 50);
+                        pushEventFeed('Grabbed 9V Battery (+50% Torch)', 'text-amber-300');
+                    }
+                }
+                if (localPlayer.pos.z <= GAME.exitDoorPos.z + 2.2) {
+                    handleLevelExitReached(true);
+                }
+                updateObjectiveHUD();
             }
 
             // Realistic Multi-Harmonic Footstep Head-Bob & Camera Shake
@@ -3075,7 +3634,7 @@
             );
             fpGearGroup.rotation.z = -stepRoll * 1.4;
 
-            // First-Person Hazmat Hands Action Animations
+            // First-Person Hazmat Hands Action & Emote Animations
             if (fpAction.timer > 0) {
                 fpAction.timer = Math.max(0, fpAction.timer - dt);
                 const p = 1 - (fpAction.timer / fpAction.duration);
@@ -3127,12 +3686,26 @@
                     fpLeftArmGroup.position.set(-0.24 + reach * 0.08, -0.28 + reach * 0.14, -0.24 - reach * 0.26);
                     fpLeftArmGroup.rotation.set(reach * 0.3, 0.2, -0.15);
                 }
+            } else if (localPlayer.emoteTimer > 0) {
+                // Show first-person left-hand emote animation
+                fpRightActionGroup.visible = false;
+                fpLeftArmGroup.visible = true;
+                if (localPlayer.emote === 'WAVE') {
+                    fpLeftArmGroup.position.set(-0.24, -0.06, -0.34);
+                    fpLeftArmGroup.rotation.set(0.25, 0.15, -0.35 + Math.sin(nowSec * 12) * 0.42);
+                } else if (localPlayer.emote === 'POINT') {
+                    fpLeftArmGroup.position.set(-0.20, -0.16, -0.44);
+                    fpLeftArmGroup.rotation.set(0.05, 0.12, -0.1);
+                } else if (localPlayer.emote === 'DANCE') {
+                    fpLeftArmGroup.position.set(-0.24 + Math.cos(nowSec * 10) * 0.06, -0.10 + Math.sin(nowSec * 10) * 0.08, -0.34);
+                    fpLeftArmGroup.rotation.set(0.2, 0.2, Math.sin(nowSec * 10) * 0.5);
+                }
             } else {
                 fpLeftArmGroup.visible = false;
                 fpRightActionGroup.visible = false;
             }
 
-            // 3. Flashlight Battery & Blackout Flicker
+            // 3. Flashlight Battery, Blackout Flicker & Level ! Alarm Lights
             const cfgLightsOut = cfg.hasBlackouts && Math.sin(nowSec * 0.14) > 0.72;
             if (GAME.flashlightOn && GAME.battery > 0 && !GAME.isHiding) {
                 GAME.battery = Math.max(0, GAME.battery - 1.05 * dt);
@@ -3155,7 +3728,28 @@
             ambientLight.intensity = cfgLightsOut ? 0.06 : cfg.ambientIntensity;
             if (waterMesh) waterMesh.position.y = 0.34 + Math.sin(nowSec * 2.5) * 0.025;
 
-            // 6. Entity AI, Lore-Accurate Entity Animation & Kill Trigger
+            if (GAME.alarmLights.length > 0) {
+                GAME.alarmLights.forEach((al, i) => {
+                    al.light.intensity = 0.5 + Math.max(0, Math.sin(nowSec * 9.5 + i * 0.9)) * 1.65;
+                });
+            }
+
+            // Smoothly animate Locker Doors & Supply Crate Lids
+            GAME.hidingLockers.forEach(locker => {
+                const targetDoor = (GAME.isHiding && GAME.hidingLocker === locker) ? 0.05 : 0.0;
+                locker.doorAngle += (targetDoor - locker.doorAngle) * Math.min(1, dt * 10);
+                if (locker.mesh.userData.doorPivot) {
+                    locker.mesh.userData.doorPivot.rotation.y = locker.doorAngle;
+                }
+            });
+            GAME.supplyCrates.forEach(crate => {
+                if (crate.searched && crate.mesh.userData.lidPivot) {
+                    crate.lidAngle += (-1.25 - crate.lidAngle) * Math.min(1, dt * 8);
+                    crate.mesh.userData.lidPivot.rotation.x = crate.lidAngle;
+                }
+            });
+
+            // 4. Entity AI, Lore-Accurate Entity Animation & Kill Trigger
             if (GAME.isHost || GAME.isSolo) {
                 updateMonsterAI(dt, cfg);
             }
@@ -3178,7 +3772,7 @@
                     mu.legBR.rotation.x = mSwing * 1.1;
                     mu.legFR.rotation.x = -mSwing * 1.1;
                     mu.legBL.rotation.x = -mSwing * 1.1;
-                    mu.bodyPivot.position.y = 0.72 + Math.abs(Math.sin(mCycle)) * 0.08;
+                    mu.bodyPivot.position.y = 0.74 + Math.abs(Math.sin(mCycle)) * 0.08;
                     mu.headGroup.rotation.z = Math.sin(nowSec * 5) * 0.22;
                     mu.jawPivot.rotation.x = mChasing ? 0.55 + Math.abs(Math.sin(nowSec * 16)) * 0.25 : 0.15;
                 } else if (mu.entityKind === 'hydrolitis') {
@@ -3189,9 +3783,9 @@
                         tn.rotation.z = Math.cos(nowSec * 3.2 + idx) * 0.28;
                     });
                 } else if (mu.entityKind === 'partygoer') {
-                    mu.body.position.y = 1.15 + Math.abs(Math.sin(mCycle)) * 0.1;
-                    mu.headGroup.rotation.z = Math.sin(nowSec * 6) * 0.25;
-                    mu.balloon.position.y = 2.65 + Math.sin(nowSec * 4) * 0.12;
+                    mu.body.position.y = 1.18 + Math.abs(Math.sin(mCycle)) * 0.11;
+                    mu.headGroup.rotation.z = Math.sin(nowSec * 6.5) * 0.26;
+                    mu.balloon.position.y = 2.75 + Math.sin(nowSec * 4) * 0.12;
                     mu.armL.rotation.x = 1.25 + Math.sin(mCycle) * 0.35;
                     mu.armR.rotation.x = 1.25 - Math.sin(mCycle) * 0.35;
                 } else if (mu.legL) {
@@ -3219,7 +3813,7 @@
                 }
             }
 
-            // 4. Update Thrown Glowsticks & Rotating Items
+            // 5. Update Thrown Glowsticks & Rotating Items
             for (let i = GAME.glowsticksList.length - 1; i >= 0; i--) {
                 const gs = GAME.glowsticksList[i];
                 gs.life -= dt;
@@ -3248,80 +3842,194 @@
             GAME.almondWaters.forEach(a => { if (!a.collected) a.mesh.rotation.y += dt * 1.2; });
             GAME.batteries.forEach(b => { if (!b.collected) b.mesh.rotation.y += dt * 1.2; });
 
-            // 5. Remote Avatars & Solo AI Companion ("Agent Miller")
+            // 6. Remote Avatars & Solo AI Companion ("Agent Miller") — VELOCITY-DRIVEN ANIMATIONS & FLASHLIGHTS!
             Object.entries(GAME.remoteMeshes).forEach(([pid, entry]) => {
+                const prevX = entry.mesh.position.x;
+                const prevZ = entry.mesh.position.z;
+
                 if (pid === 'bot_miller') {
-                    const toPlayer = new THREE.Vector3().subVectors(localPlayer.pos, entry.mesh.position);
-                    toPlayer.y = 0;
-                    const d = toPlayer.length();
-                    if (d > 2.4) {
-                        toPlayer.normalize();
-                        const step = toPlayer.multiplyScalar(2.9 * dt);
-                        if (canStandAt(entry.mesh.position.x + step.x, entry.mesh.position.z, 0.35)) entry.mesh.position.x += step.x;
-                        if (canStandAt(entry.mesh.position.x, entry.mesh.position.z + step.z, 0.35)) entry.mesh.position.z += step.z;
-                        entry.mesh.rotation.y = Math.atan2(toPlayer.x, toPlayer.z);
+                    // AI Companion follows player, sprints in Level !, and jumps over gurneys!
+                    const desiredPos = cfg.isChaseCorridor
+                        ? new THREE.Vector3(Math.max(-2.1, Math.min(2.1, localPlayer.pos.x + 1.05)), 0, localPlayer.pos.z - 0.6)
+                        : localPlayer.pos.clone();
+                    const toTarget = new THREE.Vector3().subVectors(desiredPos, entry.mesh.position);
+                    toTarget.y = 0;
+                    const d = toTarget.length();
+                    const followThreshold = cfg.isChaseCorridor ? 0.5 : 2.3;
+
+                    if (d > followThreshold) {
+                        toTarget.normalize();
+                        const botSpeed = cfg.isChaseCorridor ? (wantsSprint ? 5.75 : 4.2) : (d > 5.0 ? 4.8 : 3.05);
+                        entry.sprinting = botSpeed > 4.0;
+                        const step = toTarget.multiplyScalar(botSpeed * dt);
+
+                        // Check if a low gurney is ahead in Level ! so Agent Miller vaults over it
+                        if (cfg.isChaseCorridor && entry.mesh.position.y <= 0.05) {
+                            const aheadZ = entry.mesh.position.z + step.z * 8;
+                            const needsJump = GAME.runObstacles.some(ob => ob.jumpable && Math.abs(entry.mesh.position.x - ob.x) < ob.halfW && Math.abs(aheadZ - ob.z) < ob.halfD + 0.6);
+                            if (needsJump) entry.botJumpVel = 5.6;
+                        }
+
+                        const botFeetY = Math.max(0, entry.mesh.position.y);
+                        if (canStandAt(entry.mesh.position.x + step.x, entry.mesh.position.z, 0.32, botFeetY)) entry.mesh.position.x += step.x;
+                        if (canStandAt(entry.mesh.position.x, entry.mesh.position.z + step.z, 0.32, botFeetY)) entry.mesh.position.z += step.z;
+
+                        const desiredYaw = Math.atan2(toTarget.x, toTarget.z);
+                        let diffYaw = desiredYaw - entry.mesh.rotation.y;
+                        while (diffYaw > Math.PI) diffYaw -= Math.PI * 2;
+                        while (diffYaw < -Math.PI) diffYaw += Math.PI * 2;
+                        entry.mesh.rotation.y += diffYaw * Math.min(1, dt * 10);
+                    } else {
+                        entry.sprinting = false;
+                        // Slowly look around when idle
+                        entry.targetPitch = Math.sin(nowSec * 1.1) * 0.14;
                     }
+
+                    // Bot Gravity & Jump
+                    entry.botJumpVel -= 15.5 * dt;
+                    entry.mesh.position.y += entry.botJumpVel * dt;
+                    if (entry.mesh.position.y <= 0) {
+                        entry.mesh.position.y = 0;
+                        entry.botJumpVel = 0;
+                    }
+
+                    // Apply shove knockback to bot
                     if (entry.knockback && entry.knockback.lengthSq() > 0.05) {
                         const kx = entry.knockback.x * dt, kz = entry.knockback.z * dt;
                         if (canStandAt(entry.mesh.position.x + kx, entry.mesh.position.z, 0.35)) entry.mesh.position.x += kx;
                         if (canStandAt(entry.mesh.position.x, entry.mesh.position.z + kz, 0.35)) entry.mesh.position.z += kz;
                         entry.knockback.multiplyScalar(Math.pow(0.02, dt));
                     }
+
+                    entry.flashlightOn = !cfgLightsOut;
+                    entry.hiding = false;
+
                     if (localPlayer.emoteTimer > 2.3 && entry.emoteTimer <= 0) {
                         entry.emote = localPlayer.emote;
                         entry.emoteTimer = 2.4;
                     }
                 } else {
-                    entry.mesh.position.x += (entry.targetPos.x - entry.mesh.position.x) * Math.min(1, dt * 12);
-                    entry.mesh.position.z += (entry.targetPos.z - entry.mesh.position.z) * Math.min(1, dt * 12);
-                    entry.mesh.rotation.y = entry.targetYaw;
+                    // Networked Co-op Player Interpolation
+                    entry.mesh.position.x += (entry.targetPos.x - entry.mesh.position.x) * Math.min(1, dt * 14);
+                    entry.mesh.position.y += (entry.targetPos.y - entry.mesh.position.y) * Math.min(1, dt * 14);
+                    entry.mesh.position.z += (entry.targetPos.z - entry.mesh.position.z) * Math.min(1, dt * 14);
+
+                    let diffYaw = entry.targetYaw - entry.mesh.rotation.y;
+                    while (diffYaw > Math.PI) diffYaw -= Math.PI * 2;
+                    while (diffYaw < -Math.PI) diffYaw += Math.PI * 2;
+                    entry.mesh.rotation.y += diffYaw * Math.min(1, dt * 14);
                 }
 
-                entry.walkCycle += dt * 6.5;
-                const swing = Math.sin(entry.walkCycle) * 0.36;
-                if (entry.mesh.userData.legL) {
-                    entry.mesh.userData.legL.rotation.x = swing;
-                    entry.mesh.userData.legR.rotation.x = -swing;
-                }
+                // Hide character if hiding inside a locker
+                entry.mesh.visible = !entry.hiding;
 
-                const armL = entry.mesh.userData.armL;
-                const armR = entry.mesh.userData.armR;
-                const heldBottle = entry.mesh.userData.heldBottle;
-                if (armL && armR) {
-                    if (heldBottle) heldBottle.visible = false;
+                // Measure true horizontal velocity so legs ONLY walk when actually moving!
+                const instSpeed = dt > 0.0001 ? Math.hypot(entry.mesh.position.x - prevX, entry.mesh.position.z - prevZ) / dt : 0;
+                entry.smoothedSpeed += (instSpeed - entry.smoothedSpeed) * Math.min(1, dt * 14);
+                const locoWeight = Math.min(1, entry.smoothedSpeed / 2.2);
+                const isAirborne = entry.mesh.position.y > 0.08;
+
+                const u = entry.mesh.userData;
+                if (u && u.legL && u.legR && u.hipRoot && u.torsoGroup && u.headGroup) {
+                    if (locoWeight > 0.04 && !isAirborne) {
+                        const freq = entry.sprinting ? 13.5 : 8.8;
+                        entry.walkCycle += dt * freq * Math.max(0.45, locoWeight);
+                    }
+
+                    const strideAmp = (entry.sprinting ? 0.72 : 0.46) * locoWeight;
+                    const swing = Math.sin(entry.walkCycle) * strideAmp;
+
+                    if (isAirborne) {
+                        // Airborne Jump Pose
+                        u.legL.hipPivot.rotation.x = -0.45;
+                        u.legL.kneePivot.rotation.x = 0.75;
+                        u.legR.hipPivot.rotation.x = 0.25;
+                        u.legR.kneePivot.rotation.x = 0.45;
+                        u.hipRoot.position.y = 0.82;
+                        u.torsoGroup.rotation.x = 0.12;
+                    } else {
+                        // Grounded Walk / Sprint / Idle Blend
+                        u.legL.hipPivot.rotation.x = swing;
+                        u.legR.hipPivot.rotation.x = -swing;
+                        // Realistic knee bend during leg lift
+                        u.legL.kneePivot.rotation.x = Math.max(0, -swing) * (entry.sprinting ? 1.15 : 0.85) * locoWeight;
+                        u.legR.kneePivot.rotation.x = Math.max(0, swing) * (entry.sprinting ? 1.15 : 0.85) * locoWeight;
+
+                        // Vertical hip bounce when walking + subtle idle breathing when standing still
+                        const bounce = Math.abs(Math.sin(entry.walkCycle)) * (entry.sprinting ? 0.065 : 0.036) * locoWeight;
+                        const breath = Math.sin(nowSec * 2.4) * 0.008 * (1 - locoWeight);
+                        u.hipRoot.position.y = 0.82 + bounce + breath;
+
+                        // Torso forward lean when sprinting + counter-rotation
+                        u.torsoGroup.rotation.x = (entry.sprinting ? 0.22 : 0.05) * locoWeight;
+                        u.torsoGroup.rotation.y = -swing * 0.18;
+                    }
+
+                    // Head Aim Pitch & Subtle Idle Scan
+                    const pitchVal = entry.targetPitch || 0;
+                    u.headGroup.rotation.x = -pitchVal * 0.75;
+                    u.headGroup.rotation.y = Math.sin(nowSec * 1.3) * 0.12 * (1 - locoWeight);
+
+                    // Toggle Visible Flashlight Beam Cone & SpotLight!
+                    const torchActive = entry.flashlightOn && !entry.hiding;
+                    if (u.beamCone) u.beamCone.visible = torchActive;
+                    if (u.mateSpotLight) u.mateSpotLight.intensity = torchActive ? 2.1 : 0;
+                    if (u.torchLensMat) u.torchLensMat.color.setHex(torchActive ? 0xfffbeb : 0x27272a);
+
+                    // Arm Animations (Actions -> Emotes -> Flashlight Aim / Walk Swing)
+                    const armL = u.armL;
+                    const armR = u.armR;
+                    if (u.heldBottle) u.heldBottle.visible = false;
+
                     if (entry.actionTimer > 0) {
                         entry.actionTimer = Math.max(0, entry.actionTimer - dt);
                         const p = 1 - (entry.actionTimer / entry.actionDuration);
                         const arc = Math.sin(p * Math.PI);
                         if (entry.actionType === 'shove') {
-                            armL.rotation.set(-1.45 * arc, 0, 0.15);
-                            armR.rotation.set(-1.45 * arc, 0, -0.15);
+                            armL.shoulderPivot.rotation.set(-1.45 * arc, 0, -0.15);
+                            armL.elbowPivot.rotation.x = -0.3 * arc;
+                            armR.shoulderPivot.rotation.set(-1.45 * arc, 0, 0.15);
+                            armR.elbowPivot.rotation.x = -0.3 * arc;
                         } else if (entry.actionType === 'throw') {
-                            armL.rotation.set(0.3 * arc, 0, 0);
-                            armR.rotation.set(-2.1 * arc, 0, -0.2);
+                            armL.shoulderPivot.rotation.set(0.3 * arc, 0, 0);
+                            armR.shoulderPivot.rotation.set(-2.1 * arc, 0, 0.2);
+                            armR.elbowPivot.rotation.x = -0.25;
                         } else if (entry.actionType === 'drink') {
-                            armL.rotation.set(0, 0, 0);
-                            armR.rotation.set(-2.05 * arc, 0.25 * arc, -0.35 * arc);
-                            if (heldBottle) heldBottle.visible = true;
+                            armL.shoulderPivot.rotation.set(0, 0, 0);
+                            armR.shoulderPivot.rotation.set(-1.85 * arc, -0.25 * arc, 0.35 * arc);
+                            armR.elbowPivot.rotation.x = -0.85 * arc;
+                            if (u.heldBottle) u.heldBottle.visible = true;
                         } else if (entry.actionType === 'use') {
-                            armL.rotation.set(-1.35 * arc, 0, Math.sin(p * Math.PI * 3) * 0.3);
-                            armR.rotation.set(0, 0, 0);
+                            armL.shoulderPivot.rotation.set(-1.35 * arc, 0, Math.sin(p * Math.PI * 3) * 0.3);
+                            armL.elbowPivot.rotation.x = -0.4 * arc;
                         }
                     } else if (entry.emoteTimer > 0) {
                         entry.emoteTimer = Math.max(0, entry.emoteTimer - dt);
                         if (entry.emote === 'WAVE') {
-                            armL.rotation.set(0, 0, 0);
-                            armR.rotation.set(0, 0, -2.5 + Math.sin(nowSec * 12) * 0.35);
+                            armL.shoulderPivot.rotation.set(0, 0, -2.55 + Math.sin(nowSec * 12) * 0.38);
+                            armL.elbowPivot.rotation.x = -0.35;
+                            armR.shoulderPivot.rotation.set(torchActive ? -1.25 : 0, 0, 0);
                         } else if (entry.emote === 'POINT') {
-                            armL.rotation.set(0, 0, 0);
-                            armR.rotation.set(-1.55, 0, 0);
+                            armL.shoulderPivot.rotation.set(-1.55, 0, 0);
+                            armL.elbowPivot.rotation.x = -0.1;
+                            armR.shoulderPivot.rotation.set(torchActive ? -1.25 : 0, 0, 0);
                         } else if (entry.emote === 'DANCE') {
-                            armL.rotation.set(Math.sin(nowSec * 10) * 0.8, 0, 1.8 + Math.cos(nowSec * 10) * 0.4);
-                            armR.rotation.set(-Math.sin(nowSec * 10) * 0.8, 0, -1.8 - Math.cos(nowSec * 10) * 0.4);
+                            armL.shoulderPivot.rotation.set(Math.sin(nowSec * 10) * 0.8, 0, -1.8 - Math.cos(nowSec * 10) * 0.4);
+                            armR.shoulderPivot.rotation.set(-Math.sin(nowSec * 10) * 0.8, 0, 1.8 + Math.cos(nowSec * 10) * 0.4);
                         }
                     } else {
-                        armL.rotation.set(-swing * 0.7, 0, 0);
-                        armR.rotation.set(swing * 0.7, 0, 0);
+                        // Left arm swings naturally with stride
+                        armL.shoulderPivot.rotation.set(-swing * 0.72, 0, -0.05);
+                        armL.elbowPivot.rotation.x = -0.18 - Math.max(0, swing) * 0.35;
+
+                        // Right arm holds tactical flashlight forward & aims with pitch!
+                        if (torchActive) {
+                            armR.shoulderPivot.rotation.set(-1.26 - pitchVal * 0.85 + swing * 0.14, 0, 0.06);
+                            armR.elbowPivot.rotation.x = -0.28;
+                        } else {
+                            armR.shoulderPivot.rotation.set(swing * 0.72, 0, 0.05);
+                            armR.elbowPivot.rotation.x = -0.18 - Math.max(0, -swing) * 0.35;
+                        }
                     }
                 }
             });
@@ -3343,8 +4051,8 @@
                 vig.classList.toggle('danger', distToMonster < 8 && !GAME.isHiding);
             }
 
-            document.getElementById('val-stamina').textContent = `${Math.round(GAME.stamina)}%`;
-            document.getElementById('bar-stamina').style.width = `${GAME.stamina}%`;
+            document.getElementById('val-stamina').textContent = GAME.adrenalineTimer > 0 ? 'SURGE!' : `${Math.round(GAME.stamina)}%`;
+            document.getElementById('bar-stamina').style.width = `${GAME.adrenalineTimer > 0 ? 100 : GAME.stamina}%`;
             document.getElementById('val-battery').textContent = `${Math.round(GAME.battery)}%`;
             document.getElementById('bar-battery').style.width = `${GAME.battery}%`;
             document.getElementById('val-sanity').textContent = `${Math.round(GAME.sanity)}%`;
@@ -3352,8 +4060,14 @@
 
             const emfVal = Math.max(1.1, (22 - Math.min(20, distToMonster)) * 0.48 + Math.random() * 0.25);
             const emfEl = document.getElementById('hud-emf-bar');
-            emfEl.textContent = `EMF SCANNER: ${emfVal.toFixed(1)} mG ${emfVal > 6 ? '(ENTITY NEAR!)' : '(STABLE)'}`;
-            emfEl.className = `text-[11px] font-bold tracking-wider ${emfVal > 6 ? 'text-red-400' : 'text-emerald-400'}`;
+            if (cfg.isChaseCorridor) {
+                const behindDist = Math.max(0, Math.round(GAME.monster.pos.z - localPlayer.pos.z));
+                emfEl.textContent = `HORDE PROXIMITY: ${behindDist}m BEHIND YOU! [JUMP GURNEYS WITH SPACE]`;
+                emfEl.className = 'text-[11px] font-bold tracking-wider text-red-400';
+            } else {
+                emfEl.textContent = `EMF SCANNER: ${emfVal.toFixed(1)} mG ${emfVal > 6 ? '(ENTITY NEAR!)' : '(STABLE)'}`;
+                emfEl.className = `text-[11px] font-bold tracking-wider ${emfVal > 6 ? 'text-red-400' : 'text-emerald-400'}`;
+            }
 
             // Shove Crosshair Highlight
             const fwdVec = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0, -Math.cos(localPlayer.yaw));
@@ -3372,15 +4086,15 @@
                 promptText = 'Hiding in Locker — Press [E] to Step Out';
             } else if (GAME.fuses.some(f => !f.collected && localPlayer.pos.distanceTo(f.pos) < 2.2)) {
                 promptText = `Press [E] to Activate ${cfg.objectiveLabel}`;
-            } else if (GAME.almondWaters.some(a => !a.collected && localPlayer.pos.distanceTo(a.pos) < 2.2)) {
+            } else if (!cfg.isChaseCorridor && GAME.almondWaters.some(a => !a.collected && localPlayer.pos.distanceTo(a.pos) < 2.2)) {
                 promptText = 'Press [E] to Drink Almond Water';
-            } else if (GAME.batteries.some(b => !b.collected && localPlayer.pos.distanceTo(b.pos) < 2.2)) {
+            } else if (!cfg.isChaseCorridor && GAME.batteries.some(b => !b.collected && localPlayer.pos.distanceTo(b.pos) < 2.2)) {
                 promptText = 'Press [E] to Pick Up 9V Battery';
             } else if (GAME.supplyCrates.some(c => !c.searched && localPlayer.pos.distanceTo(c.pos) < 2.5)) {
                 promptText = 'Press [E] to Search M.E.G. Supply Crate';
             } else if (GAME.hidingLockers.some(l => localPlayer.pos.distanceTo(l.pos) < 2.3)) {
                 promptText = 'Press [E] to Hide Inside Steel Locker';
-            } else if (localPlayer.pos.distanceTo(GAME.exitDoorPos) < 3.4) {
+            } else if (localPlayer.pos.distanceTo(GAME.exitDoorPos) < 3.6) {
                 promptText = GAME.exitUnlocked ? 'Press [E] to Enter Exit Airlock' : `Exit Locked (${GAME.fusesCollected}/${cfg.requiredFuses})`;
             }
             promptEl.textContent = promptText;
@@ -3405,8 +4119,13 @@
                     name: GAME.myName,
                     suit: GAME.mySuit,
                     x: localPlayer.pos.x,
+                    y: Math.max(0, localPlayer.pos.y - eyeHeight),
                     z: localPlayer.pos.z,
-                    yaw: localPlayer.yaw
+                    yaw: localPlayer.yaw,
+                    pitch: localPlayer.pitch,
+                    sprinting: wantsSprint,
+                    flashlightOn: GAME.flashlightOn && GAME.battery > 0 && !GAME.isHiding,
+                    hiding: GAME.isHiding
                 });
                 if (GAME.isHost) {
                     broadcastMessage({
@@ -3421,7 +4140,7 @@
         }
 
         // =====================================================================
-        // 15. INPUT & UI BINDINGS
+        // 16. INPUT & UI BINDINGS
         // =====================================================================
         function requestLock() {
             if (canvas && canvas.requestPointerLock) {
@@ -3429,42 +4148,6 @@
                     const p = canvas.requestPointerLock();
                     if (p && typeof p.catch === 'function') p.catch(() => {});
                 } catch (e) {}
-            }
-        }
-        function collectFuse(fuseId, broadcast = false) {
-            const fuse = GAME.fuses.find(f => f.id === fuseId);
-            if (!fuse || fuse.collected) return;
-            fuse.collected = true;
-            fuse.mesh.visible = false;
-            GAME.fusesCollected++;
-
-            // Each objective collected increases the Entity's aggression & speed!
-            GAME.monster.difficulty = Math.min(2.35, GAME.monster.difficulty + 0.16);
-
-            SAVED_PROFILE.stats.fuses++;
-            persistProfileToCookies();
-
-            if (broadcast) triggerPlayerActionAnim('use', 0.42);
-
-            const cfg = LEVELS[GAME.currentLevel];
-            sound.playPickup('fuse');
-            pushEventFeed(`Activated ${cfg.objectiveLabel}: ${GAME.fusesCollected}/${cfg.requiredFuses}`, 'text-cyan-300');
-
-            if (GAME.fusesCollected >= cfg.requiredFuses && !GAME.exitUnlocked) {
-                GAME.exitUnlocked = true;
-                if (GAME.exitDoorMesh && GAME.exitDoorMesh.userData.door) {
-                    GAME.exitDoorMesh.userData.door.material.color.setHex(0x10b981);
-                    GAME.exitDoorMesh.userData.sign.material.color.setHex(0x34d399);
-                }
-                if (GAME.exitLight) {
-                    GAME.exitLight.color.setHex(0x10b981);
-                }
-                pushEventFeed('ALL OBJECTIVES COMPLETE — EXIT AIRLOCK UNLOCKED!', 'text-emerald-400 font-bold');
-            }
-
-            updateObjectiveHUD();
-            if (broadcast && !GAME.isSolo) {
-                broadcastMessage({ type: 'fuse', fuseId });
             }
         }
 
@@ -3547,6 +4230,7 @@
         function triggerEmote(emoteName) {
             localPlayer.emote = emoteName;
             localPlayer.emoteTimer = 2.5;
+            syncFirstPersonSuitColors();
             pushEventFeed(`Emote: ${emoteName}`, 'text-cyan-300');
             if (!GAME.isSolo) broadcastMessage({ type: 'emote', emote: emoteName });
         }
@@ -3681,9 +4365,7 @@
         }
 
         // =====================================================================
-        // 16. INITIALIZATION & ANIMATION LOOP
-        // =====================================================================
-        // 16. INITIALIZATION & ANALOG VHS POST-PROCESSING LOOP
+        // 17. INITIALIZATION & ANALOG VHS POST-PROCESSING LOOP
         // =====================================================================
         let lastFrameTime = performance.now();
         const vhsNoiseCanvas = document.getElementById('vhs-noise-canvas');
